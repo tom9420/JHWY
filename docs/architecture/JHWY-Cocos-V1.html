@@ -1,0 +1,393 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>江湖未央 · Cocos V1 架构评审</title><style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1460px;background:#f6f5ef;color:#203b3d;font:16px/1.85 system-ui,"Microsoft Yahei",sans-serif;display:grid;grid-template-columns:270px minmax(0,1fr)}nav{padding:34px 18px;position:sticky;top:0;height:100vh;overflow:auto;background:#103a38;color:#e7c584;letter-spacing:1px}nav a{display:block;color:#e9f1ea;text-decoration:none;padding:11px 0;border-bottom:1px solid #ffffff22;font-size:14px}nav a:hover{color:#ffe092}main{padding:26px 4vw;min-width:0}h1{font:700 clamp(25px,3vw,39px)/1.4 serif}h2{margin-top:48px;border-top:3px solid #ba955e;padding-top:15px;font-size:23px;scroll-margin:16px}h3{margin-top:28px;color:#376b60}table{width:100%;border-collapse:collapse;background:white;font-size:15px;table-layout:fixed}div{overflow:auto}td,th{padding:12px;vertical-align:top;text-align:left;border:1px solid #d6dfd9;overflow-wrap:anywhere}th{background:#215651;color:white}td:first-child,th:first-child{width:21%;font-weight:bold}tr:nth-child(even){background:#ecf2ed}a{color:#076854}p{overflow-wrap:anywhere}li{margin-bottom:12px}@media(max-width:850px){body{display:block}nav{position:static;height:auto;padding:12px 16px}nav a{display:inline-block;padding:5px 8px;font-size:12px}main{padding:12px}td,th{padding:6px;font-size:13px}h2{font-size:20px}}@media print{body{display:block}nav{display:none}main{padding:0}tr{break-inside:avoid}h2,h3{break-after:avoid}table,body{font-size:10pt}}
+</style><nav>JHWY　/　客户端评审<br><a href="#01-已选方案与验证边界">01　已选方案与验证边界</a><a href="#02-开发环境与版本冻结">02　开发环境与版本冻结</a><a href="#03-框架选择目录和对象寿命">03　框架选择、目录和对象寿命</a><a href="#04-与-java-v4-的协议和数据责任">04　与 Java V4 的协议和数据责任</a><a href="#05-资源生产分包与回滚">05　资源生产、分包与回滚</a><a href="#05b-福州全城与逐招战斗演出">05B　福州全城与逐招战斗演出</a><a href="#06-三端打包与交付">06　三端打包与交付</a><a href="#07-验证矩阵与原计划修订">07　验证矩阵与原计划修订</a><a href="#08-版本核验入口">08　版本核验入口</a></nav><main><h1 id="江湖未央--cocos-客户端架构-v1">江湖未央 · Cocos 客户端架构 V1</h1>
+<p><strong>技术方向已确认 · 地图与战斗修订 1 待体验验收　｜　2026-12-25　｜　JHWY-CLIENT-ARCH-001　｜　配套 Java V4 · 2247293</strong></p>
+<p>范围为 jhwy-client、三端构建、资源生产接口和游戏服务边界。当前仓库客户端只有说明文件。以下为设计与候选版本，尚未安装、编译、压测、签名或上架。文中数字为建议验收门槛，不能当成实测结果。</p>
+<h2 id="01-已选方案与验证边界">01　已选方案与验证边界</h2>
+<div><table>
+<thead>
+<tr class="header">
+<th>决策</th>
+<th>推荐</th>
+<th>代价与复审条件</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>引擎与框架</td>
+<td>Creator 3.8.8、TypeScript、原生 UI、轻量分层，同一份玩法代码</td>
+<td>自行维护导航、资源生命周期和协议适配。先做干净三端构建验证，原生阻塞只冻结对应平台</td>
+</tr>
+<tr class="even">
+<td>显示与操作</td>
+<td>二维菱形格斜俯视、横屏优先，设计坐标 1280×720，点击移动、交互点自动接近，桌面补键鼠</td>
+<td>横屏已选。先用同一街口、长对白和战斗界面验证，不在构图冻结后再切方向</td>
+</tr>
+<tr class="odd">
+<td>美术管线</td>
+<td>原创分层场景、人物序列帧、可配置技能时间轴。首版不要求付费骨骼编辑器</td>
+<td>四方向动作资产量大，先以一名角色两套武学测制作成本，不能据此替代全量验收</td>
+</tr>
+<tr class="even">
+<td>更新</td>
+<td>H5 整站版本切换，原生程序随包，远端只下发允许的非执行资源</td>
+<td>增加新行为要发客户端。避免同时维护多套脚本运行环境</td>
+</tr>
+<tr class="odd">
+<td>交付</td>
+<td>H5 先体验，三端早期各做最小包。非付费、收费、扩容各自验收</td>
+<td>macOS 构建机、签名、渠道账户另备，不能承诺零成本上架</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="02-开发环境与版本冻结">02　开发环境与版本冻结</h2>
+<div><table>
+<thead>
+<tr class="header">
+<th>用途</th>
+<th>首轮候选组合</th>
+<th>冻结条件</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Windows 开发</td>
+<td>Windows 11 x64，8 核、32 GiB、SSD 空闲 100 GiB 为建议，16 GiB 只串行做编辑与预览</td>
+<td>记录系统构建号、GPU 驱动和可用内存。禁止启动时自动拉起全套 Java 服务</td>
+</tr>
+<tr class="even">
+<td>主工程</td>
+<td>Creator 3.8.8 官方包和配套引擎，保留生成的 tsconfig 基础。独立静态检查试用 TypeScript 5.6.3，严格空值，禁止依赖未验证的浏览器 API</td>
+<td>独立 tsc 仅做 noEmit，打包由 Creator 完成。编辑器内置运行时单独记录，项目不替换它。引擎声明冲突先缩减到可复现样例</td>
+</tr>
+<tr class="odd">
+<td>工程辅助</td>
+<td>Node.js 22 LTS 的受维护补丁、npm 10、锁文件安装，Git 管理源文件与 .meta。原画母版进自建版本化素材库</td>
+<td>首次验证写明 Node、npm、引擎、安装包摘要、依赖树及效率工具许可证。补丁漂移触发复验</td>
+</tr>
+<tr class="even">
+<td>Android</td>
+<td>Android Studio Meerkat Feature Drop 2024.3.2 系列或兼容版，JDK 17，与服务端 JDK 21 隔离。AGP 8.10.1、Gradle 8.11.1、NDK r28c、CMake 3.22.1、Build Tools 35.0.0，compile/target 36，min 26，arm64-v8a</td>
+<td>此为适配候选。比对引擎生成模板，保留可重放的模板差异，不直接覆盖编辑器安装目录。验证引擎及全部预编译库、渠道 SDK、C++ 运行库</td>
+</tr>
+<tr class="odd">
+<td>iOS</td>
+<td>Apple Silicon Mac、macOS 15.6 或兼容 26.x、Xcode 26.3、iOS SDK 26.2、部署下限暂定 iOS 15、arm64</td>
+<td>分别验证最低系统与当前系统真机。部署下限和提交 SDK 分开管理。构建时固定 Xcode 路径、签名团队及导出方式</td>
+</tr>
+<tr class="even">
+<td>H5</td>
+<td>Creator Web Mobile，WebGL 2 首选，WebGL 1 降级需独立跑通。Safari iOS 15 起、Android Chrome 和桌面 Chrome、Edge 当前及前一主版本候选</td>
+<td>每轮填实浏览器版本、设备、内存、GPU。无可用上下文则明确提示兼容条件，不无限白屏</td>
+</tr>
+</tbody>
+</table></div>
+<p>基线冻结要有同一提交的 H5 可访问地址、Android 安装包和 iOS 真机测试归档，记录构建摘要及桥接回调。单端可先冻结。涉及引擎升级时复制样本工程测试场景序列化、图集、材质、字体、原生桥及内存，再决定是否迁移。禁止直接用新编辑器批量重存主工程。</p>
+<p><strong>保护开发机。</strong> 默认手动启动、单作业、零常驻监听、禁用自动重试。外部 Node 作业树最多 2 个 Node 进程、总内存 2 GiB，单进程 V8 老生代先限 768 MiB。Windows 用 Job Object 限制作业树及内存，另按进程名计数。Linux 构建容器限制进程与内存。编辑器内置进程独立计量，不把堆上限误当整机上限。剩余内存低于 4 GiB 不开新作业，持续 10 秒低于 2 GiB 停本次构建、保留日志。退出后 30 秒检查本作业孤儿进程，绝不全局杀 Node。原生编译放独立机，Gradle 最多 2 workers、C++ 并发 2，未获许可不在用户电脑跑压力测试。</p>
+<h2 id="03-框架选择目录和对象寿命">03　框架选择、目录和对象寿命</h2>
+<p>采用 Cocos Component + Prefab + Presenter + 纯 TypeScript 用例。原生 UI 可直接复用图集、触摸、遮罩与编辑器预览。首版暂缓 FairyGUI 双编辑器、全局响应式库和全场 ECS。若大量同屏单位经剖析确为瓶颈，只对高频模拟部分评估数据化更新。构建和调试不依赖付费云服务。</p>
+<div><table>
+<thead>
+<tr class="header">
+<th>建议目录</th>
+<th>所有权与允许依赖</th>
+<th>禁止项</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>assets/scripts/boot</td>
+<td>组合依赖、配置校验、登录会话、首场景</td>
+<td>直接写包裹、战斗或支付状态</td>
+</tr>
+<tr class="even">
+<td>assets/scripts/domain</td>
+<td>纯类型、任务展示条件、战斗回放数据、地图坐标变换</td>
+<td>cc、网络、存储、真实结算</td>
+</tr>
+<tr class="odd">
+<td>assets/scripts/application</td>
+<td>用例、请求去重、状态切换、仓储及平台接口</td>
+<td>引用具体场景节点、直接读支付 SDK</td>
+</tr>
+<tr class="even">
+<td>assets/scripts/features</td>
+<td>account、world、quest、inventory、martial、battle、shop、ops 各自管理 View 和 Presenter</td>
+<td>跨模块查找节点、永久持有其他模块的 Prefab</td>
+</tr>
+<tr class="odd">
+<td>assets/scripts/adapters</td>
+<td>HTTPS、音频、资源、诊断、H5 与原生桥，实现应用层接口</td>
+<td>在桥内发奖、把平台对象直接交给 UI</td>
+</tr>
+<tr class="even">
+<td>assets/bundles 与 native</td>
+<td>按区域和用途拆资源。原生只存桥接源、模板差异、构建说明</td>
+<td>签名、构建缓存、环境密钥及历史试玩资源</td>
+</tr>
+</tbody>
+</table></div>
+<p>启动顺序为本地启动页 → 能力检测 → 版本清单 → 登录选区 → 角色快照 → 目标区就绪 → 开放输入。失败留在最近可重试页。进程寿命只保留平台、日志、网络和资源注册表。换号销毁会话作用域、待处理 UI 回调、角色缓存和事件订阅。切图销毁世界对象，战斗结束销毁时间轴，弹窗关闭取消计时器和订阅。返回时核对会话与场景代次，迟到结果只能更新所属仓储。</p>
+<p><strong>UI 规则。</strong> 世界、常驻栏、页面、模态、提示、维护遮罩分层。返回键先关最高可关闭层，再退页面，最后询问退出。手势从按下至取消只有一个所有者。交互热区建议至少 44×44 逻辑点，窄屏安全区内重排，宽屏限定游戏可视范围。竖持 H5 提示旋转并保留进度。长文可滚动，失败给出重试或返回路径，不能让透明层持续拦截。</p>
+<h2 id="04-与-java-v4-的协议和数据责任">04　与 Java V4 的协议和数据责任</h2>
+<p>仅 HTTPS 请求响应，复用传输连接，不设常驻玩家长连接。地址、错误码、版本窗口由 F07、D01 双端确认。下表为待对齐字段，未声称后端已有相应接口。</p>
+<div><table>
+<thead>
+<tr class="header">
+<th>场景</th>
+<th>请求与返回约定</th>
+<th>失败后的玩家体验</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>会话、选角</td>
+<td>字符串角色 ID、区服、会话代次、客户端及协议版本。服务端派生身份</td>
+<td>同时失效只发起一次续期。被顶号即冻结操作，清空旧角色后返回选角</td>
+</tr>
+<tr class="even">
+<td>世界与任务</td>
+<td>场景实例、地图版本、检查点、目标 ID、预期任务版本，返回合法坐标与下一步</td>
+<td>本地每帧移动，按约定检查点、交互前和跨区提交，无逐帧 HTTP。位置被拒回到最近合法点，过期地图先更新</td>
+</tr>
+<tr class="odd">
+<td>奖励与交易</td>
+<td>唯一业务号贯穿整个意图，独立请求号标识各次传输。返回操作状态、角色版本、经济版本及变更摘要</td>
+<td>提交结果未知则锁定该动作并查原单。经济版本缺口拉权威快照，普通回档不能覆盖已到账资产</td>
+</tr>
+<tr class="even">
+<td>战斗</td>
+<td>战斗 ID、回合号、动作目标、技能 ID，服务端返回有序事件和战果引用</td>
+<td>断线查当前回合，从已确认事件号继续，跳过动画只改变播放位置</td>
+</tr>
+<tr class="odd">
+<td>订单</td>
+<td>内部订单号绑定商品与渠道，原生桥只返回渠道凭据或取消状态</td>
+<td>回调后查服务端到账，待发可离页。重进按账号查未决订单，禁止客户端自行增币</td>
+</tr>
+<tr class="even">
+<td>后台运营</td>
+<td>响应携带公告、活动、配置版本和服务器时间，进入页面或恢复前台按需取差异</td>
+<td>普通配置下个安全点切换，维护和封禁由服务端当次校验，旧按钮点击不能绕过</td>
+</tr>
+</tbody>
+</table></div>
+<p>只读请求建议 5 秒超时、最多补试 2 次并随机退避。写入超时先查业务结果，不换号盲重试。订单查询建议间隔 2、4、8、16 秒，仍未决转订单页手动刷新，后台停止轮询。429 尊重服务端等待时间。以 1 万笔同时未决为例，第一轮若集中在同一秒可产生 1 万次查询，故分散启动、合并同单查询、按服务端负载退避，纳入 V4 流量预算。</p>
+<p>本地只缓存设置、已读标记、版本指针和可恢复操作引用。原生凭据进系统安全存储，H5 优先同源 HttpOnly 安全 Cookie 与写请求防跨站校验，须 Java 确认。平台桥按方法白名单、调用 ID、超时和会话过滤重复回调。日志禁记票据、身份明文和完整订单凭证。</p>
+<h2 id="05-资源生产分包与回滚">05　资源生产、分包与回滚</h2>
+<p>源文件保留分层、作者、授权范围和版本。角色定义脚底、手部和武器挂点，UI 保留九宫格、字号与中文缺字表。地图建议 Tiled 1.11 系列导出 JSON，版本在首张地图往返验证后固定。构建检查稳定 ID、路径大小写、同名 UUID、循环依赖、图集尺寸、跨包重复字节、缺字、未授权素材和隐藏逻辑。客户端只收运行时成品。</p>
+<div><table>
+<thead>
+<tr class="header">
+<th>逻辑包</th>
+<th>装载与释放</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>boot</td>
+<td>版本检测、错误页、最小字体，随程序常驻。H5 首次可交互登录页压缩传输目标 ≤ 6 MiB，含引擎与脚本</td>
+</tr>
+<tr class="even">
+<td>shared、ui</td>
+<td>公共材质、通用图标按会话共享，背包、武学、商店按页加载。关闭最后一个使用页面才解除引用</td>
+</tr>
+<tr class="odd">
+<td>fz_south、fz_market、interior</td>
+<td>区域分别构建，南街首次可操作新增传输目标 ≤ 12 MiB。可见块优先，网络差先停邻区预取</td>
+</tr>
+<tr class="even">
+<td>actor、combat、audio</td>
+<td>只装附近人物及上阵招式，预知战斗先预取，退出回收。BGM 与短音效独立调度，声音失败不阻断结算</td>
+</tr>
+</tbody>
+</table></div>
+<p>逻辑依赖方向为业务包指向共享包，启动包不引用全城 Prefab，跨街区仅存目标 ID。采用 Asset Manager 和 Asset Bundle 管理。预取结束后仍须显式加载、实例化和首帧准备。每次申请记录所有者、代次和引用计数，动态资源配对 addRef 与 decRef。销毁实例和对象池后再逐项释放。共享依赖存活时禁止整包强制释放。异步任务完成时若页面已销毁，归还引用，不挂回场景。</p>
+<p>低档建议地图 48、人物 24、战斗 16、UI 16、字体 8、过渡缓冲 16 MiB，合计纹理规划 128 MiB。另计音频、渲染目标、JS 堆、原生堆和解码峰值。透明图集先验证 PNG 基线，原生按设备能力评估 ASTC 或 ETC2，H5 保留兼容格式。按使用时机分图集，最大边初定 2048。超过预算先停预取、清空闲池、减背景精度，保留门口、任务标识和命中特效。</p>
+<p><strong>资源切换。</strong> 自建 Nginx 发布不可变目录，入口清单带 buildId、协议范围、资源版本、地图版本、配置版本、每项字节数、摘要、依赖和回退版本。可信构建端签署清单，客户端验证后按临时版本下载，逐项核验，安全点切换活动指针，首次成功进入后清理更早版本。预留当前版和上一版，空间不足先清无引用包。浏览器缓存被驱逐要能重下。H5 入口强制重新验证，带摘要资源长期缓存。原生远端包检查输出，拒绝含 JS、字节码、原生库及可执行扩展的成品。若引擎产出脚本包装，改走纯资源文件下载与本地解析。</p>
+<p><strong>故障演练。</strong> 下载中强退保留旧指针，校验失败换源重下至多一次，仍失败则回旧版。服务端不再接受旧版时转升级页。地图门点变更要同时保留出生点迁移规则，战斗进行中按原表现版本播完。资源回退不能回滚角色或订单。</p>
+<h2 id="05b-福州全城与逐招战斗演出">05B　福州全城与逐招战斗演出</h2>
+<p>Cocos V1 修订 1。引擎与平台方向已定，地图与战斗按项目归档修正，具体参数待实机审核。对应 <a href="https://github.com/tom9420/JHWY/blob/2247293c9a38934459d1e65e56c9617e37232d9c/docs/architecture/game-v4.md">Java V4</a> 和联合任务表 的 C04、C12–19、C24–27、C36。下列地名、尺寸、招式及阈值为设计样例和待测预算，尚无实机结果。</p>
+<h3 id="51-全城结构与地图生产">5.1　全城结构与地图生产</h3>
+<p>建议采用手绘二维斜俯视、正交镜头。全城采用区域连接图，每张地图有独立尺寸与局部格坐标。街区可同图连续行走，跨图由出口绑定目标格，下载切块不改变逻辑边界。南街仅是首条验收路线。室内用独立地图，既能减轻街景资源压力，也能单独维护楼层和剧情状态。</p>
+<div><table>
+<thead>
+<tr class="header">
+<th>街区样例</th>
+<th>连通和用途</th>
+<th>交互验收点</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>南门、南街</td>
+<td>城外入口、客栈、药铺，北通市集</td>
+<td>城门限行、室内买药、出门落脚</td>
+</tr>
+<tr class="even">
+<td>市集、西巷</td>
+<td>摊位、作坊，绕行回南街</td>
+<td>人群重叠选择、摊位挡路、巷口绕行</td>
+</tr>
+<tr class="odd">
+<td>东桥、河埠</td>
+<td>连接市集和码头</td>
+<td>桥上行走、桥下水面禁行、岸边拾取</td>
+</tr>
+<tr class="even">
+<td>北街、城北</td>
+<td>衙署外院、城北出口</td>
+<td>准入条件变化、守卫拒绝、返回原路</td>
+</tr>
+</tbody>
+</table></div>
+<p>策划维护街区连接图，美术交付分层原画，关卡用 Tiled 逻辑格与菱形投影预览标注对象。构建时导出客户端图块、碰撞数据及 Java 可读的导航和触发清单。两端共用 mapRevision 和数据摘要。隐藏剧情条件、掉落表及校验逻辑只留服务端。改名不改 ID，删除出生点必须指定迁移点。重复 ID、缺失目标、孤立入口、越界出生点在构建时拦截。</p>
+<p><strong>坐标与绘制。</strong> 参照仓库 2247293 的 <a href="https://github.com/tom9420/JHWY/blob/2247293c9a38934459d1e65e56c9617e37232d9c/jhwy-yanyu-archive/demo/jianghu-map-core.js">jianghu-map-core.js</a> 第 3–14 行。以地图高度 H、整数格 (x,y) 定位。设计画布向右向下为正，菱形宽 128 高 64，格中心为 u=64H+64(x−y)，v=32+32(x+y)。进入 Cocos 时统一转换 Y 轴，点击逆变换先去视口与相机偏移。令 a=(u−64H)/64、b=(v−32)/32，候选格为 ((b+a)/2,(b−a)/2) 附近整数点，按菱形包含关系选中，边界平局按行列稳定取舍，禁止越界吸附。例 H=40 时 (3,2) 中心为 (2624,192)，右邻格 (4,2) 为 (2688,224)。地形纹理按需切成 1024 像素图页，与逻辑格数解耦。跨块大树按包围盒索引、按 ID 去重。</p>
+<h3 id="52-流式加载和绘制">5.2　流式加载和绘制</h3>
+<ul>
+<li>世界根节点常驻。视口覆盖块优先，沿移动方向预取下一圈，超出保留区且无人引用才逐出。进入建筑前先校验目标版本、下载入口块，再申请切换。下载失败保留旧画面和重试入口。若服务端已切图，禁止旧图操作，读取最新检查点后继续。</li>
+<li>远景、地表、地面印迹、脚底排序层、屋顶与树冠、天气、界面逐层绘制。地面按块合并，人物、摊位、树干按脚底 Y 升序，同值按稳定 ID。桥面和下层使用不同楼层。仅遮挡玩家的屋檐局部淡出，碰撞保持不变。镜头夹在地图范围内，小图居中补背景。边缘图块外扩 2 像素防采样接缝。</li>
+<li>低配档建议地图纹理解码常驻上限 48 MiB。单张 1024² RGBA8 无 mipmap 约 4 MiB，预算可容纳 9 张底图加 12 MiB 装饰。可视范围超预算先撤预取、再换半分辨率远景。角色与演出另计，建议各 24 MiB 和 16 MiB。统计共享引用、GPU 与解码暂存峰值，禁止把压缩包大小当显存。退出战斗释放专用图集，场景切换取消过期加载回调。</li>
+</ul>
+<h3 id="53-移动触发与跨端契约">5.3　移动、触发与跨端契约</h3>
+<div><table>
+<thead>
+<tr class="header">
+<th>数据</th>
+<th>必填内容</th>
+<th>责任</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>地图</td>
+<td>mapId、mapRevision、floor、chunk、阻挡位图、门及目标出生点</td>
+<td>构建产物由双端校验</td>
+</tr>
+<tr class="even">
+<td>交互点</td>
+<td>objectId、类型、点击轮廓、站位集合、距离、朝向、动作列表</td>
+<td>客户端提供候选，Java 验证当前有效性</td>
+</tr>
+<tr class="odd">
+<td>HTTPS 意图</td>
+<td>businessId、requestId、roleId、sessionEpoch、sceneEpoch、mapRevision、stateVersion、目标和路径拐点</td>
+<td>角色归属取自鉴权，重试沿用业务号，长 ID 以字符串传输</td>
+</tr>
+<tr class="even">
+<td>权威结果</td>
+<td>原请求号、最新代次、状态版本、检查点、可选动作或拒绝原因</td>
+<td>旧代次丢弃，版本断档拉快照，提交未知先查原结果</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>寻路基准。</strong> 采用归档的四邻域等权 BFS，按北、东、南、西扩展。逻辑北指 y 减一。归档 move 值 1 全通，2、3、4、5 分别封西、北、东、南，其他阻挡。编译为四边掩码，同时验证出格方向与邻格反向，禁止斜跨、跳格或用平滑线段抄近路。临时封门动态叠加。大图优化只有在路径序列、事件顺序和边界样例与基准一致后才能替换。点击无效目标提示并保留原合法路线。</p>
+<p><strong>改道和落格。</strong> 对照 <a href="https://github.com/tom9420/JHWY/blob/2247293c9a38934459d1e65e56c9617e37232d9c/jhwy-yanyu-archive/demo/jianghu.js">jianghu.js</a> 第 370–371、427–428 行。起始参数 4.5 格/秒、镜头跟随系数 1−exp(−9Δt)。格间只插值视觉位置，脚底投影深度按 x+y 排序。进度 p 时比较 p 加起点剩余步数和 1−p 加前方格剩余步数。折返时交换端点且进度改成 1−p，同价继续。例 p=0.25，两端分别剩 2、3 步，选择折返，画面位置不变。每次落格先揭露探索范围并更新位置面板，再检查强制遭遇、任务、野外战斗和出口，命中拦截立即清空后续路线。普通室内门格仅在目的地进入，过路不进店。地图边界出口按策略自动切换，门禁拒绝时留在安全格。探索状态按角色和地图隔离。批量路径提交时 Java 必须逐格复核，遇首个阻断事件截断并返回最后合法格、事件号与版本，不能只看终点。</p>
+<p>界面先消费输入。多个重叠目标弹出名称与动作列表。远点先走近，到位复查距离、视线、目标和任务状态，再转身对话或拾取。中途改道取消旧交互。过门、首次进入剧情触发区、交互前或抵达检查点时提交移动段，避免逐帧发包。Java 按上一合法位置、路径、速度上界和开放条件校验，拒绝时回到权威点。对话分支由服务端返回，跳过只缩短演出。玩家离开触发区再回来不能重复领奖。</p>
+<h3 id="54-四向角色和逐招表现">5.4　四向角色和逐招表现</h3>
+<p><strong>归档群战主链。</strong> 依据 <a href="https://github.com/tom9420/JHWY/blob/2247293c9a38934459d1e65e56c9617e37232d9c/jhwy-yanyu-archive/demo/jianghu-battle.js">jianghu-battle.js</a> 第 64–85 行和 <a href="https://github.com/tom9420/JHWY/blob/2247293c9a38934459d1e65e56c9617e37232d9c/jhwy-yanyu-archive/demo/wangyou-group-battle.js">wangyou-group-battle.js</a> 的 attack 与 move。左右双方以阵位为原点，按服务端行动序列播放，展示速度次序、真气、冷却、待发和自动状态。未提交的待发技能允许取消，提交后跟随回执。近战从原位趋近目标同一纵深，参考间距 110 设计单位、来回各 400 ms。远程留位由招式配置决定。每段分别绑定动作、特效朝向、发声时刻、接触点与持续时间。命中时逐目标显示护盾吸收、伤害飘字、血条、受击或倒地，按投影纵深遮挡。最后一段收势后归位，再按权威序列播放反击或追击，归位后参考间隔 200 ms。阵亡不自行起身，目标已失效不自动改打其他人。客户端不沿用归档本地伤害计算。</p>
+<p><strong>计时与异常。</strong> 下表时间从接近结束起算，含表现停顿，不含往返时间。双刺示例从原位起第 400 ms 就位，580、710 ms 接触，900 ms 开始返回，1300 ms 归位。掉帧跨过多个事件需有序消费，重复回包只播一次。多目标以事件号加目标和段号去重，血条按权威结果刷新。战斗加载前检查所有关键动作，缺失时保留战斗号并允许重载，次要粒子失败使用同招式降级轮廓。不得借丢包或资源失败重新抽取战果。</p>
+<p>行走使用二维序列帧，起步、循环、急停、转向用脚掌接触帧对齐位移，衣摆延迟收势。谈话、拾取与移动互斥。受击、倒地优先，打断后清除残影和跟随音效。左右手持物和服饰不对称时单独绘制，禁止直接翻转造成换手。</p>
+<p>每本武学逐招交付分镜、四向适配、锚点、动作帧、轨迹、接触事件、格挡与闪避分支、音效、低配替代。用 Cocos Animation 播角色帧，独立时间轴驱动刀光、残影、镜头和声音。正常速度样例如下。</p>
+<div><table>
+<thead>
+<tr class="header">
+<th>原创招式样例</th>
+<th>起手与命中时刻</th>
+<th>命中反馈与收势</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>渡溪剑 · 点水</td>
+<td>压腕前探，第 180、310 ms 双刺</td>
+<td>两次窄剑光，轻脆短音，第二击停顿 32 ms，回腕至 500 ms</td>
+</tr>
+<tr class="even">
+<td>伏石掌 · 沉肩</td>
+<td>蓄力踏步，第 420 ms 单掌</td>
+<td>掌风短弧，沉击声，停顿 65 ms，目标后仰，至 780 ms 收掌</td>
+</tr>
+</tbody>
+</table></div>
+<p>Java 返回 battleId、turn、eventSeq、skillId、目标、命中类型及数值变化。每段命中绑定独立事件，按战斗号、回合和序号去重。服务器未给第二击时不演第二次伤害。闪避仅播破风，格挡用短促震响。停顿仅影响表现。跳过、倍速、断线续战均用权威事件恢复最终姿态和血量，重放禁止调用发奖。</p>
+<p>音频分环境、动作、UI 三组，建议并发上限 12 路，优先保留命中和操作反馈。同一时刻同源音效合并。H5 首次手势后启用声音，中断恢复不重放历史击打。可关闭震屏、闪光与震动，低配先裁粒子，保留目标、命中轮廓及读数。</p>
+<h3 id="55-审核与取证">5.5　审核与取证</h3>
+<ul>
+<li>C19 逐点遍历所有开放入口和双向返回点，实测绕墙、桥边、途中改道、门禁变化、重叠选取及刷新续玩。每项留地图版本、轨迹与录像。开放入口不可达、穿墙、重复交付任一出现即退回。</li>
+<li>C24–27 每本每招对照分镜和事件序列。正常速度下视觉接触和受击反馈偏差不超过一个渲染帧，单独记录音频设备延迟。换色复用整套动作、倍速改变战果或缺少关键素材均不通过。</li>
+<li>C36 三端最低目标设备分别连续漫游和战斗 30 分钟，P95 帧耗时 ≤ 33.3 ms。切图往返 20 次后稳定内存较预热增长 ≤ 10%。保留逐端曲线和异常复现路径，缺真机证据标为待验。</li>
+</ul>
+<h2 id="06-三端打包与交付">06　三端打包与交付</h2>
+<p>同一 Git 提交生成开发、集成、预发布、生产四套配置，域名、应用标识后缀、日志、渠道与签名互相隔离。候选包记录版本、递增构建号、提交、工具链、配置摘要和产物摘要。先跑纯逻辑与资源检查，再由固定版本 Creator 用各平台独立构建配置导出，原生接各自构建链。任何环节失败不上传发布目录。</p>
+<div><table>
+<thead>
+<tr class="header">
+<th>平台</th>
+<th>构建与发布顺序</th>
+<th>失败与回退</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>H5</td>
+<td>Web Mobile → 静态目录 → 测试域 HTTPS → 检查 MIME、压缩、缓存、跨域及深链接 → 手机浏览器和桌面验收 → 切入口。首次不加 Service Worker</td>
+<td>旧标签页恢复时检查版本，遇新旧资源混杂只自动刷新一次。回退入口至上一完整目录，保留旧资源至兼容窗口结束</td>
+</tr>
+<tr class="even">
+<td>Android</td>
+<td>Creator 导出 → Gradle 模板与桥接差异校验 → 本地测试 APK → release AAB 或渠道 APK → 核验签名及拆分安装包 → 真机升级</td>
+<td>逐个检查 .so 的 ELF 与打包对齐，在 4 KB 和 16 KB 环境冷启、战斗、支付。异常停止分发，以更高 versionCode 发布修复包</td>
+</tr>
+<tr class="odd">
+<td>iOS</td>
+<td>Mac 导出 Xcode 工程 → 校验 Bundle ID、权限用途、隐私清单与签名 → Archive → 测试导出、TestFlight 或审核渠道 → 真机验证</td>
+<td>证书失效停止流水线。旧服务协议保留，关问题功能，提交更高 build 修复。不能假设用户可直接降级</td>
+</tr>
+</tbody>
+</table></div>
+<p>所有原生桥都在预发布验证登录、支付、取消、回前台、回调去重与权限拒绝。未开启渠道不初始化对应 SDK。签名单独在受限构建机短时注入，包、符号文件与映射表按构建号归档，调试映射不放公开站点。H5 浏览器调试不能代替真实构建包。上架前按渠道重新核对规则与 SDK，测试渠道和生产发布分别授权。</p>
+<h2 id="07-验证矩阵与原计划修订">07　验证矩阵与原计划修订</h2>
+<div><table>
+<thead>
+<tr class="header">
+<th>节点</th>
+<th>通过条件与证据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>C01–03</td>
+<td>同提交 H5 启动验证。新增并行前置验证 C03A 安卓与 C03I 苹果，分别在 C34、C35 前完成，不阻塞 C19。记录干净构建、二次构建、失败退出和进程峰值</td>
+</tr>
+<tr class="even">
+<td>C04–08</td>
+<td>同一街口对比图、32 字以上对白、背包弹窗、战斗目标选择。安全区无遮挡、误穿透为零。资源损坏、断网、低磁盘及旧版本恢复有录像</td>
+</tr>
+<tr class="odd">
+<td>D01、C09–19</td>
+<td>真实登录至南街、进店、跨街、刷新续玩，服务端对同图同路径给一致结果。门点、点击轮廓、拒绝原因逐个验收</td>
+</tr>
+<tr class="even">
+<td>C20–30</td>
+<td>物品、武学、阵法、商铺、门派接真实服务。战斗同一事件序列按正常、倍速和跳过三次回放，最终血量、资产、奖励一致</td>
+</tr>
+<tr class="odd">
+<td>C31–37</td>
+<td>低档候选 Android 8 或以上 4 GiB 真机，iPhone 8 iOS 15 与当前机型，H5 同机浏览器复测。按端跑 30 分钟与 20 次往返测试，另测弱网、进程回收、WebGL 上下文丢失和三端换号</td>
+</tr>
+<tr class="even">
+<td>C38–39</td>
+<td>逐渠道核验建单、支付、杀进程、补单、退款与查单，凭证和流水可对齐。缺渠道证据只关闭相关收费入口，T06 与 T09 分评</td>
+</tr>
+</tbody>
+</table></div>
+<p>H5 冷启动建议按 20 Mbps、往返 80 ms、禁缓存做 30 次，登录页可交互 P95 ≤ 5 秒，选角确认至南街可操作 P95 ≤ 8 秒，分报网络、解码、实例化和首帧。低配帧耗时 P95 ≤ 33.3 ms，常规机目标 60 帧。按构建号记录启动失败率、资源异常、场景耗时、战斗丢事件、桥接错误和内存趋势。发现错账、越权、不可恢复白屏或存档串号立即停止该版扩量并保留证据。</p>
+<p>交付前由独立评审者核对依赖、资源授权、双端契约和权限，测试人员用实际渠道制品复测。每次变更附差异、设备矩阵、结果和回退路径。版本冻结前的重点风险为 Creator 原生模板与新工具链兼容、全量四向武学制作成本、低配浏览器内存和渠道签名。未批准的扩展玩法不进入首发包。已确认技术方向，C03A、C03I 为拟增任务，原 123 项任务表未修改。</p>
+<h2 id="08-版本核验入口">08　版本核验入口</h2>
+<ul>
+<li><a href="https://www.cocos.com/en/creator-download">Creator 官方下载和 3.8.8 发布记录</a> · <a href="https://docs.cocos.com/creator/3.8/manual/en/scripting/language-support.html">TypeScript 支持</a> · <a href="https://docs.cocos.com/creator/3.8/api/en/class/AssetManager.Bundle">Asset Bundle API</a></li>
+<li><a href="https://docs.cocos.com/creator/3.8/manual/zh/editor/publish/android/build-setup-evn-android">Android 构建环境</a> · <a href="https://developer.android.com/build/releases/agp-8-10-0-release-notes">AGP 8.10 兼容矩阵</a> · <a href="https://developer.android.com/guide/practices/page-sizes">16 KB 验证</a> · <a href="https://developer.android.com/google/play/requirements/target-sdk">Google Play 目标要求</a></li>
+<li><a href="https://developer.apple.com/xcode/system-requirements">Xcode 与 macOS 对照</a> · <a href="https://developer.apple.com/support/upcoming-requirements/requirement-20260428a/">Apple 提交要求</a></li>
+</ul>
+</main></html>
