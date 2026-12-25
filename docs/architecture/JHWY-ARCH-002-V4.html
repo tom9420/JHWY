@@ -1,0 +1,1097 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>江湖未央 V4 · 自建集群架构评审</title><style>
+*{box-sizing:border-box}body{margin:0;color:#20393a;background:#f4f5ef;font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif}main{background:white;max-width:1100px;margin:auto;padding:4vw}header{padding:30px;color:white;background:#103c3c;border-top:5px solid #e0b677}h1,h2,h3{line-height:1.4}h1{font-size:30px;margin:18px 0}h2{font-size:23px;margin-top:34px;border-left:4px solid #bc8035;padding-left:12px}h3{font-size:18px}nav{position:sticky;top:0;background:#e5efe8;z-index:1;padding:9px;display:flex;flex-wrap:wrap;gap:12px;font-size:14px}a{color:#106b69}nav a{text-decoration:none;font-weight:650}section{scroll-margin-top:86px;padding:20px 0;border-bottom:2px solid #184b49}table{border-collapse:collapse;font-size:14px;width:100%}td,th{padding:9px 12px;text-align:left;vertical-align:top;border:1px solid #dce6e2;overflow-wrap:anywhere}th{background:#164b49;color:white}tr:nth-child(even){background:#f4f8f5}li{margin-bottom:9px}figure{margin:10px 0}figcaption,small{font-size:13px;color:#627878}header small{color:#ecd2a0}button{background:#185b55;color:white;border:0;border-radius:5px;padding:10px 16px;margin-right:6px;cursor:pointer}label{display:block;font-size:14px}input{width:100%;accent-color:#176962}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;padding:16px 0}.box{padding:13px;background:#eaf3ee}.box b{display:block;font-size:24px}code{overflow-wrap:anywhere}svg{width:100%}
+@media(max-width:650px){main{padding:12px}table{font-size:12px}td,th{padding:5px}h1{font-size:22px}header{padding:16px}figure{overflow:auto}svg{min-width:670px}}
+@media print{nav,button,input{display:none}main{padding:0}section{break-before:page}tr,figure,h2,h3{break-inside:avoid}h2,h3{break-after:avoid}body,td,th,table{font-size:10pt}*{print-color-adjust:exact}}
+ .wrap{overflow:auto}td:first-child{min-width:95px}nav{z-index:4}strong{color:#175953}button{cursor:pointer}#risk{background:#fff4db;border-left:4px solid #b37b33;padding:14px}a{overflow-wrap:anywhere}@media(max-width:650px){table{min-width:620px}nav{font-size:12px;gap:8px}button{margin-bottom:4px}} #track{height:16px;display:flex;background:#e0eee9;margin-top:20px}#track span{background:#286861}#track b{background:#bc8035}main{padding:clamp(14px,4vw,45px)}input{min-height:24px}figure svg{max-height:510px}section{scroll-margin-top:70px}header h1{color:white}a{overflow-wrap:anywhere}.box b{line-height:1.4;margin-bottom:8px}.box{border-radius:7px}.hint{background:#faf2de;padding:14px;border-left:4px solid #c58a33}.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:20px auto}.hero div{padding:14px;border-top:2px solid #287168;background:#eff4f2}.hero strong{display:block}th{white-space:normal}input{min-height:24px}@media print{figure{break-inside:avoid}nav{display:none}.wrap{overflow:visible}body{font-size:10pt}table{font-size:9pt}}
+</style><main><header><small>JHWY　/　ARCH-002　 ·　 V4　 /　 2026.12.25　 /　 架构已确认 · 未实施</small><h1>自建 Valkey 与 MySQL 三节点集群</h1>Java 游戏服务架构　·　单机开发，三机试运营，按实测扩容</header>
+<nav><a href="#decision">决策摘要</a><a href="#calc">容量试算</a><a href="#design">架构与交易</a><a href="#ops">环境与恢复</a><a href="#scale">扩容与压测</a></nav>
+<section id="decision"><h2>两套主存，按数据职责划分</h2>
+<div class="grid"><div class="box"><b>Valkey</b>普通角色、地图、任务与战斗状态。失去持久化副本会损失普通进度。</div><div class="box"><b>MySQL 单主三成员</b>若依、账号、订单、经济账本独立授权。三个节点保留相同数据，仅主节点接收写入。</div><div class="box"><b>HTTPS</b>游戏和订单各两个实例，A/B 双入口。普通请求按需同步，不保持业务长连接。</div></div>
+<div class="hero"><div><strong>A · 入口与计算</strong>游戏 1 / 订单 1<br>Valkey 主 / Sentinel<br>MySQL 成员与 Router</div><div><strong>B · 入口与计算</strong>游戏 2 / 订单 2<br>Valkey 从 / Sentinel<br>MySQL 成员与 Router</div><div><strong>C · 管理与数据库</strong>若依 / 独立缓存<br>Sentinel / 收费前加第二从<br>MySQL 初始主与 Router</div></div>
+<p class="hint">三个独立故障域外另留备份。试运营失去一台 Valkey 数据节点时允许保护性停写。正式收费前补齐第二副本、演练接管、逐单对账。具体指标为设计预算，尚未实测。</p></section>
+<section id="calc"><h2>容量试算　·　请求量和角色留存分开算</h2><p>点击切换业务分布，调整滑块。默认 10 万次有效外部请求，活跃与离线玩家的普通存档都占用 Valkey 内存。</p>
+<button onclick="preset(500,1000)">正常</button><button onclick="preset(5000,1000)">登录风暴</button><button onclick="preset(500,10000)">集中领奖</button><button onclick="preset(5000,10000)">双重压力</button>
+<div id="sliders" class="grid"></div><div class="grid" id="result"></div><p id="risk"></p><small>固定注册 100、支付回调 100、其他关键操作 500、普通状态写入 10,000 次/秒，剩余为轻读。内存系数 1.5，公共数据 1 GiB，三份合计按正式付费形态。主分片试算假定每主上限 16 GiB、占用目标 70%、每主实测安全能力暂填 25,000 次/秒、操作偏斜 1.5 倍。仅用于扩容分析，不是已验证配置。</small></section>
+<script>
+const $=id=>document.getElementById(id),L=[['登录选角 / 秒',0,10000,100],['实际领奖 / 秒',0,30000,100],['累计角色数（万）',1,300,1],['单角色体积 KiB',4,128,4],['轻读本地命中 %',0,100,5],['单台游戏安全 QPS',2500,25000,500]];
+$('sliders').innerHTML=L.map(([n,l,h,d],i)=>'<label>'+n+'　<strong id="v'+i+'"></strong><input id="i'+i+'" type="range" min="'+l+'" max="'+h+'" step="'+d+'" oninput="calc()"></label>').join('');
+function preset(a,b){[a,b,100,32,40,10000].forEach((v,i)=>$('i'+i).value=v);calc()}
+function calc(){let [a,b,p,h,k,t]=L.map((_,i)=>{let v=+$('i'+i).value;$('v'+i).textContent=v;return v});
+let w=910+a+b,q=89300-a-b,r=Math.ceil(q*(100-k)/100)+10000+b+500+a*2,mem=p*10000*h*1.5/1048576+1,m=Math.max(Math.ceil(mem/11.2),Math.ceil(r*1.5/25000)),z=3*Math.ceil(100000/t/2);
+$('result').innerHTML=[['MySQL 基础写事务 / 秒',w],['Valkey 调用 / 秒',r],['单份常驻 GiB',+mem.toFixed(2)],['三份数据 GiB',+(3*mem).toFixed(2)],['分片数试算下限',m],['游戏虚机试算（三区）',z]].map(([a,b])=>'<div class="box">'+a+'<b>'+b.toLocaleString()+'</b></div>').join('');
+$('risk').textContent='试运营单主 maxmemory 为 3 GiB，70% 预警线为 2.1 GiB。'+(mem>2.1?'当前留存模型已超预警线，需升配或分片。':'当前留存未触线，仍须独立测量写入、重写与复制。')+'试算未计额外查询、回放、重试和后台报表。';return [w,r,m,z]}
+preset(500,1000)
+</script><section id="design"><h1 id="江湖未央v4-自建游戏架构评审稿">江湖未央｜V4 自建游戏架构</h1>
+<p><strong>设计结论</strong>　普通角色、任务与进度以 Valkey 为在线主存，取消普通角色定时落 MySQL 的链路。账号、充值和关键经济资产使用与若依共用的自建 MySQL 集群，按库、账号和连接池隔离。客户端只使用 HTTPS 请求响应。仅开发可用单机。三台主机试运营时即部署三成员单主 MySQL InnoDB Cluster 和双订单实例，正式收费前在 C 增设 Valkey 第二副本并完成全链路容灾与核账演练。</p>
+<p>本稿给出数据责任与接口约束，尚未实施或压测。具体软件版本、配置、备份与切换步骤见<a href="#ops">环境与运维恢复手册</a>，压测口径和扩容依据见<a href="#scale">容量与压力验证</a>。</p>
+<h2 id="一决策和覆盖范围">一、决策和覆盖范围</h2>
+<div class="wrap"><table>
+<thead>
+<tr class="header">
+<th>决策</th>
+<th>收益</th>
+<th>代价及约束</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>全开源、自建</td>
+<td>控制数据位置和软件升级，开发与试运营复用部署脚本</td>
+<td>团队自行负责证书、主机补丁、选主、备份、值守和容量。主机与异机存储仍有成本</td>
+</tr>
+<tr class="even">
+<td>Valkey 保存普通游戏数据</td>
+<td>高频角色操作不经过关系库，内存中可一次校验并更新关联状态</td>
+<td>必须按全部保留角色及离线数据估算内存。异步复制和磁盘故障可能使普通进度回退，不能指望数据库补齐</td>
+</tr>
+<tr class="odd">
+<td>同环境共用 MySQL 集群</td>
+<td>小规模阶段减少独立数据库运维和空闲资源</td>
+<td>若依、账号、订单、资产共用 CPU、I/O、连接上限、维护窗口及故障域。账号权限隔离无法防止资源争抢或集群级故障</td>
+</tr>
+<tr class="even">
+<td>游戏与订单两个 Java 应用</td>
+<td>游戏内嵌账号、角色和战斗，订单单独保管渠道密钥</td>
+<td>付款确认与到账是两个状态，依靠持久化待投递记录、幂等交付与查单收敛</td>
+</tr>
+<tr class="odd">
+<td>Nginx 反向代理与 HTTPS</td>
+<td>无需常驻玩家连接、心跳、推送网关和节点粘性</td>
+<td>每次请求都要鉴权，状态变化通过响应版本及有限查单同步。需计入 TLS 和实际查询成本</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>对旧约定的明确修订。</strong> V4 取消 V3 的 Redis 临时态定时转存、独立游戏数据库集群预算和托管负载均衡。覆盖原管理平台设计中与本方案冲突的数据库物理独占、托管部署及试运营高可用假设。仅在<strong>同一环境</strong>复用若依的 MySQL 集群，不共用表、运行账号、连接池或迁移权限。若依框架、员工身份、后台业务和访问范围保持不变。后台缓存与游戏 Valkey 数据隔离。开发、试运营、正式环境之间不共享数据库、凭据、备份读写权限与支付密钥。</p>
+<h2 id="二分阶段部署">二、分阶段部署</h2>
+<h3 id="1-开发单机">1. 开发单机</h3>
+<figure><svg
+ viewBox="0.00 0.00 391.78 266.28" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(8.64 257.64)">
+<title>G</title>
+<!-- U -->
+<g id="node1" class="node">
+<title>U</title>
+<path fill="#e4eeea" stroke="#e4eeea" d="M223.5,-249C223.5,-249 145.5,-249 145.5,-249 139.5,-249 133.5,-243 133.5,-237 133.5,-237 133.5,-225 133.5,-225 133.5,-219 139.5,-213 145.5,-213 145.5,-213 223.5,-213 223.5,-213 229.5,-213 235.5,-219 235.5,-225 235.5,-225 235.5,-237 235.5,-237 235.5,-243 229.5,-249 223.5,-249"/>
+<text text-anchor="middle" x="184.5" y="-227.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#133e39">开发客户端</text>
+</g>
+<!-- N -->
+<g id="node2" class="node">
+<title>N</title>
+<path fill="#e4eeea" stroke="#e4eeea" d="M222,-178C222,-178 147,-178 147,-178 141,-178 135,-172 135,-166 135,-166 135,-154 135,-154 135,-148 141,-142 147,-142 147,-142 222,-142 222,-142 228,-142 234,-148 234,-154 234,-154 234,-166 234,-166 234,-172 228,-178 222,-178"/>
+<text text-anchor="middle" x="184.5" y="-156.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#133e39">本机 Nginx</text>
+</g>
+<!-- U&#45;&gt;N -->
+<g id="edge1" class="edge">
+<title>U&#45;&gt;N</title>
+<path fill="none" stroke="#71918a" d="M184.5,-212.94C184.5,-204.71 184.5,-194.68 184.5,-185.64"/>
+<polygon fill="#71918a" stroke="#71918a" points="187.02,-185.54 184.5,-178.34 181.98,-185.54 187.02,-185.54"/>
+</g>
+<!-- G -->
+<g id="node3" class="node">
+<title>G</title>
+<path fill="#e4eeea" stroke="#e4eeea" d="M154,-107C154,-107 119,-107 119,-107 113,-107 107,-101 107,-95 107,-95 107,-83 107,-83 107,-77 113,-71 119,-71 119,-71 154,-71 154,-71 160,-71 166,-77 166,-83 166,-83 166,-95 166,-95 166,-101 160,-107 154,-107"/>
+<text text-anchor="middle" x="136.5" y="-85.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#133e39">游戏</text>
+</g>
+<!-- N&#45;&gt;G -->
+<g id="edge2" class="edge">
+<title>N&#45;&gt;G</title>
+<path fill="none" stroke="#71918a" d="M172.63,-141.94C166.62,-133.3 159.23,-122.68 152.7,-113.29"/>
+<polygon fill="#71918a" stroke="#71918a" points="154.74,-111.81 148.56,-107.34 150.61,-114.69 154.74,-111.81"/>
+</g>
+<!-- O -->
+<g id="node4" class="node">
+<title>O</title>
+<path fill="#e4eeea" stroke="#e4eeea" d="M265.5,-107C265.5,-107 201.5,-107 201.5,-107 195.5,-107 189.5,-101 189.5,-95 189.5,-95 189.5,-83 189.5,-83 189.5,-77 195.5,-71 201.5,-71 201.5,-71 265.5,-71 265.5,-71 271.5,-71 277.5,-77 277.5,-83 277.5,-83 277.5,-95 277.5,-95 277.5,-101 271.5,-107 265.5,-107"/>
+<text text-anchor="middle" x="233.5" y="-85.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#133e39">订单沙箱</text>
+</g>
+<!-- N&#45;&gt;O -->
+<g id="edge3" class="edge">
+<title>N&#45;&gt;O</title>
+<path fill="none" stroke="#71918a" d="M196.61,-141.94C202.75,-133.3 210.29,-122.68 216.96,-113.29"/>
+<polygon fill="#71918a" stroke="#71918a" points="219.07,-114.67 221.19,-107.34 214.96,-111.75 219.07,-114.67"/>
+</g>
+<!-- V -->
+<g id="node5" class="node">
+<title>V</title>
+<path fill="#165951" stroke="#e4eeea" d="M155,-36C155,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 155,0 155,0 161,0 167,-6 167,-12 167,-12 167,-24 167,-24 167,-30 161,-36 155,-36"/>
+<text text-anchor="middle" x="83.5" y="-14.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#ffffff">Valkey · AOF 与 RDB</text>
+</g>
+<!-- G&#45;&gt;V -->
+<g id="edge4" class="edge">
+<title>G&#45;&gt;V</title>
+<path fill="none" stroke="#71918a" d="M123.4,-70.94C116.76,-62.3 108.6,-51.68 101.39,-42.29"/>
+<polygon fill="#71918a" stroke="#71918a" points="103.2,-40.51 96.82,-36.34 99.21,-43.58 103.2,-40.51"/>
+</g>
+<!-- M -->
+<g id="node6" class="node">
+<title>M</title>
+<path fill="#165951" stroke="#e4eeea" d="M362.5,-36C362.5,-36 202.5,-36 202.5,-36 196.5,-36 190.5,-30 190.5,-24 190.5,-24 190.5,-12 190.5,-12 190.5,-6 196.5,0 202.5,0 202.5,0 362.5,0 362.5,0 368.5,0 374.5,-6 374.5,-12 374.5,-12 374.5,-24 374.5,-24 374.5,-30 368.5,-36 362.5,-36"/>
+<text text-anchor="middle" x="282.5" y="-14.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#ffffff">开发 MySQL · 四库隔权</text>
+</g>
+<!-- G&#45;&gt;M -->
+<g id="edge5" class="edge">
+<title>G&#45;&gt;M</title>
+<path fill="none" stroke="#71918a" d="M166.05,-74.04C187.22,-64.03 216.06,-50.4 239.74,-39.21"/>
+<polygon fill="#71918a" stroke="#71918a" points="240.84,-41.47 246.28,-36.12 238.69,-36.92 240.84,-41.47"/>
+</g>
+<!-- O&#45;&gt;M -->
+<g id="edge6" class="edge">
+<title>O&#45;&gt;M</title>
+<path fill="none" stroke="#71918a" d="M245.61,-70.94C251.75,-62.3 259.29,-51.68 265.96,-42.29"/>
+<polygon fill="#71918a" stroke="#71918a" points="268.07,-43.67 270.19,-36.34 263.96,-40.75 268.07,-43.67"/>
+</g>
+<!-- R -->
+<g id="node7" class="node">
+<title>R</title>
+<path fill="#e4eeea" stroke="#e4eeea" d="M348,-107C348,-107 313,-107 313,-107 307,-107 301,-101 301,-95 301,-95 301,-83 301,-83 301,-77 307,-71 313,-71 313,-71 348,-71 348,-71 354,-71 360,-77 360,-83 360,-83 360,-95 360,-95 360,-101 354,-107 348,-107"/>
+<text text-anchor="middle" x="330.5" y="-85.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#133e39">若依</text>
+</g>
+<!-- R&#45;&gt;M -->
+<g id="edge7" class="edge">
+<title>R&#45;&gt;M</title>
+<path fill="none" stroke="#71918a" d="M318.63,-70.94C312.62,-62.3 305.23,-51.68 298.7,-42.29"/>
+<polygon fill="#71918a" stroke="#71918a" points="300.74,-40.81 294.56,-36.34 296.61,-43.69 300.74,-40.81"/>
+</g>
+</g>
+</svg>
+</figure>
+<p>单节点 MySQL 仅用于本地功能开发。使用合成账号、独立数据库用户和渠道沙箱验证接口、幂等与授权。切主、路由恢复和混合压力必须在三成员环境重测。</p>
+<h3 id="2-三台主机非收费试运营">2. 三台主机非收费试运营</h3>
+<figure><svg
+ viewBox="0.00 0.00 690.28 408.28" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(8.64 399.64)">
+<title>G</title>
+<!-- U -->
+<g id="node1" class="node">
+<title>U</title>
+<path fill="#e4eeea" stroke="#e4eeea" d="M397,-391C397,-391 243,-391 243,-391 237,-391 231,-385 231,-379 231,-379 231,-367 231,-367 231,-361 237,-355 243,-355 243,-355 397,-355 397,-355 403,-355 409,-361 409,-367 409,-367 409,-379 409,-379 409,-385 403,-391 397,-391"/>
+<text text-anchor="middle" x="320" y="-369.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#133e39">玩家与渠道沙箱 HTTPS</text>
+</g>
+<!-- NA -->
+<g id="node2" class="node">
+<title>NA</title>
+<path fill="#e4eeea" stroke="#e4eeea" d="M296,-320C296,-320 224,-320 224,-320 218,-320 212,-314 212,-308 212,-308 212,-296 212,-296 212,-290 218,-284 224,-284 224,-284 296,-284 296,-284 302,-284 308,-290 308,-296 308,-296 308,-308 308,-308 308,-314 302,-320 296,-320"/>
+<text text-anchor="middle" x="260" y="-298.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#133e39">A · Nginx</text>
+</g>
+<!-- U&#45;&gt;NA -->
+<g id="edge1" class="edge">
+<title>U&#45;&gt;NA</title>
+<path fill="none" stroke="#71918a" d="M305.17,-354.94C297.58,-346.22 288.24,-335.47 280.02,-326.03"/>
+<polygon fill="#71918a" stroke="#71918a" points="281.7,-324.12 275.08,-320.34 277.9,-327.43 281.7,-324.12"/>
+</g>
+<!-- NB -->
+<g id="node3" class="node">
+<title>NB</title>
+<path fill="#e4eeea" stroke="#e4eeea" d="M416.5,-320C416.5,-320 343.5,-320 343.5,-320 337.5,-320 331.5,-314 331.5,-308 331.5,-308 331.5,-296 331.5,-296 331.5,-290 337.5,-284 343.5,-284 343.5,-284 416.5,-284 416.5,-284 422.5,-284 428.5,-290 428.5,-296 428.5,-296 428.5,-308 428.5,-308 428.5,-314 422.5,-320 416.5,-320"/>
+<text text-anchor="middle" x="380" y="-298.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#133e39">B · Nginx</text>
+</g>
+<!-- U&#45;&gt;NB -->
+<g id="edge2" class="edge">
+<title>U&#45;&gt;NB</title>
+<path fill="none" stroke="#71918a" d="M334.83,-354.94C342.42,-346.22 351.76,-335.47 359.98,-326.03"/>
+<polygon fill="#71918a" stroke="#71918a" points="362.1,-327.43 364.92,-320.34 358.3,-324.12 362.1,-327.43"/>
+</g>
+<!-- A -->
+<g id="node4" class="node">
+<title>A</title>
+<path fill="#e4eeea" stroke="#e4eeea" d="M450,-249C450,-249 344,-249 344,-249 338,-249 332,-243 332,-237 332,-237 332,-225 332,-225 332,-219 338,-213 344,-213 344,-213 450,-213 450,-213 456,-213 462,-219 462,-225 462,-225 462,-237 462,-237 462,-243 456,-249 450,-249"/>
+<text text-anchor="middle" x="397" y="-227.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#133e39">A · 游戏与订单</text>
+</g>
+<!-- NA&#45;&gt;A -->
+<g id="edge3" class="edge">
+<title>NA&#45;&gt;A</title>
+<path fill="none" stroke="#71918a" d="M293.87,-283.94C312.8,-274.41 336.53,-262.46 356.45,-252.42"/>
+<polygon fill="#71918a" stroke="#71918a" points="357.75,-254.59 363.05,-249.1 355.49,-250.09 357.75,-254.59"/>
+</g>
+<!-- B -->
+<g id="node5" class="node">
+<title>B</title>
+<path fill="#e4eeea" stroke="#e4eeea" d="M296.5,-249C296.5,-249 189.5,-249 189.5,-249 183.5,-249 177.5,-243 177.5,-237 177.5,-237 177.5,-225 177.5,-225 177.5,-219 183.5,-213 189.5,-213 189.5,-213 296.5,-213 296.5,-213 302.5,-213 308.5,-219 308.5,-225 308.5,-225 308.5,-237 308.5,-237 308.5,-243 302.5,-249 296.5,-249"/>
+<text text-anchor="middle" x="243" y="-227.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#133e39">B · 游戏与订单</text>
+</g>
+<!-- NA&#45;&gt;B -->
+<g id="edge5" class="edge">
+<title>NA&#45;&gt;B</title>
+<path fill="none" stroke="#71918a" stroke-dasharray="5,2" d="M255.8,-283.94C253.75,-275.63 251.25,-265.48 249,-256.37"/>
+<polygon fill="#71918a" stroke="#71918a" points="251.44,-255.73 247.27,-249.34 246.55,-256.93 251.44,-255.73"/>
+</g>
+<!-- NB&#45;&gt;A -->
+<g id="edge6" class="edge">
+<title>NB&#45;&gt;A</title>
+<path fill="none" stroke="#71918a" stroke-dasharray="5,2" d="M384.2,-283.94C386.25,-275.63 388.75,-265.48 391,-256.37"/>
+<polygon fill="#71918a" stroke="#71918a" points="393.45,-256.93 392.73,-249.34 388.56,-255.73 393.45,-256.93"/>
+</g>
+<!-- NB&#45;&gt;B -->
+<g id="edge4" class="edge">
+<title>NB&#45;&gt;B</title>
+<path fill="none" stroke="#71918a" d="M346.13,-283.94C327.2,-274.41 303.47,-262.46 283.55,-252.42"/>
+<polygon fill="#71918a" stroke="#71918a" points="284.51,-250.09 276.95,-249.1 282.25,-254.59 284.51,-250.09"/>
+</g>
+<!-- RA -->
+<g id="node6" class="node">
+<title>RA</title>
+<path fill="#e4eeea" stroke="#e4eeea" d="M453.5,-178C453.5,-178 360.5,-178 360.5,-178 354.5,-178 348.5,-172 348.5,-166 348.5,-166 348.5,-154 348.5,-154 348.5,-148 354.5,-142 360.5,-142 360.5,-142 453.5,-142 453.5,-142 459.5,-142 465.5,-148 465.5,-154 465.5,-154 465.5,-166 465.5,-166 465.5,-172 459.5,-178 453.5,-178"/>
+<text text-anchor="middle" x="407" y="-156.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#133e39">本地 Router A</text>
+</g>
+<!-- A&#45;&gt;RA -->
+<g id="edge7" class="edge">
+<title>A&#45;&gt;RA</title>
+<path fill="none" stroke="#71918a" d="M399.47,-212.94C400.66,-204.71 402.12,-194.68 403.43,-185.64"/>
+<polygon fill="#71918a" stroke="#71918a" points="405.95,-185.83 404.49,-178.34 400.96,-185.1 405.95,-185.83"/>
+</g>
+<!-- V -->
+<g id="node11" class="node">
+<title>V</title>
+<path fill="#165951" stroke="#e4eeea" d="M171.5,-178C171.5,-178 16.5,-178 16.5,-178 10.5,-178 4.5,-172 4.5,-166 4.5,-166 4.5,-154 4.5,-154 4.5,-148 10.5,-142 16.5,-142 16.5,-142 171.5,-142 171.5,-142 177.5,-142 183.5,-148 183.5,-154 183.5,-154 183.5,-166 183.5,-166 183.5,-172 177.5,-178 171.5,-178"/>
+<text text-anchor="middle" x="94" y="-156.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#ffffff">游戏 Valkey · A 主 B 从</text>
+</g>
+<!-- A&#45;&gt;V -->
+<g id="edge13" class="edge">
+<title>A&#45;&gt;V</title>
+<path fill="none" stroke="#71918a" d="M332,-215.2C286.34,-204.8 224.91,-190.81 175.9,-179.65"/>
+<polygon fill="#71918a" stroke="#71918a" points="176.34,-177.17 168.76,-178.03 175.23,-182.08 176.34,-177.17"/>
+</g>
+<!-- RB -->
+<g id="node7" class="node">
+<title>RB</title>
+<path fill="#e4eeea" stroke="#e4eeea" d="M313,-178C313,-178 219,-178 219,-178 213,-178 207,-172 207,-166 207,-166 207,-154 207,-154 207,-148 213,-142 219,-142 219,-142 313,-142 313,-142 319,-142 325,-148 325,-154 325,-154 325,-166 325,-166 325,-172 319,-178 313,-178"/>
+<text text-anchor="middle" x="266" y="-156.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#133e39">本地 Router B</text>
+</g>
+<!-- B&#45;&gt;RB -->
+<g id="edge8" class="edge">
+<title>B&#45;&gt;RB</title>
+<path fill="none" stroke="#71918a" d="M248.69,-212.94C251.46,-204.63 254.84,-194.48 257.88,-185.37"/>
+<polygon fill="#71918a" stroke="#71918a" points="260.33,-185.97 260.22,-178.34 255.55,-184.37 260.33,-185.97"/>
+</g>
+<!-- B&#45;&gt;V -->
+<g id="edge14" class="edge">
+<title>B&#45;&gt;V</title>
+<path fill="none" stroke="#71918a" d="M206.17,-212.94C185.39,-203.32 159.32,-191.25 137.54,-181.16"/>
+<polygon fill="#71918a" stroke="#71918a" points="138.52,-178.84 130.92,-178.1 136.4,-183.41 138.52,-178.84"/>
+</g>
+<!-- M -->
+<g id="node10" class="node">
+<title>M</title>
+<path fill="#165951" stroke="#e4eeea" d="M508,-107C508,-107 240,-107 240,-107 234,-107 228,-101 228,-95 228,-95 228,-83 228,-83 228,-77 234,-71 240,-71 240,-71 508,-71 508,-71 514,-71 520,-77 520,-83 520,-83 520,-95 520,-95 520,-101 514,-107 508,-107"/>
+<text text-anchor="middle" x="374" y="-85.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#ffffff">InnoDB Cluster · A/B/C 各一成员 · 单主</text>
+</g>
+<!-- RA&#45;&gt;M -->
+<g id="edge10" class="edge">
+<title>RA&#45;&gt;M</title>
+<path fill="none" stroke="#71918a" d="M398.84,-141.94C394.83,-133.55 389.92,-123.28 385.53,-114.1"/>
+<polygon fill="#71918a" stroke="#71918a" points="387.67,-112.75 382.29,-107.34 383.13,-114.92 387.67,-112.75"/>
+</g>
+<!-- RB&#45;&gt;M -->
+<g id="edge11" class="edge">
+<title>RB&#45;&gt;M</title>
+<path fill="none" stroke="#71918a" d="M292.7,-141.94C307.24,-132.66 325.36,-121.08 340.8,-111.21"/>
+<polygon fill="#71918a" stroke="#71918a" points="342.53,-113.1 347.24,-107.1 339.81,-108.85 342.53,-113.1"/>
+</g>
+<!-- C -->
+<g id="node8" class="node">
+<title>C</title>
+<path fill="#e4eeea" stroke="#e4eeea" d="M661,-249C661,-249 497,-249 497,-249 491,-249 485,-243 485,-237 485,-237 485,-225 485,-225 485,-219 491,-213 497,-213 497,-213 661,-213 661,-213 667,-213 673,-219 673,-225 673,-225 673,-237 673,-237 673,-243 667,-249 661,-249"/>
+<text text-anchor="middle" x="579" y="-227.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#133e39">C · 内网若依与独立缓存</text>
+</g>
+<!-- RC -->
+<g id="node9" class="node">
+<title>RC</title>
+<path fill="#e4eeea" stroke="#e4eeea" d="M615,-178C615,-178 521,-178 521,-178 515,-178 509,-172 509,-166 509,-166 509,-154 509,-154 509,-148 515,-142 521,-142 521,-142 615,-142 615,-142 621,-142 627,-148 627,-154 627,-154 627,-166 627,-166 627,-172 621,-178 615,-178"/>
+<text text-anchor="middle" x="568" y="-156.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#133e39">本地 Router C</text>
+</g>
+<!-- C&#45;&gt;RC -->
+<g id="edge9" class="edge">
+<title>C&#45;&gt;RC</title>
+<path fill="none" stroke="#71918a" d="M576.28,-212.94C574.97,-204.71 573.37,-194.68 571.93,-185.64"/>
+<polygon fill="#71918a" stroke="#71918a" points="574.39,-185.05 570.76,-178.34 569.41,-185.85 574.39,-185.05"/>
+</g>
+<!-- RC&#45;&gt;M -->
+<g id="edge12" class="edge">
+<title>RC&#45;&gt;M</title>
+<path fill="none" stroke="#71918a" d="M520.04,-141.94C492.53,-132.16 457.87,-119.83 429.22,-109.64"/>
+<polygon fill="#71918a" stroke="#71918a" points="429.7,-107.14 422.08,-107.1 428.01,-111.89 429.7,-107.14"/>
+</g>
+<!-- X -->
+<g id="node13" class="node">
+<title>X</title>
+<path fill="#faead1" stroke="#e4eeea" d="M296,-36C296,-36 204,-36 204,-36 198,-36 192,-30 192,-24 192,-24 192,-12 192,-12 192,-6 198,0 204,0 204,0 296,0 296,0 302,0 308,-6 308,-12 308,-12 308,-24 308,-24 308,-30 302,-36 296,-36"/>
+<text text-anchor="middle" x="250" y="-14.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#133e39">独立异机备份</text>
+</g>
+<!-- M&#45;&gt;X -->
+<g id="edge16" class="edge">
+<title>M&#45;&gt;X</title>
+<path fill="none" stroke="#71918a" d="M343.35,-70.94C326.36,-61.49 305.1,-49.66 287.17,-39.68"/>
+<polygon fill="#71918a" stroke="#71918a" points="288.25,-37.4 280.73,-36.1 285.8,-41.8 288.25,-37.4"/>
+</g>
+<!-- V&#45;&gt;X -->
+<g id="edge17" class="edge">
+<title>V&#45;&gt;X</title>
+<path fill="none" stroke="#71918a" d="M113.13,-141.83C141.31,-116.54 194.02,-69.24 225.16,-41.29"/>
+<polygon fill="#71918a" stroke="#71918a" points="227.04,-42.99 230.71,-36.31 223.67,-39.24 227.04,-42.99"/>
+</g>
+<!-- S -->
+<g id="node12" class="node">
+<title>S</title>
+<path fill="#e4eeea" stroke="#e4eeea" d="M142,-249C142,-249 12,-249 12,-249 6,-249 0,-243 0,-237 0,-237 0,-225 0,-225 0,-219 6,-213 12,-213 12,-213 142,-213 142,-213 148,-213 154,-219 154,-225 154,-225 154,-237 154,-237 154,-243 148,-249 142,-249"/>
+<text text-anchor="middle" x="77" y="-227.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#133e39">A/B/C 各一 Sentinel</text>
+</g>
+<!-- S&#45;&gt;V -->
+<g id="edge15" class="edge">
+<title>S&#45;&gt;V</title>
+<path fill="none" stroke="#71918a" stroke-dasharray="5,2" d="M81.2,-212.94C83.25,-204.63 85.75,-194.48 88,-185.37"/>
+<polygon fill="#71918a" stroke="#71918a" points="90.45,-185.93 89.73,-178.34 85.56,-184.73 90.45,-185.93"/>
+</g>
+</g>
+</svg>
+</figure>
+<p>图中按主机标明初始位置。虚线表示备用上游或监控关系。仅游戏模块访问游戏 Valkey，订单实例通过私网向任一健康游戏节点交付。两台 Nginx 均可转发到两台游戏与订单实例，支付回调使用独立域名。若依入口仅管理网络可达。</p>
+<ul>
+<li><strong>MySQL 从试运营即为集群。</strong> A、B、C 位于三个故障域，每机一个 MySQL Community 8.4 成员，以 Group Replication 单主模式构成一个 InnoDB Cluster。四库在同一复制组内，任一成员均可接任主节点。使用 MySQL Shell AdminAPI 初始化、检查、加入与恢复成员，管理凭据独立保管。正常业务不依赖 Shell 常驻。</li>
+<li><strong>每机本地路由。</strong> A、B、C 分别部署 MySQL Router，使用集群元数据引导。应用只连本机回环或受限私网的读写端点，强读与写入均路由到当前主节点，禁止绕过 Router 固定连接某台数据库。切主时旧连接可能失效，连接池应淘汰失效连接并退避重连。确认新主追平后查询原业务键，不能直接重放未知提交。单机 Router 不可用时摘除本机相关应用，其他主机使用各自 Router。</li>
+<li><strong>Valkey 9.1.5 一主一从。</strong> A、B 保存数据，A、B、C 各运行一个 Sentinel，建议故障判断票数为 2。游戏服务端通过 Sentinel 发现当前写主。试运营要求至少一个健康副本才接受写入，失去唯一副本时保护性暂停进度写入，即使选主成功也不自动放宽。</li>
+<li><strong>入口与订单。</strong> 支持漂移地址的网络可用 Keepalived，否则演练双地址健康切换和 DNS 缓存影响。对写入关闭代理盲目重试。A、B 订单实例用同一业务唯一键去重，以到期租约竞争认领任务，避免并发交付。异机备份独立于 A/B/C，不计入在线冗余。</li>
+</ul>
+<div class="wrap"><table>
+<thead>
+<tr class="header">
+<th>单机退出</th>
+<th>剩余服务与限制</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A 或 B</td>
+<td>另一台承接游戏、入口与订单。剩余两个 MySQL 成员可维持多数派，若原主退出需等切主。Valkey 只剩一个数据节点，试运营暂停普通进度写入，优先补回副本</td>
+</tr>
+<tr class="even">
+<td>C</td>
+<td>若依及其独立缓存不可用，失去一个 Sentinel、Router 和 MySQL 成员。A/B 保留两票及两套游戏、订单、入口。若 C 原为 MySQL 主节点，等待选主和重连后恢复交易，后台停机不阻断玩家业务</td>
+</tr>
+<tr class="odd">
+<td>任意两台</td>
+<td>MySQL 失去多数派，停止强校验交易。不得强制提升孤立节点。先隔离故障、核验复制历史并按手册恢复</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>同机资源约束。</strong> A/B 同时承担游戏、订单、Nginx、MySQL 和 Valkey，C 需容纳若依、独立缓存和 MySQL 接任主库后的压力。隔离 MySQL 数据盘与 Valkey 持久化 I/O，限制各进程 CPU、内存、连接池和批处理并发。预算必须覆盖主库切换、AOF 重写、复制追赶和后台导出叠加，不能把同一台主机的空闲资源重复分配。</p>
+<h3 id="3-正式付费前增加-valkey-冗余">3. 正式付费前增加 Valkey 冗余</h3>
+<figure><svg
+ viewBox="0.00 0.00 626.78 502.28" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(8.64 493.64)">
+<title>G</title>
+<!-- U -->
+<g id="node1" class="node">
+<title>U</title>
+<path fill="#e4eeea" stroke="#e4eeea" d="M379.5,-485C379.5,-485 254.5,-485 254.5,-485 248.5,-485 242.5,-479 242.5,-473 242.5,-473 242.5,-461 242.5,-461 242.5,-455 248.5,-449 254.5,-449 254.5,-449 379.5,-449 379.5,-449 385.5,-449 391.5,-455 391.5,-461 391.5,-461 391.5,-473 391.5,-473 391.5,-479 385.5,-485 379.5,-485"/>
+<text text-anchor="middle" x="317" y="-463.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#133e39">玩家与渠道 HTTPS</text>
+</g>
+<!-- N -->
+<g id="node2" class="node">
+<title>N</title>
+<path fill="#e4eeea" stroke="#e4eeea" d="M383,-412C383,-412 251,-412 251,-412 245,-412 239,-406 239,-400 239,-400 239,-388 239,-388 239,-382 245,-376 251,-376 251,-376 383,-376 383,-376 389,-376 395,-382 395,-388 395,-388 395,-400 395,-400 395,-406 389,-412 383,-412"/>
+<text text-anchor="middle" x="317" y="-390.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#133e39">A/B · Nginx 双入口</text>
+</g>
+<!-- U&#45;&gt;N -->
+<g id="edge1" class="edge">
+<title>U&#45;&gt;N</title>
+<path fill="none" stroke="#71918a" d="M317,-448.81C317,-440 317,-429.13 317,-419.46"/>
+<polygon fill="#71918a" stroke="#71918a" points="319.52,-419.23 317,-412.03 314.48,-419.23 319.52,-419.23"/>
+</g>
+<!-- G -->
+<g id="node3" class="node">
+<title>G</title>
+<path fill="#e4eeea" stroke="#e4eeea" d="M431.5,-255C431.5,-255 310.5,-255 310.5,-255 304.5,-255 298.5,-249 298.5,-243 298.5,-243 298.5,-231 298.5,-231 298.5,-225 304.5,-219 310.5,-219 310.5,-219 431.5,-219 431.5,-219 437.5,-219 443.5,-225 443.5,-231 443.5,-231 443.5,-243 443.5,-243 443.5,-249 437.5,-255 431.5,-255"/>
+<text text-anchor="middle" x="371" y="-233.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#133e39">A/B · 游戏双实例</text>
+</g>
+<!-- N&#45;&gt;G -->
+<g id="edge2" class="edge">
+<title>N&#45;&gt;G</title>
+<path fill="none" stroke="#71918a" d="M328.28,-375.6C334.53,-365.3 342.03,-351.8 347,-339 356.81,-313.71 363.38,-283.24 367.13,-262.43"/>
+<polygon fill="#71918a" stroke="#71918a" points="369.63,-262.75 368.39,-255.23 364.67,-261.89 369.63,-262.75"/>
+</g>
+<!-- O -->
+<g id="node4" class="node">
+<title>O</title>
+<path fill="#e4eeea" stroke="#e4eeea" d="M323.5,-339C323.5,-339 202.5,-339 202.5,-339 196.5,-339 190.5,-333 190.5,-327 190.5,-327 190.5,-315 190.5,-315 190.5,-309 196.5,-303 202.5,-303 202.5,-303 323.5,-303 323.5,-303 329.5,-303 335.5,-309 335.5,-315 335.5,-315 335.5,-327 335.5,-327 335.5,-333 329.5,-339 323.5,-339"/>
+<text text-anchor="middle" x="263" y="-317.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#133e39">A/B · 订单双实例</text>
+</g>
+<!-- N&#45;&gt;O -->
+<g id="edge3" class="edge">
+<title>N&#45;&gt;O</title>
+<path fill="none" stroke="#71918a" d="M303.93,-375.81C296.9,-366.57 288.13,-355.04 280.52,-345.03"/>
+<polygon fill="#71918a" stroke="#71918a" points="282.32,-343.23 275.95,-339.03 278.3,-346.29 282.32,-343.23"/>
+</g>
+<!-- R -->
+<g id="node5" class="node">
+<title>R</title>
+<path fill="#e4eeea" stroke="#e4eeea" d="M148,-182C148,-182 12,-182 12,-182 6,-182 0,-176 0,-170 0,-170 0,-158 0,-158 0,-152 6,-146 12,-146 12,-146 148,-146 148,-146 154,-146 160,-152 160,-158 160,-158 160,-170 160,-170 160,-176 154,-182 148,-182"/>
+<text text-anchor="middle" x="80" y="-160.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#133e39">A/B 对应本机 Router</text>
+</g>
+<!-- G&#45;&gt;R -->
+<g id="edge5" class="edge">
+<title>G&#45;&gt;R</title>
+<path fill="none" stroke="#71918a" d="M301.3,-218.99C257.81,-208.38 201.78,-194.71 156.98,-183.78"/>
+<polygon fill="#71918a" stroke="#71918a" points="157.48,-181.31 149.89,-182.05 156.29,-186.21 157.48,-181.31"/>
+</g>
+<!-- V -->
+<g id="node9" class="node">
+<title>V</title>
+<path fill="#165951" stroke="#e4eeea" d="M502,-182C502,-182 336,-182 336,-182 330,-182 324,-176 324,-170 324,-170 324,-158 324,-158 324,-152 330,-146 336,-146 336,-146 502,-146 502,-146 508,-146 514,-152 514,-158 514,-158 514,-170 514,-170 514,-176 508,-182 502,-182"/>
+<text text-anchor="middle" x="419" y="-160.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#ffffff">Valkey · A/B/C 一主两从</text>
+</g>
+<!-- G&#45;&gt;V -->
+<g id="edge10" class="edge">
+<title>G&#45;&gt;V</title>
+<path fill="none" stroke="#71918a" d="M382.62,-218.81C388.87,-209.57 396.66,-198.04 403.43,-188.03"/>
+<polygon fill="#71918a" stroke="#71918a" points="405.54,-189.41 407.49,-182.03 401.37,-186.58 405.54,-189.41"/>
+</g>
+<!-- O&#45;&gt;G -->
+<g id="edge4" class="edge">
+<title>O&#45;&gt;G</title>
+<path fill="none" stroke="#71918a" d="M267.97,-302.92C271.59,-293.07 277.38,-281.08 286,-273 291.97,-267.4 298.96,-262.64 306.33,-258.61"/>
+<polygon fill="#71918a" stroke="#71918a" points="307.91,-260.63 313.17,-255.1 305.62,-256.14 307.91,-260.63"/>
+<text text-anchor="middle" x="320" y="-276.2" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="11.00">私网幂等交付</text>
+</g>
+<!-- O&#45;&gt;R -->
+<g id="edge6" class="edge">
+<title>O&#45;&gt;R</title>
+<path fill="none" stroke="#71918a" d="M190.26,-305.83C159.36,-296.32 125.38,-280.64 103,-255 87.11,-236.79 81.94,-209.06 80.39,-189.2"/>
+<polygon fill="#71918a" stroke="#71918a" points="82.9,-189.04 79.95,-182 77.87,-189.34 82.9,-189.04"/>
+</g>
+<!-- M -->
+<g id="node8" class="node">
+<title>M</title>
+<path fill="#165951" stroke="#e4eeea" d="M358.5,-109C358.5,-109 125.5,-109 125.5,-109 119.5,-109 113.5,-103 113.5,-97 113.5,-97 113.5,-85 113.5,-85 113.5,-79 119.5,-73 125.5,-73 125.5,-73 358.5,-73 358.5,-73 364.5,-73 370.5,-79 370.5,-85 370.5,-85 370.5,-97 370.5,-97 370.5,-103 364.5,-109 358.5,-109"/>
+<text text-anchor="middle" x="242" y="-87.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#ffffff">InnoDB Cluster · A/B/C 单主三成员</text>
+</g>
+<!-- R&#45;&gt;M -->
+<g id="edge8" class="edge">
+<title>R&#45;&gt;M</title>
+<path fill="none" stroke="#71918a" d="M118.8,-145.99C142.08,-135.79 171.8,-122.77 196.22,-112.07"/>
+<polygon fill="#71918a" stroke="#71918a" points="197.37,-114.31 202.95,-109.11 195.35,-109.7 197.37,-114.31"/>
+</g>
+<!-- H -->
+<g id="node6" class="node">
+<title>H</title>
+<path fill="#e4eeea" stroke="#e4eeea" d="M263,-255C263,-255 127,-255 127,-255 121,-255 115,-249 115,-243 115,-243 115,-231 115,-231 115,-225 121,-219 127,-219 127,-219 263,-219 263,-219 269,-219 275,-225 275,-231 275,-231 275,-243 275,-243 275,-249 269,-255 263,-255"/>
+<text text-anchor="middle" x="195" y="-233.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#133e39">C · 若依及独立缓存</text>
+</g>
+<!-- RC -->
+<g id="node7" class="node">
+<title>RC</title>
+<path fill="#e4eeea" stroke="#e4eeea" d="M289,-182C289,-182 195,-182 195,-182 189,-182 183,-176 183,-170 183,-170 183,-158 183,-158 183,-152 189,-146 195,-146 195,-146 289,-146 289,-146 295,-146 301,-152 301,-158 301,-158 301,-170 301,-170 301,-176 295,-182 289,-182"/>
+<text text-anchor="middle" x="242" y="-160.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#133e39">C 本机 Router</text>
+</g>
+<!-- H&#45;&gt;RC -->
+<g id="edge7" class="edge">
+<title>H&#45;&gt;RC</title>
+<path fill="none" stroke="#71918a" d="M206.38,-218.81C212.44,-209.66 219.98,-198.26 226.57,-188.32"/>
+<polygon fill="#71918a" stroke="#71918a" points="228.85,-189.42 230.73,-182.03 224.65,-186.64 228.85,-189.42"/>
+</g>
+<!-- RC&#45;&gt;M -->
+<g id="edge9" class="edge">
+<title>RC&#45;&gt;M</title>
+<path fill="none" stroke="#71918a" d="M242,-145.81C242,-137 242,-126.13 242,-116.46"/>
+<polygon fill="#71918a" stroke="#71918a" points="244.52,-116.23 242,-109.03 239.48,-116.23 244.52,-116.23"/>
+</g>
+<!-- X -->
+<g id="node11" class="node">
+<title>X</title>
+<path fill="#faead1" stroke="#e4eeea" d="M376,-36C376,-36 284,-36 284,-36 278,-36 272,-30 272,-24 272,-24 272,-12 272,-12 272,-6 278,0 284,0 284,0 376,0 376,0 382,0 388,-6 388,-12 388,-12 388,-24 388,-24 388,-30 382,-36 376,-36"/>
+<text text-anchor="middle" x="330" y="-14.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#133e39">独立异机备份</text>
+</g>
+<!-- M&#45;&gt;X -->
+<g id="edge12" class="edge">
+<title>M&#45;&gt;X</title>
+<path fill="none" stroke="#71918a" d="M263.3,-72.81C275.3,-63.13 290.4,-50.95 303.2,-40.63"/>
+<polygon fill="#71918a" stroke="#71918a" points="304.87,-42.51 308.89,-36.03 301.71,-38.59 304.87,-42.51"/>
+</g>
+<!-- V&#45;&gt;X -->
+<g id="edge13" class="edge">
+<title>V&#45;&gt;X</title>
+<path fill="none" stroke="#71918a" d="M414.07,-145.82C408.2,-126.98 397.24,-96.34 382,-73 374.51,-61.52 364.38,-50.35 355.05,-41.17"/>
+<polygon fill="#71918a" stroke="#71918a" points="356.61,-39.18 349.67,-36.01 353.12,-42.81 356.61,-39.18"/>
+</g>
+<!-- S -->
+<g id="node10" class="node">
+<title>S</title>
+<path fill="#e4eeea" stroke="#e4eeea" d="M597.5,-255C597.5,-255 478.5,-255 478.5,-255 472.5,-255 466.5,-249 466.5,-243 466.5,-243 466.5,-231 466.5,-231 466.5,-225 472.5,-219 478.5,-219 478.5,-219 597.5,-219 597.5,-219 603.5,-219 609.5,-225 609.5,-231 609.5,-231 609.5,-243 609.5,-243 609.5,-249 603.5,-255 597.5,-255"/>
+<text text-anchor="middle" x="538" y="-233.3" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14.00" fill="#133e39">三区三个 Sentinel</text>
+</g>
+<!-- S&#45;&gt;V -->
+<g id="edge11" class="edge">
+<title>S&#45;&gt;V</title>
+<path fill="none" stroke="#71918a" stroke-dasharray="5,2" d="M509.5,-218.99C492.84,-209.06 471.69,-196.43 454.02,-185.89"/>
+<polygon fill="#71918a" stroke="#71918a" points="455.16,-183.64 447.68,-182.11 452.58,-187.97 455.16,-183.64"/>
+</g>
+</g>
+</svg>
+</figure>
+<p>沿用试运营的 MySQL 集群、本地 Router 和双订单实例。在 C 增加 Valkey 第二副本，确认复制完成并可接管。单机退出后仍须有一个健康数据副本。重点演练同一主机同时承担 MySQL 主节点与 Valkey 主节点时的断机、切主与恢复。C 必须为新增数据集、复制和写时复制保留余量。若三机无法承载故障峰值，优先增加独立数据主机或缩小开放范围。完成全链路演练后再开放收费。</p>
+<h2 id="三服务边界与数据权威">三、服务边界与数据权威</h2>
+<p>游戏服务内置 Netty HTTP 接入、账号、角色、任务、回合战斗、资产结算和投影任务。Nginx 负责对外 TLS、请求大小限制和路由。事件循环不执行 JDBC、密码哈希或战斗计算，分别限制并发和排队。游戏角色模块不能执行任意资产变更 SQL。订单应用负责渠道签名、验签、支付状态、发货重试与对账。后台通过内部授权接口操作，不连接游戏数据表。</p>
+<div class="wrap"><table>
+<thead>
+<tr class="header">
+<th>数据</th>
+<th>最终依据</th>
+<th>写入者与恢复方式</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>员工、权限、后台审计</td>
+<td>MySQL 的若依原库</td>
+<td>若依账号仅访问自身库。禁止授予账号、订单及资产库权限</td>
+</tr>
+<tr class="even">
+<td>注册主体、凭据摘要、封禁、会话代次、角色 ID 与账号及区服的归属</td>
+<td>MySQL 的账号库</td>
+<td>游戏账号模块写入。保留最小归属映射，供鉴权与恢复，不保存角色属性或任务正文</td>
+</tr>
+<tr class="odd">
+<td>普通角色属性、地图位置、非经济背包、任务步骤、探索、普通战斗进度</td>
+<td>Valkey 持久化角色记录</td>
+<td>游戏角色模块按版本更新，依靠复制、AOF、RDB 和异机备份恢复，无 MySQL 普通存档副本</td>
+</tr>
+<tr class="even">
+<td>商户订单、渠道交易、退款、发货状态</td>
+<td>MySQL 的订单库</td>
+<td>订单应用写入，渠道对账单用于核验及补查。渠道回调成功与游戏发货完成分别记录</td>
+</tr>
+<tr class="odd">
+<td>充值货币、付费道具、可交易或稀缺资产、影响经济价值的奖励与关键消耗</td>
+<td>MySQL 的经济库</td>
+<td>资产模块在同一事务提交防重凭证、余额或所有权控制记录、追加式业务流水、结果及 outbox。最终经济事实以已提交流水为准</td>
+</tr>
+<tr class="even">
+<td>可兑换关键资产的资格、次数、来源事件与结算结果</td>
+<td>MySQL 的经济库</td>
+<td>权威裁决生成最小可信凭证，按来源唯一防重，用于恢复后验真。无需复制完整普通任务</td>
+</tr>
+<tr class="odd">
+<td>金额、道具展示和已领取标记</td>
+<td>Valkey 中单独的经济投影</td>
+<td>按经济版本异步更新，可由 MySQL 重建。投影缺失时显示同步中或限量查询权威记录，不能当作余额为零</td>
+</tr>
+</tbody>
+</table></div>
+<p>同一 MySQL 集群内，若依、账号、订单、经济库依次为 jhwy_admin、jhwy_account、jhwy_payment、jhwy_ledger。按上述职责划分数据库用户与数据源，运行账号无建表、授权或全实例管理权限。账号模块只向游戏模块提供已验证的身份与角色归属，资产模块只接受限定来源和操作类型。订单不得直接写经济库。后台查询、导出和定时任务限并发，预留登录、订单和结算连接。对跨库迁移、备份和恢复使用单独受控账号。</p>
+<p><strong>分类规则</strong>　凡能兑换货币、转让、抵扣付费成本、改变限领次数或消耗关键道具的状态，都应在设计时纳入经济事务。不能把稀缺物品数量保存在普通背包，再仅向 MySQL 追加一条事后日志。若同一物品兼具展示和交易功能，Valkey 只保存其可重建展示值。</p>
+<h2 id="四请求如何执行">四、请求如何执行</h2>
+<p>下列路径为拟定接口，用于说明信任边界。请求和响应按版本管理。外部 HTTPS 允许传输层复用，不使用 WebSocket、玩家心跳、粘性会话或常驻推送。每次请求都可到任一健康游戏实例，所有写命令携带唯一命令号及必要的预期版本。</p>
+<h3 id="注册登录与角色创建">注册、登录与角色创建</h3>
+<ol type="1">
+<li>注册接口验证渠道身份或本地注册证明，服务端使用受维护的自适应密码哈希。以发行渠道和外部主体等业务标识设置唯一约束，重复请求不得产生第二个账号。</li>
+<li>登录验证凭据、账号状态与角色归属，在 MySQL 事务内递增 session_epoch，签发短期凭据。普通请求校验签名、有效期、受众、角色、区服和有效会话代次。涉及玩家授权的关键写在经济事务内调用受限的数据库例程，锁定并核验账号状态、角色归属及会话代次，锁保持至提交。运行账号仅获该例程执行权限，不授予跨库表访问。封禁和换端操作按相同顺序加锁，避免校验与扣款之间的竞态。重登时先冻结旧会话，交接失败保持关闭，恢复后重签。</li>
+<li>建角在账号库按请求号预留全局角色 ID 和归属，状态为待初始化。游戏按该 ID 在 Valkey 幂等初始化普通角色，确认成功再激活归属。中断可查询待初始化记录并补齐。已激活角色若缺失，进入恢复流程，禁止重新初始化空角色或重复发放新手物资。</li>
+</ol>
+<p>角色归属与普通角色正文是两类记录。创建流程允许短暂待初始化状态，不要求 MySQL 与 Valkey 同步提交同一份角色数据。</p>
+<h3 id="普通任务与弱网同步">普通任务与弱网同步</h3>
+<p>以 <code>POST /api/v1/role/actions</code> 为例，客户端只提交动作意图、命令号和所见版本。游戏核对身份、地图、技能与当前步骤后，用 Valkey 短脚本校验会话代次、角色版本、前置条件和命令摘要，更新相关字段、版本及近期结果。关联键按角色同槽设计，写前校验参数、类型及操作上限，避免脚本中途出错留下局部更新。战斗计算在脚本外完成，提交时再检查快照版本。</p>
+<p>普通写以 Valkey 受理为响应点，可能受持久化和复制窗口影响。客户端超时后按原命令号查询或重试。同号不同参数拒绝，版本过期则拉取最新状态。去重记录到期后无法证明结果的旧命令，不得直接再次施加增量。切主后更新恢复代次，客户端发现代次变化时重新同步，禁止上传本地旧快照覆盖服务端。正常响应携带状态版本，待发货订单只做有上限的退避查询。</p>
+<h3 id="充值与幂等发货">充值与幂等发货</h3>
+<ol type="1">
+<li>游戏根据服务器商品配置通过内网建单，订单固定商户、渠道、币种、金额、商品、目标角色与区服。订单应用只对外暴露必要的渠道回调，内部接口使用双向身份校验。</li>
+<li>订单应用以原始报文验签，核实渠道状态和订单字段，按商户、渠道及交易号防重。在订单库同一事务完成支付状态转换和发货任务入库，再向渠道确认受理。重复回调查询原状态，不能重复生成交付。</li>
+<li>订单应用按租约领取任务，在事务外调用游戏内部发货接口。游戏以订单号和发货项作为唯一来源，在经济库提交入账。订单应用取得可验证的经济流水号后标记到账。任一响应丢失，先查原结果再按同一业务键重试。游戏暂时离线不影响已受理任务留存。</li>
+<li>玩家查单区分待支付、已支付待发货、已到账和退款状态。退款按原交易关联新的冲正流水，不能直接删除历史。对已消费资产按明确的追偿规则处理，无法确认时进入待核。渠道、订单和游戏账本按交易号对账。</li>
+</ol>
+<h3 id="奖励与消耗的底线">奖励与消耗的底线</h3>
+<p><strong>例一，普通探索。</strong> 玩家发现地图地点、推进普通对话，任务进度只写 Valkey。恢复后可能需要重新走一段路。若该任务只改变普通展示，整个过程无需 MySQL 写入。</p>
+<p><strong>例二，击败守关敌人领取稀有装备。</strong> 客户端提交操作意图，服务端核验入口、战斗号、规则版本、可用技能、回合次序与消耗。最终结果必须由服务器裁决。命中经济条件时，以活动、角色、业务周期、关卡及允许领取的次数编号确定唯一来源。资格和领取同时发生时，在一笔经济事务中记录裁决凭证并结算。若先完成后领取，先持久化唯一资格及证据，再允许客户端领取，分别计入写入成本。</p>
+<p>资格至少包含归属、来源、规则版本、服务器裁决标识、可核验事实或其可信引用、有效期及使用状态。单独的客户端截图、可回退的任务完成标记或无法复核的摘要都不足以发奖。对必须支付门票或限次的战斗，在开战时就把扣次、战斗实例及防重依据写入经济库。重试沿用原实例和确定性结果，不能靠回退普通进度重抽。服务端无法可靠证明的离线动作不产生经济资格。</p>
+<p><strong>例三，扣除 100 元宝购买限购道具。</strong> 事务内先锁定对应业务键并核对相同请求摘要，校验限购次数、价格版本及当前余额。用余额条件更新并检查影响行数，写入物品所有权、扣款及获得分录、限购结果和待投递事件。任何一步失败都回滚。若购买结果影响普通地图，使用稳定来源号投递解锁事实，恢复时可从经济库重建权益。不能先在 Valkey 扣款再异步补流水。</p>
+<h2 id="五一次权威提交与投影恢复">五、一次权威提交与投影恢复</h2>
+<p>经济写在同一 MySQL 本地事务内完成，按固定顺序锁定资格、角色控制记录和资产项。业务唯一键约束实际获益来源，命令号只用于传输重试。相同来源但参数不一致须拒绝并告警。</p>
+<div class="wrap"><table>
+<thead>
+<tr class="header">
+<th>同事务记录</th>
+<th>必须满足的约束</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>唯一凭证与结果</td>
+<td>保存来源键、请求摘要、结果及关联流水号。换命令号仍不能重复领取</td>
+</tr>
+<tr class="even">
+<td>余额或所有权控制记录</td>
+<td>校验可用余额、所有者、数量和资产版本。避免每笔交易扫描历史流水</td>
+</tr>
+<tr class="odd">
+<td>追加式经济流水</td>
+<td>记录来源、分录序号、变动、前后值、版本和时间。期初与调整同样有据可查，差异通过关联冲正处理</td>
+</tr>
+<tr class="even">
+<td>outbox 待投递事件</td>
+<td>与业务一起提交，包含事件号、角色、经济版本及可重建投影所需的引用。提交失败时不投递</td>
+</tr>
+</tbody>
+</table></div>
+<p>事务提交后可直接返回权威结果。投递任务处理 Valkey 展示更新，失败留在任务表重试。投影使用独立键与经济版本，重复事件不重复累加，发现版本缺口从 MySQL 取一致快照重建。提交状态未知先查主库，不能用旧投影判断失败。任何后续消费、交易或资格核验都以权威控制记录为准。</p>
+<p><strong>没有普通进度双写。</strong> 普通角色数据只有 Valkey 写路径。关键交易只有 MySQL 提交路径。恢复旧 RDB 时，即使历史 outbox 已处理，也必须按恢复代次废弃旧经济投影，按需重建。不能依靠未投递事件列表修复已回退的全部投影。</p>
+<h2 id="六数据丢失与恢复边界">六、数据丢失与恢复边界</h2>
+<ul>
+<li><strong>Valkey 当主存运行。</strong> 开启 AOF 与定期 RDB，普通角色主记录无 TTL，使用 noeviction，展示和临时去重键才可按策略过期。限制可丢弃缓存占用，预留复制、重写和写时复制空间。磁盘异常、内存压力或持久化失败时及时限制写入，禁止静默丢弃角色。AOF 重写不是可永久追溯的经济流水。</li>
+<li><strong>Valkey 切主或回档。</strong> 先冻结受影响写入并隔离旧主，确认复制历史及可用恢复点。使用完整有效的 AOF 或经校验的独立 RDB 恢复。禁止随意拼接不同时间线的文件。重新建立会话代次和经济投影，核对已提交资格与权益，普通任务按最后可信版本恢复。检查已激活角色缺失清单，不能从 MySQL 重建普通进度。</li>
+<li><strong>MySQL 失去多数派或无法确认安全写主。</strong> 停止注册、登录、充值受理、领取、交易与需要强校验的操作。只允许能安全验证身份的展示查询。无法持久化回调时按渠道规范返回可重试失败，恢复后主动查单。不得用 Valkey 临时账本替代。</li>
+<li><strong>共享集群误操作。</strong> 从一致备份和连续 binlog 恢复到隔离实例，按时间点核对账号、渠道、订单、经济和后台数据。单库误删不能直接回退整个线上共享集群。先暂停投递、校验差异和去重记录，再按受影响范围恢复，防止重复发货或抹掉其他库的新交易。</li>
+</ul>
+<p>AOF 的刷盘周期和副本数量都不等于最大丢失保证。负责人须确认普通进度允许回退的时间及恢复耗时。若任何任务步骤都不能回退，则需调整权威数据范围或持久化机制，并重新测算成本。</p>
+<h2 id="七压力边界扩容和评审条件">七、压力边界、扩容和评审条件</h2>
+<p>沿用 V3 的 10 万外部有效请求样本。每秒 100 注册、500 登录、100 支付回调、1,000 次实际领取、500 次其他持久操作（100 建单及 400 关键消耗）、10,000 次普通状态更新和 87,800 次轻读。活跃角色用于估算工作集，不用于计算长连接。轻读需分别测进程内命中、Valkey 读取和权威回源。</p>
+<p>按各项一次基础提交，关键外部请求每秒 2,200 笔，加游戏发货及订单确认各 100 笔、批量认领租约约 10 笔，合计约 <strong>2,410 笔写事务/秒</strong>。V4 去掉 V3 示例中的 20 批普通存档。事务内流水和 outbox 仍消耗 SQL、索引、刷盘及复制资源。投递租约以外的任务更新、分步资格、重试、查询和若依本身负载均须另计。</p>
+<div class="wrap"><table>
+<thead>
+<tr class="header">
+<th>先看什么</th>
+<th>何时改变部署</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>游戏 CPU、战斗排队、TLS 握手及慢请求</td>
+<td>数据层有余量时扩游戏节点。支付回调积压单独检查渠道、订单与发货端</td>
+</tr>
+<tr class="even">
+<td>Valkey 全量角色内存、主线程耗时、脚本延迟、AOF 重写与副本重建</td>
+<td>优先清理可丢弃投影、缩小角色记录和脚本，再升配。单主实测不足才评估按角色分片和 Cluster，预演同槽、冻结、迁移与回退</td>
+</tr>
+<tr class="odd">
+<td>MySQL 连接等待、锁冲突、日志刷盘、复制落后及若依报表峰值</td>
+<td>先限制后台批量操作、优化索引和批次。若共享集群在维护、故障或混合压测下不能保护经济交易，再拆分独立集群</td>
+</tr>
+<tr class="even">
+<td>备份恢复时间、可用内存及磁盘增长</td>
+<td>恢复窗口超标时先改善备份周期、异机带宽、恢复并行度和数据分区。不能靠删除普通角色腾出空间</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>收费前评审条件</strong></p>
+<ol type="1">
+<li>验证双入口、双订单、三成员 MySQL 集群和各机 Router，在 C 增加 Valkey 第二副本。实测任一区退出、旧主回网、支付处理中断与重投、异机恢复及单库误删，提交恢复时间、实际丢失范围及全量对账结果。</li>
+<li>完成支付官方沙箱或真实环境联调，覆盖伪造资格、并发领取、回调乱序、发货应答丢失、旧会话重放和普通任务回退。已确认经济交易丢失、重复入账、错账及越权均为零。</li>
+<li>在 AOF 重写、备份、后台报表和游戏混合负载同时发生时验证首发目标。每次扩容前以真实表、脚本、角色大小和流量分布重测。10 万 QPS 是独立压力目标，不能据此推定首发机器数量。</li>
+<li>明确普通进度最大允许回退、故障恢复目标、支付到账时限、异机备份留存与演练责任人。若试运营期间需要提前开启真实收费，须先达到正式付费阶段条件。</li>
+</ol>
+</section><section id="ops"><h1 id="v4--自建环境部署与故障恢复">V4 · 自建环境、部署与故障恢复</h1>
+<p>JHWY-ARCH-002 · 2026-12-25 · 架构已确认。适用于游戏服务，以及与若依共享 MySQL 的物理边界。没有开通云资源、生产授权、收费插件或外部遥测。开源工具不收软件许可费的假设不含服务器、电力、带宽、域名、备份介质、短信、支付和实名渠道费用。</p>
+<h2 id="1-软件及运行环境">1　软件及运行环境</h2>
+<div class="wrap"><table>
+<thead>
+<tr class="header">
+<th>层次</th>
+<th>候选版本</th>
+<th>决策、限制和验收</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>系统与容器</td>
+<td>Ubuntu Server 24.04 LTS，x86-64，Docker Engine 社区构件 29.x、Compose 插件</td>
+<td>使用 Linux Engine，不依赖 Docker Desktop 或商业控制台。Compose 各机独立管理，systemd 管理主机服务。chrony 校时，业务时间由服务端生成。生产镜像按摘要固定</td>
+</tr>
+<tr class="even">
+<td>Java</td>
+<td>Eclipse Temurin OpenJDK 21 LTS，Maven Wrapper 3.9.16；Spring Boot 4.1.x 候选下限 4.1.3</td>
+<td><a href="https://spring.io/security/cve-2026-59412/">安全公告</a>；编译 JDK 与运行 JRE 同线。游戏用 WebFlux / Reactor Netty，JDBC、密码哈希、战斗、后台任务各用有界执行池。订单服务 MVC。按需 HTTPS JSON，无游戏常驻连接</td>
+</tr>
+<tr class="odd">
+<td>驱动</td>
+<td><a href="https://docs.spring.io/spring-boot/4.1/appendix/dependency-versions/coordinates.html">Boot BOM</a> 候选 Netty 4.2.20.Final、Lettuce 7.5.2.RELEASE、HikariCP 7.0.2、Connector/J 26.10.0，MyBatis Starter 4.1.0</td>
+<td>游戏用 HikariCP，若依保留 Druid。Lettuce 对 Valkey 的兼容性需验证 TLS、ACL、Sentinel 发现、脚本、WAITAOF、MOVED/ASK 与重连，不能仅用 PING 验收</td>
+</tr>
+<tr class="even">
+<td>游戏主存</td>
+<td><a href="https://github.com/valkey-io/valkey/releases/tag/9.1.5">Valkey 9.1.5</a>，BSD-3-Clause，Sentinel 同版</td>
+<td>选已维护的 <a href="https://valkey.io/topics/releases/">9.1 系列</a>。关键进度与排名缓存分键，noeviction。若依原缓存独立配置与进程，不占用玩家持久化实例；若同机需单独资源配额</td>
+</tr>
+<tr class="odd">
+<td>交易库</td>
+<td><a href="https://dev.mysql.com/doc/relnotes/mysql/8.4/en/">MySQL Community 8.4 LTS</a>，核验候选 8.4.13.1，InnoDB、READ COMMITTED、utf8mb4、UTC</td>
+<td>复用若依实例时先核实实际版本与升级路径，不为游戏自动升级后台。从三机试运营开始即启用 <a href="https://dev.mysql.com/doc/mysql-shell/8.4/en/mysql-innodb-cluster.html">MySQL InnoDB Cluster</a>，使用开源 <a href="https://dev.mysql.com/doc/refman/8.4/en/group-replication-single-primary-mode.html">Group Replication 单主模式</a> 、MySQL Shell AdminAPI 8.4 和同线 MySQL Router 社区版。无企业备份依赖</td>
+</tr>
+<tr class="even">
+<td>网络</td>
+<td>NGINX Open Source 1.30.x，按<a href="https://nginx.org/en/security_advisories.html">安全公告</a>选 1.30.9 起的修复版，Keepalived 2.x</td>
+<td>两台代理，TLS，API 分域限流。支持 VIP 的自有二层网络采用 VRRP 加存活检查；不支持漂移时用两个独立入口及 DNS 健康切换，实测缓存影响，不承诺秒切。无付费负载均衡</td>
+</tr>
+<tr class="odd">
+<td>监控与备份</td>
+<td>Prometheus 3.x、Alertmanager 0.x、Grafana OSS 12.x，node_exporter 1.x、Micrometer、Restic 0.18.x、OpenSSH/SFTP</td>
+<td>起步用结构化日志加轮转，不先建日志集群。Restic 备份已封存的一致性副本，禁止直接打包运行中数据库数据目录。独立备份机、离线密钥与异机恢复演练</td>
+</tr>
+<tr class="even">
+<td>构建与发布</td>
+<td>Maven + 开源构建脚本，Docker Compose，必要时自建 Jenkins LTS</td>
+<td>一次构建，逐环境晋升同摘要。GitHub 继续作为现有仓库，生产运行不依赖其服务或付费流水线。自建镜像仓库可用 Distribution 3.x</td>
+</tr>
+</tbody>
+</table></div>
+<p>以上是候选基线，非锁定清单。正式实施前核验各项目维护期限、镜像和插件许可、分发义务，留存 SHA、SBOM、依赖树、扫描报告及回退版本。禁止 latest、商业插件或共享真实密钥。保留若依管理后台原有业务选型，数据库采用已确认的同环境集群复用方案。</p>
+<h2 id="2-从一台开发机到付费生产">2　从一台开发机到付费生产</h2>
+<div class="wrap"><table>
+<thead>
+<tr class="header">
+<th>环境</th>
+<th>最小起测布局</th>
+<th>能做什么，不能证明什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>本地开发</td>
+<td>1 台 8 核 16 GiB，限额启动两个 Java、MySQL、Valkey、Nginx 和若依，监控按需</td>
+<td>只绑定本机；合成角色、模拟渠道。单机不证明故障切换</td>
+</tr>
+<tr class="even">
+<td>集成测试</td>
+<td>临时复用闲置主机，独立 Compose 项目、凭据、卷和域名</td>
+<td>演练脚本幂等、投影重建、DB 迁移与渠道沙箱。多容器共机只测流程</td>
+</tr>
+<tr class="odd">
+<td>预发布</td>
+<td>按下方 A/B/C 复制角色，允许与非生产压测机分时复用</td>
+<td>使用相同镜像、TLS、复制和刷盘配置，合成数据；不与生产共网或共存储</td>
+</tr>
+<tr class="even">
+<td>性能</td>
+<td>独立发压机，先测一台再加机，按峰值分阶段临时借用或扩容</td>
+<td>记录 CPU 型号、内存带宽、SSD fsync、内网 RTT、复制延迟。不同规格结果不得线性外推</td>
+</tr>
+<tr class="odd">
+<td>小规模试运营</td>
+<td>3 个独立故障域 A/B/C，加已有异机备份空间</td>
+<td>支持测试服、小规模非付费试运营；MySQL 三节点，C 的若依仍是单实例。无异机备份时只能作开发测试</td>
+</tr>
+<tr class="even">
+<td>真实付费</td>
+<td>在已有 MySQL 集群上补齐 Valkey 及入口冗余、核账、告警与恢复演练</td>
+<td>根据实测决定是否增机。冗余容量不足时缩小开放范围或延期收费</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="三台预算示例">三台预算示例</h3>
+<div class="wrap"><table>
+<thead>
+<tr class="header">
+<th>主机</th>
+<th>角色</th>
+<th>内存与磁盘起测值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>Nginx、游戏 1、订单 1、Valkey 主、Sentinel 1、MySQL 成员 A、Router A</td>
+<td>8 核 32 GiB。游戏 6 GiB、订单 2 GiB，MySQL 进程预算 10 GiB（缓冲池先 7 GiB），Valkey 进程预算 8 GiB（maxmemory 先 3 GiB），其余 6 GiB 留 OS、路由、代理及安全余量</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>Nginx、游戏 2、订单 2、Valkey 副本、Sentinel 2、MySQL 成员 B、Router B</td>
+<td>同 A。各台 MySQL 独立 SSD 1 TB 起，Valkey 独立 SSD 250 GB 起，AOF 重写和全备错峰。共享同一物理盘的不同目录不算隔离</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>若依、后台独立缓存、Sentinel 3、MySQL 成员 C（首选初始写主）、Router C</td>
+<td>8 核 32 GiB，MySQL 同 A，后台含缓存限 6 GiB，付费前预留 8 GiB 给第二个 Valkey 副本，系统与监控留 8 GiB。磁盘同 A。报表任务限流</td>
+</tr>
+<tr class="even">
+<td>独立备份目标</td>
+<td>可用现有异地 NAS 或另一台已有服务器，不是 C 机第二个目录</td>
+<td>按实际全备大小、增量、留存和冗余计费。生产凭据不能删除全部历史备份</td>
+</tr>
+</tbody>
+</table></div>
+<p>试运营可降配，但先测实际常驻内存和重写峰值。A/B 宕一台时游戏吞吐受限且 Valkey 缺副本。建议设置 min-replicas-to-write=1、min-replicas-max-lag=5 秒；失去唯一副本后即使选主成功，写入也会被保护性阻断。不能为了可用性在故障中自动放宽。三个 Sentinel 分别使用独立故障域，quorum=2，先按 10 秒失联判定和 60 秒选主超时试验，实测网络后定。Sentinel 配置可写并挂持久卷，容器公告地址和端口须可跨主机访问。</p>
+<h3 id="收费前的最低补齐项">收费前的最低补齐项</h3>
+<ol type="1">
+<li>验证现有 MySQL 三成员、三个就近 Router 和多数派选主。演练主故障与接管期间实例重连。订单两实例跨主机，支付回调走独立域名。若仅三台复用，要求每台都能容纳 MySQL 成员、Valkey 副本及相应应用的故障峰值，数据盘隔离并进行断机实测。无法满足时优先增加专用数据节点。</li>
+<li>Valkey 一主两从，三个 Sentinel 分散，入口双节点。Node A 失联时 B 或 C 必须具备完整数据与接管资源。多副本不能取代不可变备份。运行时禁止无界转发到未确定的新主。</li>
+<li>同时运行登录风暴、奖励结算、后台导出与备份，验证单机退出仍满足开放规模。部署滚动时先关新流量，完成在途事务与任务交接，切新镜像，验探针及对账后恢复。库表先加兼容字段，回退应用不删除已产生流水。生产上线需单独批准。</li>
+</ol>
+<h3 id="mysql-集群配置及切换">MySQL 集群配置及切换</h3>
+<p>一个 InnoDB Cluster，三个 MySQL Community 成员各自存一份完整的四库数据。单主写入，两台成员复制，初始写主放在 C 以分散负载。三份副本不增加三倍写能力。应用只连接本机或主机私有网络的 Router，不写死 C 的地址。读写入口默认 6446；6447 只为允许滞后的报表开放，不能用来检查余额、封禁、发货、领取或防重。Router 进程失败时先让对应应用退出就绪、恢复本机 Router 后重新建立连接；全程使用证书校验。</p>
+<ol type="1">
+<li>上线前以 MySQL Shell AdminAPI 检查版本、不同 server_id、GTID、ROW binlog、网络双向可达、复制账号及 TLS。核查若依和自建表全为 InnoDB，每表有主键或非空唯一键，不能满足的表必须先迁移并回归。见 <a href="https://dev.mysql.com/doc/refman/8.4/en/group-replication-requirements.html">组复制要求</a>。</li>
+<li>现有若依库先全备并隔离恢复。以唯一可信数据源建集群，空目标节点通过受控克隆或增量恢复入组。禁止把三个有分歧的历史数据目录直接合群。确认所有成员 ONLINE、GTID 一致、只有一个写主，再让三个 Router 从同一集群元数据初始化。先在预发布完整执行，生产切换留回退窗口。</li>
+<li>采用 single-primary，拟用 BEFORE_ON_PRIMARY_FAILOVER，新主先应用存量事务。少数派超时退出并进入离线保护，配置按实测 RTT 校准。禁止配置客户端任意提升主节点。网络分区时只允许多数派写，连接断开不代表事务回滚，原请求按业务键查证。见 <a href="https://dev.mysql.com/doc/refman/8.4/en/group-replication-network-partitioning.html">网络分区</a>。</li>
+<li>C 离线时若依不可用，A/B 维持多数派，经选主和追平后恢复登录与付费路径。A 或 B 离线时 MySQL 仍有多数，游戏和订单只剩一套，试运营 Valkey 可能因缺少副本拒写；这不是 MySQL 故障。两机离线时关闭关键写，未持久化的支付回调不回成功。全组停机后须核验各节点 GTID 与历史，选择最新一致的成员进行受控恢复，禁止在旧主未隔离时强制改组。</li>
+<li>监控组成员状态、主角色、复制待应用队列、流控时长和 Router 端点；少于 3 个 ONLINE 立即告警并停止滚动升级，失去多数派停止关键写。回切不抢主，单节点追平并核账后再安排下一次变更。备份与 binlog 仍需独立保存，误删也会复制到其他成员。</li>
+</ol>
+<h2 id="3-网络与共享数据库的隔离">3　网络与共享数据库的隔离</h2>
+<ul>
+<li>互联网只开放 HTTPS 443，域名分别承载普通 API 和支付回调。若依仅经自建 WireGuard 或办公内网访问。Nginx 转发可信源地址，限制请求体、速率及并发。内部发货使用 mTLS、业务签名、时间窗和防重键。运维 SSH 仅管理网。容器不得公开映射数据端口。</li>
+<li>Valkey 6379、Sentinel 26379、MySQL 3306、复制端口只向指定私网身份开放；Cluster 模式增加节点间总线私网通道。数据盘加密。备份、迁移、监控、运行账号分别建权，禁止应用执行 FLUSHALL、CONFIG 或 DDL。管理员操作全程审计。</li>
+<li>jhwy_admin 仅若依读写。jhwy_account 由游戏账号模块读写。jhwy_payment 由订单应用读写。jhwy_ledger 仅游戏资产模块读写。不同账号、独立池；若依发放补偿必须调用受控游戏 API。迁移用户只在受控发布期启用。禁止跨库 JOIN、共享 root 或授予后台全局写权。关键账户校验和资产提交涉及竞态时，采用同库授权状态记录或明确定义的受控事务例程，不靠缓存延迟兜底。</li>
+<li>试运营连接池基准：每台游戏账号池 8、资产池 16；两台订单各 8，若依 8，维护/审计预留 16，正常合计 88。多一台游戏滚动时 112。按可用连接、慢 SQL、锁等待及 P99 再调，不能让实例数乘池上限无限上升。后台导出限制 1 个任务，小批按游标读取并在业务高峰暂停。共机意味着 IO、锁、磁盘和故障半径仍共享。</li>
+</ul>
+<h2 id="4-持久化与备份策略">4　持久化与备份策略</h2>
+<div class="wrap"><table>
+<thead>
+<tr class="header">
+<th>对象</th>
+<th>方案</th>
+<th>可接受结果与限制</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>普通角色、武学和任务进度</td>
+<td>Valkey 持久卷，无 TTL；主副本 appendonly yes，appendfsync everysec，重写时不跳过刷盘；单角色同槽版本校验；15 分钟有变更时生成 RDB</td>
+<td>进程重启优先加载有效 AOF。everysec 在灾难中可能损失约一秒写入，切主或网络分区可能更长，不能承诺一秒上限</td>
+</tr>
+<tr class="even">
+<td>重要的非经济进度</td>
+<td>境界突破、长剧情完成等，服务端脚本成功后在同一物理连接、同一主节点试用 WAITAOF 1 1 2000，检查本机及副本返回值</td>
+<td>超时为结果待核，按同一命令号查状态；不得视为失败重发。先验证驱动、阻塞等待、延迟及脚本外调用限制。不能由此宣称强一致</td>
+</tr>
+<tr class="odd">
+<td>位置、排行、在线展示</td>
+<td>持久状态与易失展示使用不同前缀；持久键禁止过期，展示键有界 TTL</td>
+<td>恢复后重建临时路由。排行只作展示，结算用冻结资格。内存紧张先停填充和非关键写，禁止驱逐角色</td>
+</tr>
+<tr class="even">
+<td>MySQL</td>
+<td>InnoDB，innodb_flush_log_at_trx_commit=1、sync_binlog=1、ROW binlog、GTID。每日用 MySQL Shell 一致性实例导出或验证过的全备方案，持续归档 binlog</td>
+<td>记录每份备份对应位点，限制备份期 DDL。定期校验所有库、例程和账号权限的可恢复性。仅有业务流水不能恢复 Valkey 普通角色</td>
+</tr>
+<tr class="odd">
+<td>异机备份</td>
+<td>每次成功 RDB 后上传已完成文件；每天另备完整一致的 AOF 文件集和 manifest。MySQL 全备与连续日志独立归档；Restic 加密，备份服务器隔离写入和清理权限</td>
+<td>每小时检验最新备份清单及哈希；建议 RDB 15 分钟档留 24 小时、每日档留 35 天，MySQL 全备及 binlog 完整覆盖 35 天。每周抽检数据、每月隔离恢复、每季度演练灾难</td>
+</tr>
+</tbody>
+</table></div>
+<p>异机备份由独立主机拉取已封存文件或使用只追加备份入口。AOF 使用一致性卷快照或按官方流程协调重写后备份全部分段。禁止把一份独立 RDB 和未配套的完整 AOF 拼接重放。每份清单记录时间、节点角色、复制 ID/偏移、配置及数据版本、文件摘要、各分片与业务水位。Cluster 各分片快照并非全局同一瞬间，恢复仍要对账。备份占用每周复算，保留最近一次可用全备及其后全部日志之后才允许清理。参考 <a href="https://valkey.io/topics/persistence/">Valkey 持久化</a>、<a href="https://valkey.io/commands/waitaof/">WAITAOF</a>、<a href="https://valkey.io/topics/sentinel/">Sentinel</a>、<a href="https://dev.mysql.com/doc/refman/8.4/en/point-in-time-recovery.html">MySQL 时间点恢复</a> 与 <a href="https://restic.readthedocs.io/en/stable/045_working_with_repos.html">Restic 校验</a>。</p>
+<h3 id="关键事实的不可替代性">关键事实的不可替代性</h3>
+<p>MySQL 只保留与真实价值或防重直接相关的数据。若任务进度、材料、随机种子、资格次数或交易所有权能够反复兑换价值，须在经济域登记不可重复的来源证据、对应消耗或结算上限。否则回档会造成重复兑换。新增玩法配置必须声明经济分类，未分类的发奖功能禁用。关键奖励的可恢复承诺以这些凭证覆盖完整为前提。临时角色状态不能独立推导余额，单纯追加文本日志也无法代替领域事务。</p>
+<h2 id="5-故障处置与恢复顺序">5　故障处置与恢复顺序</h2>
+<div class="wrap"><table>
+<thead>
+<tr class="header">
+<th>故障</th>
+<th>先保护</th>
+<th>再恢复与放行</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>游戏进程退出</td>
+<td>代理摘除，暂停原任务租约</td>
+<td>由健康节点读取 Valkey 当前版本和 MySQL 业务结果。重试沿用原业务键；HTTP 结果丢失不二次兑换</td>
+</tr>
+<tr class="even">
+<td>Valkey 主故障、旧主仍可达</td>
+<td>暂停受影响写，隔离旧主网络与旧连接，Sentinel 多数派选主。无法确认隔离时保持关闭</td>
+<td>新主完成复制检查、旧会话失效、恢复代次提升。核对角色和资产序号，新副本达最低数量再开写。旧主数据仅离线比对，不直接合并</td>
+</tr>
+<tr class="odd">
+<td>磁盘满、写入拒绝、AOF 损坏</td>
+<td>故障实例退出就绪，停止发出虚假保存成功。保留只读副本，隔离复制</td>
+<td>先检查有效副本，否则在副本文件上检查 AOF 段及 manifest，修复仅在复制件上进行；无法判定时用最新可验证 RDB。任何截断须核验损失窗口并登记</td>
+</tr>
+<tr class="even">
+<td>Valkey 全损或误删</td>
+<td>停止角色变更和发货投影，MySQL 可用时可继续验签入账为待发货，禁止承诺已展示</td>
+<td>新集群恢复快照，验证角色数量、版本、库存和任务范围。失去的普通进度只能按备份或有效日志恢复，不能从 MySQL 猜回。随后按下方步骤重建经济数据</td>
+</tr>
+<tr class="odd">
+<td>MySQL 无多数派</td>
+<td>停注册登录、封禁敏感操作、领奖、充值发货及所有不能核权的变更。未持久化的渠道回调不得回成功</td>
+<td>先恢复多数派、隔离旧主并等待新主追平；若需时间点恢复，在隔离环境加载全备和连续 binlog，禁止新旧主同时接流。核对跨库订单与资产后再放行</td>
+</tr>
+<tr class="even">
+<td>订单已付、游戏未到账</td>
+<td>订单与待发货任务已持久化，客户端显示处理中</td>
+<td>以订单号和发货项查询经济库，缺失才重投。已有记录只修复结果和投影。退款竞态按原交易号生成冲正，不删除历史</td>
+</tr>
+<tr class="odd">
+<td>整站故障或误操作</td>
+<td>冻结写入口、投递器与定时器，隔离旧站。先检验备份链和恢复代次</td>
+<td>优先恢复 MySQL，再恢复 Valkey，比较两套系统各自水位。渠道对账、发奖去重和资产投影完成后，先只读再灰度开放，最后恢复管理与批处理</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>经济投影重建不能只重放未完成 outbox。</strong> 恢复到旧 RDB 时，部分事件可能早已被标记完成。逐角色以 MySQL 控制记录和流水最高连续版本对照 Valkey；已落后则加载绝对余额、有效所有权和已领取凭证，再按版本补增量。相同版本不重复加钱，出现缺口或 Valkey 超前先隔离核查。没有有效角色快照的账号不得悄悄建新角色。重建期间禁止重复通知与外部付款。以受控样本核对各资产总量、渠道已付、在途、已发、已退款和冲正金额。核对不平的角色单独冻结。</p>
+<p><strong>回放示例。</strong> 余额 20，渠道订单 X 支付 100。MySQL 写入 X 的发货记录、余额 120 和版本 42。投影成功后 Valkey 回到余额 20、版本 41 的快照。系统依据 X 已发货，重载版本 42 的绝对余额 120，不能再次执行加 100。若角色又已消费 30，以最新版本 43 的 90 为准，禁止重放旧订单覆盖新余额。</p>
+<h3 id="恢复目标与验收红线">恢复目标与验收红线</h3>
+<ul>
+<li>非收费阶段，普通游戏数据全损恢复目标为上一次可用异机快照。按 15 分钟周期、最多 5 分钟传送拟设 RPO 20 分钟，超窗告警并暂停高风险进度。整站 RTO 暂估 4 小时，取决于备份可用性和实测带宽。例：1 TB 数据经 1 Gbit/s 链路传输的理论下限约 2.22 小时，需另计解压、载入及对账。</li>
+<li>付费阶段，单节点丢失时已确认关键交易以零丢失、零重复为验收条件，故障恢复吞吐目标 5 分钟。不是普通异步复制的默认保证。跨地域灾害按 MySQL 异地日志延迟 ≤ 5 分钟、Valkey 快照 ≤ 20 分钟作为待验目标。无法接受这一损失窗口时必须提高跨域持久性或限制上线，不能以对账替代缺失的消费证据。</li>
+<li>监控主从偏移、Sentinel 仲裁、AOF 刷盘错误、最近成功备份年龄、磁盘余量、业务防重冲突、待发货年龄、投影落后和连接池等待。任何错账、重复领取或旧会话成功写入立即止写并保留证据。拒绝将未经恢复测试的备份计入达标。</li>
+</ul>
+</section><section id="scale"><h1 id="10-万-qps容量复核扩容与验收">10 万 QPS：容量复核、扩容与验收</h1>
+<p>V4 · 预算依据，未压测。本版将普通角色存档从 MySQL 移到 Valkey。主要收益是明确游戏状态的唯一在线来源及减少普通存档的 IO；此前已经是批量存档，所以节约的数据库事务数有限。三台试运营机器不承诺承担 10 万 QPS。</p>
+<h2 id="1-统一流量分母">1　统一流量分母</h2>
+<p>全平台多服的有效外部请求按业务意图计一次。一个支付回调引起的发货、确认、投影均计入内部成本，不重复计算入口成功。普通地图移动在客户端展示，按需提交，不能把本地计算计入服务端吞吐。活跃角色和数据库留存角色分别计算，无 WSS 常驻连接预算。</p>
+<div class="wrap"><table>
+<thead>
+<tr class="header">
+<th>业务路径</th>
+<th style="text-align: right;">首轮 5,000</th>
+<th style="text-align: right;">成长 30,000</th>
+<th style="text-align: right;">目标 100,000</th>
+<th>成本来源</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>注册</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">100</td>
+<td>凭据、账号唯一性、持久化</td>
+</tr>
+<tr class="even">
+<td>登录、选角</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">500</td>
+<td>密码或渠道、归属、会话轮换</td>
+</tr>
+<tr class="odd">
+<td>支付回调</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">100</td>
+<td>验签、订单受理、内部到账、确认</td>
+</tr>
+<tr class="even">
+<td>实际领关键奖励</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">1,000</td>
+<td>资格、防重、资产、流水</td>
+</tr>
+<tr class="odd">
+<td>其他关键操作</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">500</td>
+<td>目标档含 100 建单、400 次消耗等</td>
+</tr>
+<tr class="even">
+<td>Valkey 普通进度更新</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">3,000</td>
+<td style="text-align: right;">10,000</td>
+<td>同槽版本校验、写入、复制及持久化</td>
+</tr>
+<tr class="odd">
+<td>轻读</td>
+<td style="text-align: right;">4,390</td>
+<td style="text-align: right;">26,340</td>
+<td style="text-align: right;">87,800</td>
+<td>配置、展示、普通角色信息；强校验不能计入此类</td>
+</tr>
+<tr class="even">
+<td>基础 MySQL 写事务/秒</td>
+<td style="text-align: right;">121</td>
+<td style="text-align: right;">723</td>
+<td style="text-align: right;">2,410</td>
+<td>关键外部请求 + 每次回调额外 2 次提交 + 每 10 笔一次租约认领，向上取整</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>目标样本</strong>　2,200 次关键外部事务，加 100 次内部发货、100 次结果回写、10 次租约认领，合计 2,410。V3 还含 20 批普通存档，V4 已取消。以上为基础预算，不包括分步建角、额外资格生成、投影状态回写、轮询、重试及若依负载。若每次领取需独立创建资格，再加 1,000 次；若每项资产投影另提交完成标记，按每秒 1,500 项上界示例再加 1,500 次，合计 4,910 次。监测实际事务、SQL、锁等待、刷盘和跨机复制，不把一行流水等同一笔事务。</p>
+<h3 id="压力不能只测平均日">压力不能只测平均日</h3>
+<div class="wrap"><table>
+<thead>
+<tr class="header">
+<th>同样 10 万入口/秒</th>
+<th style="text-align: right;">基础写事务/秒</th>
+<th>关键风险</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>常规样本</td>
+<td style="text-align: right;">2,410</td>
+<td>登录与奖励共用主节点，若依导出抢占 IO</td>
+</tr>
+<tr class="even">
+<td>领奖提高至每秒 1 万</td>
+<td style="text-align: right;">11,410</td>
+<td>活动资格、唯一索引和资产行冲突</td>
+</tr>
+<tr class="odd">
+<td>登录提高至每秒 5,000</td>
+<td style="text-align: right;">6,910</td>
+<td>密码哈希、会话写、渠道限流</td>
+</tr>
+<tr class="even">
+<td>两者同时发生</td>
+<td style="text-align: right;">15,910</td>
+<td>业务写超预算、重试风暴、订单受理受阻</td>
+</tr>
+</tbody>
+</table></div>
+<p>增加的业务从轻读扣除。常规目标预留 30% 容量时，单写主至少验证 3,443 次同类基础写提交/秒并叠加真实读、投影和后台工作。若 10% 轻读实际要求资产强读，还要额外承担每秒 8,780 次主库查询。Valkey 的普通角色键缺失不得按缓存未命中去查询 MySQL。没有角色副本时应中止操作并进入恢复流程。</p>
+<h2 id="2-valkey-容量按角色总量和指令一起算">2　Valkey 容量按角色总量和指令一起算</h2>
+<ul>
+<li>假设轻读中 40% 命中 Java 本地只读配置，其余各读一次 Valkey。目标每秒 52,680 次读、10,000 次普通写脚本、1,500 次资产投影、1,000 次登录辅助操作，共 65,180 次客户端调用。每次游戏请求若再做一次远程限频，额外接近 10 万次。脚本内部、补投、WAITAOF、全量重写和副本复制另计。实际用真实载荷测量，禁止只测 PING。</li>
+<li>目标占用量 = 留存角色数 × 抽样每角色常驻字节 × 数据结构与碎片系数 + 公共数据。区分日活和累计角色。示例每角色 32 KiB、系数 1.5、公共数据 1 GiB，10 万累计角色约 5.58 GiB，100 万约 46.78 GiB，三份副本合计约 140.33 GiB，尚不含重写与系统余量。若每角色实测已包含对象开销，不再重复乘同项。用 MEMORY USAGE、RSS 与代表性存档分位数校准。</li>
+<li>三机试运营 maxmemory 3 GiB 时，按 70% 预警和上述公共数据，仅约 2.4 万角色可留在单主。若早期实际公共数据较小，余量随之增长。没有 MySQL 普通存档可回源，不能靠淘汰玩家键降成本。若长期不活跃存档必须出内存，须另审自建加密冷归档协议，包括冻结、完整性核对、索引、恢复和验收，在此之前按全量留存预算。</li>
+<li>按每次普通写 AOF 平均增加 500 B 的样本，10,000 次/秒产生 5 MB/s，即满载 432 GB/日原始追加量，未计投影和协议。重写会压缩历史，但应预留旧文件、新文件、并发增量、RDB 与至少一个故障处理周期的空间。以实际字节增长率核算磁盘剩余时间，不能只看数据集大小。对角色做字段级增量写，避免每步重写整个 32 KiB 存档。</li>
+</ul>
+<p><strong>分片数试算。</strong> 主分片数取容量与吞吐两者的较大值。若每主 16 GiB maxmemory、70% 占用线，100 万角色算术下限为 5 主；若安全实测 25,000 混合操作/秒、偏斜 1.5 倍，65,180 次/秒至少 4 主。此例先按 5 主再按最热分片校验内存；若数据量偏斜同样达到 1.5 倍则至少 7 主。每主副本另计。这里的 5 或 7 是条件计算，不是部署承诺。</p>
+<h2 id="3-扩容动作">3　扩容动作</h2>
+<div class="wrap"><table>
+<thead>
+<tr class="header">
+<th>观测</th>
+<th>触发条件建议</th>
+<th>动作与回退</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>应用 CPU、排队和 P99</td>
+<td>3 分钟 CPU &gt; 60% 或排队触线，且数据层尚有余量</td>
+<td>先单机调优，再加 Docker 虚机，校验镜像摘要、配置、健康探测与连接池。更新两入口 upstream，灰度导流，异常时摘除新机。缩容先停领任务、等在途完成</td>
+</tr>
+<tr class="even">
+<td>网关和出网</td>
+<td>网卡或 TLS 处理量接近实测上限 70%</td>
+<td>加入口节点，按可用网络条件增加地址分流。2 KB 平均响应 × 10 万约 1.6 Gbit/s 净出向，单 1 Gbit/s 网卡无法承载。两入口都要测单节点故障</td>
+</tr>
+<tr class="odd">
+<td>Valkey 主存</td>
+<td>RSS、命令吞吐或 AOF IO 达安全预算 70%，重写造成长尾</td>
+<td>先分离缓存、控制大键、升内存与 NVMe，再进原生 Cluster。内存增长可能早于 QPS 触线。禁止未经验证原地切换集群模式</td>
+</tr>
+<tr class="even">
+<td>MySQL 单写主</td>
+<td>预测下次活动超过 70% 实测容量或复制流控、锁等待、连接等待恶化</td>
+<td>限制报表和轮询、优化批次与索引，独立物理资源并升配。再按热点拆出交易库或若依库；经济域仍不足才按角色分库。新增只读成员不能增加单主写吞吐</td>
+</tr>
+<tr class="odd">
+<td>异步队列</td>
+<td>发货或投影最老任务 &gt; 30 秒</td>
+<td>先查下游瓶颈再提高租约并行度。每秒 1,500 项暂停 10 分钟积压 90 万，20 分钟清完至少需 2,250 项/秒。持续积压才评估新的开源队列</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="应用台数如何测">应用台数如何测</h3>
+<p>以多台独立发压机接入 Nginx，保持业务分布，测单实例在 CPU、P99、密码哈希及数据依赖都合格时的持续吞吐 S。按三区均分且失去一个区仍满载，台数下限为 3 × ceil(游戏应用实际请求数 ÷ S ÷ 2)。以约 10 万应用请求举例，每台实测 5,000、10,000、20,000 分别为 30、15、9 台。订单按建单、回调、查单和对账单独测，不按总 QPS 放大。若每次密码校验需 50 ms CPU，500 次登录/秒就需要约 25 核，必须另测本地密码和渠道令牌的比例。不能通过降低密码安全参数提速。</p>
+<h3 id="从-sentinel-迁到原生-cluster">从 Sentinel 迁到原生 Cluster</h3>
+<ol type="1">
+<li>首日起同一角色使用相同哈希标签；跨角色脚本禁止依赖一个大事务。Cluster 使用原生 16,384 slots；应用层迁移批次和 MySQL 路由不能当成原生槽。先在预发布验证 MOVED、ASK、脚本重载、跨槽拒绝和重试。</li>
+<li>新建隔离目标 Cluster，起步至少 3 主，生产按故障域布置副本。先从完整备份还原到隔离环境。迁移必须留旧集群和新集群的双份内存及磁盘。预算不足则安排全服停机维护，停写后复制校验，禁止边写边无保护 SCAN。</li>
+<li>分批迁移时，在授权目录持久化批次、唯一写入端和递增 route_epoch。源端冻结目标角色并等在途脚本、发货投影完成，用受控工具导出及恢复白名单角色键，保留必要 TTL。核对角色版本、进度、资格与账本水位，目标端先拒写。切换后应用只认新代次，旧端仍拒写。投影按角色重新寻址。</li>
+<li>源端冻结预算建议 60 秒，预计超过 45 秒须先验证预复制和按版本增量追平，或明示更长维护窗口。切换前可撤销目标，切换后已接收写入须冻结目标、反向迁移再回滚。完成后使用原生 Cluster 故障转移，不用 Sentinel 管理 Cluster。后续迁槽期间对多键临时失败按原业务键有限重试。参阅 <a href="https://valkey.io/topics/cluster-spec/">Valkey Cluster 规范</a>。</li>
+</ol>
+<h3 id="mysql-共用到独立的顺序">MySQL 共用到独立的顺序</h3>
+<p>先验证同一 InnoDB Cluster 下的四个数据库。CPU 或 IO 共享影响玩家时，优先拆主机资源和管理报表。若独立集群不可避免，先划清库间调用，按一致性快照、增量复制、冻结、核账、切 DSN 并更新 Router 的顺序迁出。迁移时订单和账本仍依据同一业务号核对；不能直接开放两套写主。账号唯一性、渠道订单号唯一性不能因分片而降级。每次加应用重算连接池总量，禁止把单机池配置复制到几十台直接上线。</p>
+<h2 id="4-数据增长与验收">4　数据增长与验收</h2>
+<p>按目标负载日均为峰值 20%、每次领取历史净增 1 KB，单领奖类约 17.28 GB/日，30 天 518.4 GB 单份，三成员约 1.56 TB。另算其他业务、索引、binlog、备份与恢复空间。对账后按日压缩归档到自建存储，保留原始业务号、独立防重依据和本地可查索引。后台只查预聚合或脱敏快照。集群有三份数据仍需独立备份。</p>
+<ul>
+<li>先验证真实混合指令与业务正确性，再按 5 千、3 万、10 万逐档扩容。每档预热 15 分钟、稳态 60 分钟。目标档每 5 分钟窗口至少 3,000 万唯一成功，整小时至少 3.6 亿。技术失败和超时小于 0.1%，轻读 P95 ≤ 50 ms、普通更新 ≤ 100 ms、关键事务 ≤ 250 ms，另报 P99。渠道真实沙箱与模拟负载分开验收。</li>
+<li>活动峰值 130% 持续 10 分钟，可限制非关键操作；保持订单受理和结果查询，拒绝不算成功。24 小时跨日浸泡同时运行快照、重写、备份和后台导出。单独验证热门服、单角色、高频奖池及历史重复请求。</li>
+<li>分别断 A、B、C、隔离写主、阻断 Valkey 复制、写满测试盘、打断任务与恢复快照。收费形态单故障后 5 分钟内恢复目标服务能力；试运营形态允许保护性停写并报告实际窗口。漏账、重复到账、重复领奖、旧代次写成功和越权均为零。</li>
+<li>报告附每类入口分布、节点配置、镜像摘要、驱动版本、持久化参数、磁盘曲线、最热槽、连接和事务详情、原始结果与核账差异。未通过即缩减计划开放量或重新设计瓶颈组件。</li>
+</ul>
+</section></main></html>
