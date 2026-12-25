@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),M=require('../demo/wangyou-journal-records.js');
+const friends=M.achievements.find(a=>a.name==='广交好友');
+assert.equal(friends.rewardPending,false);
+for(const [i,n] of [5,8,12,20].entries())assert.deepEqual(friends.rewards[i],i===3?{'item:经验丹':n,'item:大经验丹':1}:{'item:经验丹':n});
+const realm=M.achievements.find(a=>a.name==='破境之身');assert.equal(realm.rewardPending,false);
+const s={bag:{},gold:0,journalRecords:{claims:{},counts:{[realm.id]:10}}},items={};
+for(let i=0;i<3;i++)assert(M.claim(s,realm.id,items));
+assert(!M.claim(s,realm.id,items));assert.equal(s.gold,60000);
+assert.equal(s.bag['achievement:益神丹'],3);assert.equal(s.bag['achievement:龙虎丹'],3);
+assert(!M.claim(JSON.parse(JSON.stringify(s)),realm.id,{}));
+console.log('PASS friends four reward tiers; realm three stages, actual bag, idempotency and restore');

@@ -1,0 +1,3 @@
+.layered-character{display:block;position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:280px;height:320px;object-fit:contain;filter:none}
+.entry-hero .layered-character{width:110px;height:126px;bottom:0}
+.feature-row button:disabled{opacity:.25;cursor:default}

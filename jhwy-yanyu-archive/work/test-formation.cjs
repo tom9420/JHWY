@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict');
+const F=require('../demo/wangyou-formation.js');
+const S=require('../demo/wangyou-story-state.js');
+const s={...S.fresh({name:'少侠'}),partner:'苏念雪',deployed:true,formation:{hero:3,partner:0},formationRoster:['苏念雪','厉若海','陈元封','测试第五人'],learnedFormations:['meihua','sifang','yinyang','sixiang','yanyue','junzheng']};
+let f=F.ensure(s);assert.equal(f.slots.hero,3);assert.equal(f.slots['苏念雪'],0);
+assert.equal(F.move(s,'hero',0).ok,true);assert.equal(f.slots['苏念雪'],3);
+assert.equal(F.move(s,'厉若海',1).ok,true);assert.equal(F.move(s,'陈元封',6).ok,true);
+const before=JSON.stringify(f.slots);assert.equal(F.move(s,'测试第五人',2).ok,false);assert.equal(JSON.stringify(f.slots),before);
+assert.equal(F.move(s,'hero',null).ok,false);assert.equal(F.move(s,'陌生人',1).ok,false);
+assert.equal(F.move(s,'苏念雪',null).ok,true);assert.equal(s.deployed,false);
+assert.equal(F.move(s,'测试第五人',2).ok,true);assert.equal(F.move(s,'厉若海',6).ok,true);assert.equal(f.slots['陈元封'],1);
+assert.equal(F.move(s,'苏念雪',1).ok,true);assert.equal(f.slots['陈元封'],undefined);assert.equal(s.deployed,true);
+assert.equal(F.move(s,'hero',7).ok,false);
+assert.equal(F.activate(s,'sifang').ok,true);F.move(s,'hero',3);F.move(s,'苏念雪',0);
+assert.equal(F.bonus(s,'苏念雪').percent.atk,1);assert.equal(F.bonus(s,'苏念雪').percent.def,2);
+assert.equal(F.bonus(s,'hero',{hp:1000}).flat.shield,20*F.bonus(s,'hero').supporters);
+assert.equal(F.activate(s,'yinyang').ok,true);F.move(s,'hero',1);assert.equal(F.bonus(s,'hero').percent.atk,3);
+assert.equal(F.activate(s,'unknown').ok,false);
+const storage={value:null,setItem(k,v){this.value=v},getItem(){return this.value}};S.save(s,storage);const loaded=S.load(storage,{name:'少侠'});assert.deepEqual(F.ensure(loaded),f);
+const fresh=S.fresh();assert.deepEqual(F.learned(fresh),['meihua']);assert.equal(F.activate(fresh,'sifang').ok,false);
+for(const id of F.learned(s)){assert.equal(F.activate(s,id).ok,true);for(const who of F.roster(s))for(let pos=0;pos<7;pos++){const copy=structuredClone(s);F.move(copy,who,pos);const places=Object.values(F.ensure(copy).slots);assert(places.length<=4);assert.equal(new Set(places).size,places.length);assert(places.every(p=>F.allowed(id).includes(p)));}}
+console.log('PASS formation migration, swaps, 4-person limit, removal, known actors, effects, save/load and all formation moves');

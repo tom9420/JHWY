@@ -1,0 +1,52 @@
+/* Original screenshot used as a sprite atlas, not as a flattened playable screen.
+   The default body, labels and controls keep their measured source coordinates.
+   The center beneath them is blank paper; each interactive item has its own DOM node. */
+.source-character{position:absolute;display:block;width:104.533333px;height:247.466667px;left:50%;bottom:23.466667px;transform:translateX(-50%);background-image:url('assets/creation-reference-source-v3.jpg');background-size:1280px 718.933333px;background-position:-398.933333px -268.8px;background-repeat:no-repeat;filter:none}
+.summary-layout .source-character{width:104.533333px;height:247.466667px;bottom:23.466667px}
+.entry-hero .source-character{transform:translateX(-50%) scale(.55);transform-origin:center bottom;bottom:0}
+.reference-atlas{display:none}
+.reference-default .reference-atlas{display:block;position:absolute;left:0;top:.533333px;width:600px;height:337px;transform:scale(2.1333333333);transform-origin:0 0;pointer-events:none}
+.reference-atlas .frame-art{position:absolute;inset:0;background:url('assets/creation-reference-source-v3.jpg') 0 0/600px 337px no-repeat;clip-path:path(evenodd,'M0 0H600V337H0Z M42 90H73V248H42Z M142 46H499V69H142Z M143 85H275V251H143Z M143 257H203V279H143Z M215 257H275V279H215Z M313 80H395V116H313Z M405 80H487V116H405Z M299 122H495V146H299Z M299 154H495V178H299Z M299 186H495V210H299Z M299 218H495V242H299Z M299 250H495V274H299Z M548 246H590V330H548Z')}
+.reference-atlas .red-top,.reference-atlas .red-bottom,.reference-atlas .red-left,.reference-atlas .red-right{position:absolute;background-image:url('assets/creation-reference-source-v3.jpg');background-size:600px 337px;background-repeat:no-repeat}
+.reference-atlas .red-top{left:93px;top:35px;width:444px;height:5px;background-size:616.666667px 337px;background-position:-101.75px -40px}
+.reference-atlas .red-bottom{left:93px;top:294px;width:444px;height:5px;background-size:616.666667px 337px;background-position:-101.75px -289px}
+.reference-atlas .red-left{left:93px;top:39px;width:5px;height:255px;background-position:-98px -39px}
+.reference-atlas .red-right{left:532px;top:39px;width:5px;height:255px;background-position:-527px -39px}
+.reference-atlas .logo-cover{position:absolute;left:131px;top:0;width:48px;height:24px;background:url('assets/creation-reference-source-v3.jpg') -550px 0/600px 337px}
+.reference-default{background:#d5c9b1!important}
+.reference-default #scroll{left:0;top:.533333px;width:600px;height:337px;transform:scale(2.1333333333);transform-origin:0 0;background:none;border:0;box-shadow:none}
+.reference-default .title-slip{left:42px;top:90px;width:31px;height:158px;padding:0;background:url('assets/creation-reference-source-v3.jpg') -42px -90px/600px 337px;color:transparent;text-shadow:none;font-size:0}
+.reference-default #progress{left:142px;top:46px;width:357px;height:23px;right:auto;background:url('assets/creation-reference-source-v3.jpg') -142px -46px/600px 337px}
+.reference-default #progress:before,.reference-default #progress .trail{display:none}
+.reference-default #progress span{width:20px;height:23px;transform:none;border:0;background:none;box-shadow:none}
+.reference-default #progress b{color:transparent;text-shadow:none;font-size:0}
+.reference-default #page{left:0;top:0;right:0;bottom:0;width:600px;height:337px}
+.reference-default .appearance-layout{display:block}
+.reference-default .appearance-layout>div:first-child{position:absolute;left:143px;top:85px;width:132px;height:193px}
+.reference-default .figure-box{width:132px;height:166px;border:0;box-shadow:none;background:none;overflow:hidden}
+.reference-default .figure-box:before{content:'';position:absolute;inset:18px 0 0;background:url('assets/creation-reference-source-v3.jpg') -143px -103px/600px 337px;clip-path:polygon(evenodd,0 0,132px 0,132px 148px,0 148px,0 0,44px 23px,44px 139px,93px 139px,93px 23px,44px 23px)}
+.reference-default .figure-box h2{position:absolute;left:0;top:0;width:132px;height:18px;margin:0;font-size:0;color:transparent;letter-spacing:0;background:url('assets/creation-reference-source-v3.jpg') -143px -85px/600px 337px;box-shadow:none}
+.reference-default .source-character{left:44px;top:41px;bottom:auto;width:49px;height:116px;transform:none;background-size:600px 337px;background-position:-187px -126px}
+.reference-default .gender{display:block;margin:0;padding:0;position:absolute;left:0;top:172px;width:132px;height:22px}
+.reference-default .gender button{position:absolute;top:0;width:60px;height:22px;border:0;border-radius:0;box-shadow:none;margin:0;padding:0;font-size:0;color:transparent;background-image:url('assets/creation-reference-source-v3.jpg');background-size:600px 337px;background-repeat:no-repeat}
+.reference-default .gender button:first-child{left:0;background-position:-143px -257px}.reference-default .gender button:last-child{left:72px;background-position:-215px -257px}
+.reference-default .appearance-layout>div:last-child{position:absolute;left:299px;top:80px;width:196px;height:195px}
+.reference-default .tabs{position:absolute;inset:0 auto auto 0;width:196px;height:36px;display:block;margin:0;padding:0}
+.reference-default .tabs button{position:absolute;top:0;width:82px;height:36px;border:0;padding:0;margin:0;font-size:0;line-height:0;text-shadow:none;-webkit-text-stroke:0;background-image:url('assets/creation-reference-source-v3.jpg');background-size:600px 337px;background-repeat:no-repeat}
+.reference-default .tabs button:first-child{left:14px;background-position:-313px -80px}.reference-default .tabs button:last-child{left:106px;background-position:-405px -80px}
+.reference-default .tabs i{display:none}
+.reference-default .feature-row{position:absolute;left:0;top:42px;width:196px;height:24px;display:block;padding:0;margin:0;border:0;background:none}
+.reference-default .feature-row:nth-child(3){top:74px}.reference-default .feature-row:nth-child(4){top:106px}.reference-default .feature-row:nth-child(5){top:138px}.reference-default .feature-row:nth-child(6){top:170px}
+.reference-default .feature-row label,.reference-default .feature-row output,.reference-default .feature-row button{position:absolute;top:0;height:24px;margin:0;padding:0;border:0;border-radius:0;font-size:0;line-height:0;color:transparent;-webkit-text-stroke:0;text-shadow:none;box-shadow:none;background-image:url('assets/creation-reference-source-v3.jpg');background-size:600px 337px;background-repeat:no-repeat}
+.reference-default .feature-row label{left:0;width:67px;background-position:-299px var(--source-y)}
+.reference-default .feature-row label:before{display:none}
+.reference-default .feature-row button{left:67px;width:27px;background-position:-366px var(--source-y)}
+.reference-default .feature-row button:before{display:none}
+.reference-default .feature-row output{left:94px;width:73px;background-position:-393px var(--source-y)}
+.reference-default .feature-row button:last-child{left:167px;width:29px;background-position:-466px var(--source-y)}
+.reference-default .feature-row:nth-child(2){--source-y:-122px}.reference-default .feature-row:nth-child(3){--source-y:-154px}.reference-default .feature-row:nth-child(4){--source-y:-186px}.reference-default .feature-row:nth-child(5){--source-y:-218px}.reference-default .feature-row:nth-child(6){--source-y:-250px}
+.reference-default .edge-actions{position:absolute;left:548px;top:246px;right:auto;bottom:auto;width:42px;height:85px;gap:0;display:block}
+.reference-default .edge-actions button{position:absolute;left:0;top:0;width:42px;height:42px;margin:0;padding:0;border:0;transform:none;font-size:0;color:transparent!important;text-shadow:none!important;background:url('assets/creation-reference-source-v3.jpg') -548px -246px/600px 337px;writing-mode:horizontal-tb}
+.reference-default .edge-actions #back{top:42px;background-position:-548px -288px}
+.reference-default .bottom-note{display:none}
+.reference-default button:hover{filter:brightness(1.13)}.reference-default button:active{filter:brightness(.85)}.reference-default button:focus-visible{outline:1px solid #eac465;outline-offset:1px}

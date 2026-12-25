@@ -1,0 +1,8 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');const ctx={console,Float32Array,Uint16Array,Math};vm.createContext(ctx);vm.runInContext(fs.readFileSync('demo/vendor/spine-canvas-3.4.js','utf8'),ctx);const {spine}=ctx;ctx.window=ctx;vm.runInContext(fs.readFileSync('demo/wangyou-combat-skin.js','utf8'),ctx);
+for(const sex of ['man','woman']){
+ const root='demo/assets/creator-v4/'+sex+'/';const names=['NST_20160621','face_'+sex,'hair_'+sex,'tezheng','clothes_2'];
+ const texture={setFilters(){},setWraps(){},getImage(){return {width:2048,height:2048}}};const atlases=names.map(n=>new spine.TextureAtlas(fs.readFileSync(root+n+'.atlas','utf8'),()=>texture));const atlas={findRegion(n){for(const a of atlases){const r=a.findRegion(n);if(r)return r;}return null;}};
+ const j=JSON.parse(fs.readFileSync(root+'skeleton.json'));Object.assign(j.animations,JSON.parse(fs.readFileSync(root+'practice.json')));const data=new spine.SkeletonJson(new spine.TextureAtlasAttachmentLoader(atlas)).readSkeletonData(j);for(const a of data.animations)assert(Number.isFinite(a.duration),sex+' '+a.name);
+ const rig=new spine.Skeleton(data);rig.combatSource=j;const sd=new spine.AnimationStateData(data);sd.defaultMix=.14;const state=new spine.AnimationState(sd);state.setAnimation(0,'idle_sword1',true);state.update(.2);state.apply(rig);state.setAnimation(0,'hited1',false);for(let i=0;i<15;i++){state.update(.01);state.apply(rig);ctx.WangyouCombatSkin.stabilize(rig,state);assert(Math.abs(rig.findBone('zheng_tun').scaleX)>.8,'torso collapsed during hit mix');}
+}
+console.log('PASS: male/female combat animation parsing, finite duration and non-collapsing hit transitions.');

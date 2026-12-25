@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict'),p=require('../demo/shared-gather-puppet.js');
+const n={id:100,map:'wyc',storage:'village',name:'赤铜矿',capacity:3,drops:[{item:'copper',weight:.99},{item:'stone',weight:.01}],restore:{intervalSeconds:60,units:1}};
+const s={bag:{},bagCapacity:20,step:26};
+for(const item of Object.values(p.items))assert(require('node:fs').existsSync(require('node:path').join(__dirname,'../demo',item.iconPath)),`missing icon ${item.id}`);
+assert(p.gift(s).ok);assert.equal(s.bag[3735],1);assert(!p.gift(s).ok);
+assert.equal(s.rewardItemDefinitions[3735].iconPath,p.items[3735].iconPath);
+assert(p.deploy(s,n,3735,{now:1000}).ok);assert.equal(s.bag[3735],0);assert(!p.deploy(s,n,3735,{now:1000}).ok);
+// Full resources come from the shared resource record, never inferred daily output.
+s.villageResources[100]={remaining:3,updatedAt:1000};
+const frozen=JSON.stringify(s);assert.equal(p.preview(s,n,{now:1000}).remaining,3);assert.equal(JSON.stringify(s),frozen);
+assert(!p.remove(s,n,{now:3601000}).ok);
+assert(!p.collect(s,n,{now:1000,rng:()=>NaN}).ok);assert.equal(JSON.stringify(s),frozen);
+assert(p.collect(s,n,{now:1000,rng:()=>0}).ok);assert.equal(s.bag.copper,3);assert.equal(p.preview(s,n,{now:60999}).remaining,0);
+assert.equal(p.preview(s,n,{now:61000}).remaining,1);
+assert(p.collect(s,n,{now:61000,rng:()=>.9}).ok);assert.equal(s.bag.copper,3);assert.equal(p.preview(s,n,{now:61000}).remaining,0);
+assert(p.remove(s,n,{now:3601001}).ok);assert.equal(s.bag[3735],1);assert.equal(p.list(s).length,0);assert(!p.remove(s,n,{now:3601002}).ok);
+assert.equal(s.rewardItemDefinitions[3735].iconPath,p.items[3735].iconPath);
+const full={bag:{a:1},bagCapacity:1};assert(!p.gift(full).ok);assert(!full.gatherPuppets);full.bag={};assert(p.gift(full).ok);
+assert(p.deploy(full,n,3735,{now:0}).ok);full.villageResources[100]={remaining:3,updatedAt:0};full.bag.a=1;const before=JSON.stringify(full);assert(!p.collect(full,n,{now:0,rng:()=>0}).ok);assert(!p.remove(full,n,{now:3600001}).ok);assert.equal(JSON.stringify(full),before);
+const other={...n,map:'nyz',storage:undefined};assert.equal(p.preview(full,other,{now:0}).placement,null);
+const persistent=JSON.parse(JSON.stringify(s));assert(!p.gift(persistent).ok);assert(!p.deploy(persistent,n,8447,{now:5000000}).ok);
+console.log('shared gather puppet: gift persistence, probability, shared refresh, capacity, rollback, cooldown and map isolation passed');

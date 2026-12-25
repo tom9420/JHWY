@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>江湖 · 临溪初行</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="panels.css"><link rel="stylesheet" href="combat.css"></head>
+<body><div id="game" data-mode="explore">
+ <header class="topbar">
+  <button class="compass" data-panel="map" aria-label="打开地图"><i></i><span>北</span></button>
+  <div class="resource stamina"><span>体力</span><strong>180/180</strong><button class="round-plus" data-panel="character" aria-label="查看角色">＋</button></div>
+  <div class="resource silver"><i class="ingot"></i><strong><span id="gold">120</span>文</strong></div>
+  <div class="resource gold"><i class="ingot"></i><strong>0两</strong><span class="round-plus decorative" aria-hidden="true">＋</span></div>
+  <button class="notice" data-panel="journal">公告</button>
+  <div class="combat-vitals"><span id="heroName">沈行舟</span><span id="level"></span><div><span>气血</span><i class="meter"><b id="hpFill"></b></i><em id="hpText">260/260</em></div><div><span>内力</span><i class="meter blue"><b id="mpFill"></b></i><em id="mpText">80/80</em></div></div>
+ </header>
+  <div class="clock"><span id="hudClock">卯时</span><i class="battery"></i></div>
+
+ <main>
+  <section id="viewport" aria-label="江湖探索地图">
+   <canvas id="scene" width="1536" height="1024" tabindex="0" aria-label="点击地面移动，点击人物头像交谈，方向键或 WASD 行走"></canvas>
+   <button id="questCard"><span class="quest-tag">◆</span><h2 id="questTitle">初来乍到</h2><p id="questText">前往客栈，向顾掌柜打听村中的消息。</p><small>点击追踪</small></button>
+   <div id="chapter" hidden></div><div id="hint" hidden>点击地面行走 · 点击头像交谈</div>
+   <button id="interact" hidden>交谈 <kbd>E</kbd></button>
+   <div id="battleHeading" hidden><span>竹渡遇袭</span><b id="round">回合 1 / 20</b></div>
+   <div id="battleHUD" hidden><div id="turnOrder" aria-label="行动顺序"></div><div id="combatTargets" aria-label="选择目标"></div><div id="combatLog" role="status"></div><div id="combatOptions"><button id="combatSound">音效</button><button id="combatSpeed">速度 1×</button><span id="practiceControls" hidden><button id="practiceSwitch">切换剑法</button><button id="practiceExit">返回探索</button></span></div></div><div id="battleActions" hidden><div class="battle-caption" id="battleCaption">选择招式</div><div class="combat-buttons"><button data-action="attack"><b>斩</b><span>普通攻击</span><small>调息 +8</small></button><button data-action="skill"><b>剑</b><span>烟雨剑诀</span><small>内力 24</small></button><button data-action="heal"><b>药</b><span>金疮药</span><small id="medicineCount">余 3 瓶</small></button><button data-action="guard"><b>御</b><span>凝神守御</span><small>减伤 · 回气</small></button><button id="autoBtn"><b>托</b><span>自动战斗</span><small>当前关闭</small></button></div></div>
+   <div id="loading"><b>江湖</b><span>正在铺开山河画卷…</span></div>
+   <span class="frame-corner bottom-left"></span><span class="frame-corner bottom-right"></span>
+  </section>
+  <aside>
+   <div class="roof" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+   <div class="utility-grid"><span class="utility-tile">活动<i></i></span><button data-panel="settings">菜单</button><span class="utility-tile">商城</span><span class="utility-tile">社区</span></div>
+   <div class="place"><span id="placeName">临溪村</span><small id="coords">（20,22）</small></div>
+   <div class="time-plaque"><span>寅</span><b>卯</b><span>辰</span><span>巳</span><i></i></div>
+   <div class="interaction-paper"><div class="terrain"><i>⌂</i><span id="terrainName">石子路</span></div><div id="npcList"></div></div>
+   <div id="eventLog" class="sr-only" aria-live="polite">你踏入了临溪村。</div>
+  </aside>
+ </main>
+ <footer>
+  <nav aria-label="游戏菜单">
+   <button data-panel="character"><i class="toolbar-icon icon-role"></i><span>角色</span></button>
+   <button data-panel="bag"><i class="toolbar-icon icon-bag"></i><span>包袱</span></button>
+   <button data-panel="skills"><i class="toolbar-icon icon-skills"></i><span>武功</span></button>
+   <button data-panel="party"><i class="toolbar-icon icon-party"></i><span>布阵</span></button>
+   <button data-panel="craft" class="nav-decoration" aria-label="技艺"><i class="toolbar-icon icon-craft"></i><span>技艺</span></button>
+   <button data-panel="journal"><i class="toolbar-icon icon-journal"></i><span>记事</span></button>
+   <button data-panel="map"><i class="toolbar-icon icon-map"></i><span>地图</span></button>
+  </nav>
+  <div class="footer-tools"><button id="soundBtn" aria-label="开启声音" title="切换声音">音</button><button id="saveBtn" title="保存进度">存</button></div>
+  <span id="modeLabel" hidden>临溪村</span><span id="saveLabel" hidden>进度自动保存</span>
+ </footer>
+ <div id="toast" role="status"></div>
+ <div id="dialogue" hidden><div class="dialog-portrait"><span id="talkPortrait" class="figure"></span></div><div class="dialog-body"><div class="speaker-line"><b id="speaker"></b><small id="speakerRole"></small><button id="closeTalk" aria-label="关闭对话">×</button></div><p id="talkText"></p><div id="talkChoices"></div></div></div>
+ <div id="modal" hidden><section class="paper-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><header><h2 id="modalTitle"></h2><button id="closeModal" aria-label="关闭面板">×</button></header><div id="modalBody"></div></section></div>
+</div><script src="engine.js"></script><script src="systems.js"></script><script src="panels.js"></script><script src="rig-data.js"></script><script src="combat-motion.js"></script><script src="combat-view.js"></script><script src="app.js"></script></body></html>

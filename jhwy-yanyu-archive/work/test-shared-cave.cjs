@@ -1,0 +1,23 @@
+const A=require('node:assert/strict'),S=require('../demo/wangyou-story-state'),M=require('../demo/wangyou-map-interactions');
+let s={...S.fresh(),scene:'cave',step:16,position:{x:6,y:16}};
+A.equal(M.enemyAt(s,s.position).id,'30121');
+A.equal(S.act(s,'encounterWin','cave:10,9').ok,false);
+A.equal(S.act(s,'encounterWin','cave:6,16').ok,true);
+s=JSON.parse(JSON.stringify(s));A.equal(M.enemyAt(s,s.position),null);A.equal(S.act(s,'encounterWin','cave:6,16').ok,false);A.equal(s.step,16);
+A.equal(S.act(s,'loot','coat',{x:10,y:2}).ok,false);
+s.stamina=0;s.staminaUpdatedAt=Date.now();const before=structuredClone(s);A.equal(S.act(s,'search','ground',{x:1,y:16}).ok,false);A.deepEqual(s,before);
+s.stamina=10;s.step=18;A.equal(S.act(s,'loot','box',{x:17,y:8}).ok,true);A.equal(s.bag.ring,1);A.equal(S.act(s,'loot','box',{x:17,y:8}).ok,false);A.equal(s.bag.ring,1);
+console.log('PASS cave position gates, enemy persistence, duplicate victory/loot, early loot and insufficient energy');
+const {chromium}=require('D:/Users/LOCAL_USER/game_rosebud/battle-workcopy/demo/rosebud-battle/node_modules/playwright');
+(async()=>{const b=await chromium.launch({channel:'msedge',headless:true});try{const p=await b.newPage({viewport:{width:1280,height:800}}),errors=[];p.on('pageerror',e=>errors.push(e.message));
+ await p.goto('http://127.0.0.1:4173/wangyou.html?playtest=new');await p.waitForFunction(()=>window.WangyouActive);
+ const read=()=>p.evaluate(()=>JSON.parse(sessionStorage.getItem(WangyouStoryState.KEY)));
+ const seed=async(x,y,step=16)=>{await p.evaluate(({x,y,step})=>{const s={...WangyouStoryState.fresh(),scene:'cave',step,position:{x,y},weapon:'sword',skillLevel:2,training:100,bag:{armor:1,sword:1},equipment:{armor:'armor',weapon:'sword'}};sessionStorage.setItem(WangyouStoryState.KEY,JSON.stringify(s));},{x,y,step});await p.reload();await p.waitForFunction(()=>window.WangyouActive);};
+ const close=async()=>{const w=p.locator('.wy-modal');if(await w.isVisible())await w.getByRole('button',{name:'返回',exact:true}).click();};
+ await seed(6,16);await p.getByRole('button',{name:'流氓',exact:true}).click();await p.getByRole('button',{name:'攻击',exact:true}).click();await p.locator('.ws-battle-scene').waitFor();await p.reload();await p.waitForFunction(()=>window.WangyouActive);A.equal((await read()).defeated,undefined);
+ await p.getByRole('button',{name:'流氓',exact:true}).click();await p.getByRole('button',{name:'攻击',exact:true}).click();await p.waitForFunction(()=>JSON.parse(sessionStorage.getItem(WangyouStoryState.KEY)).defeated?.['cave:6,16'],null,{timeout:90000});await p.getByRole('button',{name:'返回洞窟',exact:true}).click();await p.reload();await p.waitForFunction(()=>window.WangyouActive);A.equal(await p.getByRole('button',{name:'流氓',exact:true}).count(),0);A.equal((await read()).step,16);console.log('PASS cave NPC actual combat, mid-battle reload retry, victory persists without advancing main quest');
+ for(const [x,y,name] of [[10,9,'流氓'],[13,6,'地痞']]){await seed(x,y);await p.getByRole('button',{name,exact:true}).click();await p.getByRole('button',{name:'攻击',exact:true}).click();await p.waitForFunction(key=>JSON.parse(sessionStorage.getItem(WangyouStoryState.KEY)).defeated?.[key],'cave:'+x+','+y,{timeout:90000});console.log('PASS enemy',x,y);}
+ await seed(1,16,18);await p.getByRole('button',{name:'铁皮箱',exact:true}).click();const modal=p.locator('.wy-modal');A(await modal.getByRole('button',{name:'搜索',exact:true}).isVisible());const energy=(await read()).stamina;await modal.getByRole('button',{name:'搜索',exact:true}).click();await close();await p.waitForTimeout(3200);A.equal((await read()).stamina,energy);
+ await p.getByRole('button',{name:'铁皮箱',exact:true}).click();await modal.getByRole('button',{name:'打开',exact:true}).click();A.equal((await read()).bag.belt,1);await close();await p.reload();await p.waitForFunction(()=>window.WangyouActive);await p.getByRole('button',{name:'铁皮箱',exact:true}).click();await modal.getByRole('button',{name:'打开',exact:true}).click();A.equal((await read()).bag.belt,1);await close();
+ await p.locator('.wy-place').click();await modal.getByRole('button',{name:'搜索',exact:true}).click();await p.waitForTimeout(3200);A((await read()).claimed['search:cave:1,16']);await p.screenshot({path:'work/cave-shared-search.png'});A.deepEqual(errors,[]);console.log('PASS object/ground selection, cancel no cost, open once, refresh persistence and ground reward');
+ }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

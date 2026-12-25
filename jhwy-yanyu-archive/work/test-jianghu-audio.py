@@ -1,0 +1,3 @@
+from pathlib import Path
+p=Path('work/test-jianghu-combat.cjs');s=p.read_text(encoding='utf-8');key='const powered=JianghuCombat.spec';i=s.index(key);s=s[:i]+'''for(const action of Object.values(d.actions))for(const [key,sound]of Object.entries(action))if(key.startsWith('yx')&&typeof sound==='string')assert.ok(fs.existsSync('demo/assets/'+(['atk_fist03','atk_sword05'].includes(sound)?'jianghu':'wangyou')+'/audio/'+sound+'.mp3'),sound);
+'''+s[i:];s=s.replace("assert.equal(JianghuCombat.spec({enemyIds:[30212]", "assert.equal(JianghuCombat.spec({enemyIds:[30212]");p.write_text(s,encoding='utf-8')

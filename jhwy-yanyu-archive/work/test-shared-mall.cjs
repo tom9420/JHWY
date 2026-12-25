@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict');
+const M=require('../demo/shared-mall.js');
+let s={gold:800,yuanbao:500,bag:{}};
+assert.equal(M.apply(s,66,2).ok,true);
+assert.equal(s.bag[3735],2);assert.equal(s.yuanbao,300);assert.equal(s.gold,800);
+let before=JSON.stringify(s);
+assert.equal(M.apply(s,67,1).ok,false);assert.equal(JSON.stringify(s),before);
+for(const n of [0,-1,1.5,NaN,Infinity,1000])assert.equal(M.apply(s,66,n).ok,false);
+s={yuanbao:500,bag:{1:1},bagCapacity:1};
+assert.equal(M.apply(s,66,1).ok,false);
+s.bag[3735]=1;assert.equal(M.apply(s,66,1).ok,true);
+const row=M.config.goods.find(r=>r.id===66);
+assert.equal(M.stock({},row),Infinity);
+assert.equal(M.stock({mall:{purchases:{66:2}}},{...row,stockLimit:3}),1);
+let state={yuanbao:500,bag:{}};
+const api=M.create({state,commit:fn=>{const snapshot=structuredClone(state);fn();Object.keys(state).forEach(k=>delete state[k]);Object.assign(state,snapshot);return {ok:false,message:'save failed'};}});
+assert.equal(api.buy(66,1).ok,false);assert.equal(state.yuanbao,500);assert.equal(state.bag[3735],undefined);
+console.log('PASS: mall currency, quantity, funds, capacity, stacking, stock, host save rollback');

@@ -1,0 +1,6 @@
+const A=require('node:assert/strict'),S=require('../demo/wangyou-story-state.js'),C=require('../demo/wangyou-character.js');C.init(S);const U=S.ui;
+A.equal(U.category('xisui'),'丹药');A.equal(U.category('shunmai'),'丹药');A.equal(U.category('bianmai'),'杂项');
+const s=S.fresh({name:'少侠'});Object.assign(s,{partner:'苏念雪',bag:{armor:2,coat:1,copper:10,dali:8,letter:1},equipment:{armor:'armor'}});U.actor(s,'partner').equipment.armor='armor';A.equal(U.usedCount(s,'armor'),2);A.equal(U.discard(s,'armor',1),false);A.equal(U.discard(s,'copper',1),false);A.equal(U.discard(s,'letter',1),false);
+for(const n of [0,-1,1.5,9,NaN]){const before=JSON.stringify(s);A.equal(U.discard(s,'dali',n),false);A.equal(JSON.stringify(s),before);}
+A(U.discard(s,'dali',3));A.equal(s.bag.dali,5);const before={...s.bag};U.sort(s);A.deepEqual(s.bag,before);U.unequip(s,'partner','armor');A(U.discard(s,'armor',1));A.equal(s.bag.armor,1);A.equal(s.equipment.armor,'armor');A.equal(U.discard(s,'armor',1),false);
+const saved=JSON.parse(JSON.stringify(s));A.deepEqual(saved.bag,s.bag);console.log('PASS: pill/book categories, inventory ordering invariants, equipped copies protected, quest ore protected, invalid quantities atomic, unequipped spare discard, serializable state.');

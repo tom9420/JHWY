@@ -1,0 +1,12 @@
+/* Original module/chat/chat.lua and chat_bar.lua, 1136 x 640 coordinates. */
+[data-page=puppets]{background:transparent!important}
+[data-page=puppets] .puppet-original-chat{position:absolute;inset:0;width:auto;height:auto;pointer-events:none;font-family:WangyouOriginal,KaiTi,serif;color:rgb(73,38,16)}
+[data-page=puppets] .puppet-original-chat .wv-dialog-paper{position:absolute;left:155.34px;top:91.5px;width:663.32px;height:149px;min-height:149px;padding:0;box-sizing:border-box;background:url('assets/wangyou/ui/bg_chat.png') center/100% 100%;pointer-events:auto}
+[data-page=puppets] .puppet-original-chat h2{position:absolute;left:40.26px;top:4.5px;margin:0;font-size:24px;line-height:32px;font-weight:400;border:0;letter-spacing:0;color:#fffee7;text-shadow:-1px -1px #2c1b10,1px 1px #2c1b10}
+[data-page=puppets] .puppet-original-chat p{position:absolute;left:30.66px;top:50.5px;width:600px;margin:0;font-size:22px;line-height:1.5;font-weight:400}
+.puppet-original-options{position:absolute;left:598px;top:244px;width:190px;pointer-events:auto}
+[data-page=puppets] .puppet-original-options button{display:block;box-sizing:border-box;width:177px;height:65px;min-height:0;margin:0;padding:0;border:0;background:url('assets/wangyou/ui/btn_wood_1.png') center/100% 100%;color:#fff1c9;font:24px WangyouOriginal,KaiTi,serif}
+[data-page=puppets] .puppet-original-options button:active{background-image:url('assets/wangyou/ui/btn_wood_2.png')}
+[data-page=puppets] .puppet-original-options button:disabled{opacity:.5}
+
+[data-page=puppets] .puppet-original-narration p{top:23.5px}

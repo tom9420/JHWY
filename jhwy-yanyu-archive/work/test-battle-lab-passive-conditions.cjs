@@ -1,0 +1,21 @@
+const A=require('node:assert/strict'),Q=require('../demo/battle-lab/rules.js'),E=require('../demo/battle-lab/passive-events.js'),C=require('../demo/battle-lab/catalog.json');
+const moves=C.books.flatMap(b=>b.moves),m=id=>moves.find(m=>m.id===id);
+const a={hp:40,maxHp:100,side:'ally',layer:10,buffs:{},activeCategory:'taolu'},t={hp:80,maxHp:100,side:'enemy',buffs:{}},normal={id:21911,normal:true,source:{range:200}},skill={id:21171,source:{type:1,range:200}};
+A.equal(Q.placements({command:'effectfen'},{raw:{atktype:6}},{x:10,y:50},[],{})[0].z,52);
+A.equal(Q.placements({command:'effectmore'},{raw:{atktype:6}},{x:10,y:50},[],{})[0].z,10000);
+const pick=(id,event,trigger=normal,extra={})=>E.select([m(id)],event,a,trigger,{other:t,actors:[a,t],...extra}).length;
+A.equal(pick(20365,'start'),1,'opening passive must trigger at start');A.equal(pick(20365,'attack'),0,'opening passive must not repeat on attacks');
+A.equal(pick(20784,'attack',normal,{hurtcount:1}),1);A.equal(pick(20784,'attack',normal,{hurtcount:2}),0);
+A.equal(pick(22433,'hurt'),1);A.equal(pick(22433,'attack'),0);a.hp=90;A.equal(pick(22433,'hurt'),0);a.hp=40;
+A.equal(pick(22585,'attack'),0);a.hp=90;A.equal(pick(22585,'attack'),1);a.hp=40;
+A.equal(pick(26725,'attack'),1);A.equal(pick(26725,'attack',normal,{actors:[a,t,{...t,id:2}]}),0);
+A.equal(pick(21862,'attack',skill,{triggerClass:6}),1);A.equal(pick(21862,'attack',skill,{triggerClass:1}),0);
+A.equal(pick(47114,'attack',normal,{isparry:true}),1);A.equal(pick(47114,'attack'),0);
+A.equal(pick(54214,'attack',skill),1);A.equal(pick(54214,'attack'),0);
+A.equal(pick(53063,'hurt',skill,{attackerNeiProp:3}),1);A.equal(pick(53063,'hurt',skill,{attackerNeiProp:1}),0);A.equal(pick(53063,'hurt',normal,{attackerNeiProp:3}),0);
+A.equal(pick(21225,'aura'),1);A.equal(pick(21225,'attack'),0);
+A.equal(Q.condition({1:38,2:4000,3:1503,4:400},a,{hp:3999},[],{followId:21834}),true);
+A.equal(Q.condition({1:38,2:4000,3:1503,4:400},a,{hp:4000},[],{followId:21834}),false);
+A.equal(Q.condition({1:38,2:4000,3:1503,4:400},a,{hp:100,lockHp:true},[],{followId:21834}),false);
+let checks=0;for(const b of C.books)for(const move of b.moves){if(move.source.type!==23||!move.source.buff)continue;for(let layer=1;layer<=10;layer++)for(const event of ['start','aura','attack','hurt','hurtEnd','round','parry','dodge','attackParried','attackDodged','kill']){const owner={...a,layer};const result=E.select([move],event,owner,normal,{other:t,actors:[owner,t],hurtcount:1,round:1});if(layer<move.layer)A.equal(result.length,0,`${move.id} locked at ${layer}`);checks++;}}
+console.log('PASS verified passive predicates, positive/negative event gates,',checks,'book/layer/event checks');

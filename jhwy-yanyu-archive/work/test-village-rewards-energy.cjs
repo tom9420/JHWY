@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),S=require('../demo/wangyou-story-state'),L=require('../demo/wangyou-village-life');
+let s=S.fresh(),now=1000000;s.stamina=0;s.staminaUpdatedAt=now;
+assert.equal(L.energy(s,now+239999).value,0);assert.equal(L.energy(s,now+240000).value,1);
+let r=L.spend(s,1,now+239999);assert.equal(r.ok,false);assert.equal(s.stamina,0);assert(L.spend(s,1,now+240000).ok);assert.equal(s.stamina,0);
+s.stamina=179;s.staminaUpdatedAt=now;assert.equal(L.energy(s,now+2400000).value,180);assert(L.spend(s,1,now+2400000).ok);assert.equal(L.energy(s,now+2400000+1).value,179);
+s.stamina=200;s.staminaUpdatedAt=now;assert.equal(L.energy(s,now+2400000).value,200);
+s=S.fresh();s.stamina=0;s.staminaUpdatedAt=Date.now();r=S.act(s,'search','水井',{x:21,y:22});assert(!r.ok);assert(!s.searches);assert(!s.bag.moneybag);
+s.stamina=2;r=S.act(s,'search','水井',{x:21,y:22});assert(r.ok);assert.equal(s.stamina,1);s=JSON.parse(JSON.stringify(s));r=S.act(s,'search','水井',{x:21,y:22});assert(r.ok);assert.equal(s.stamina,0);assert.equal(s.bag.moneybag,1);r=S.act(s,'search','水井',{x:21,y:22});assert(!r.ok);assert.equal(s.bag.moneybag,1);
+s=S.fresh();let expectedGold=0;for(const p of [[17,13],[9,34],[22,31],[31,4],[14,21]]){const pos={x:p[0],y:p[1]};expectedGold+=L.stumpInspect(s,pos,()=>0).reward.gold;r=S.act(s,'stump',null,pos);assert(r.ok);const after=structuredClone(s);assert(!S.act(s,'stump',null,pos).ok);assert.deepEqual(s,after);s=JSON.parse(JSON.stringify(s));assert(!S.act(s,'stump',null,pos).ok);}assert.equal(s.gold,expectedGold);assert.equal(s.bag.rustySword,1);assert(!S.act(s,'stump',null,{x:22,y:19}).ok);
+const gold=s.gold;s.bag.moneybag=1;assert(S.act(s,'moneybag').ok);assert.equal(s.gold,gold+250);assert(!S.act(s,'moneybag').ok);
+s=S.fresh();s.scene='cave';s.step=17;s.stamina=1;s.staminaUpdatedAt=Date.now();s.claimed.coat=true;assert(S.act(s,'search','ground',{x:10,y:2}).ok);assert.equal(s.stamina,0);assert(!s.bag.coat);const before=JSON.stringify(s);assert(!S.act(s,'search','ground',{x:10,y:2}).ok);assert.equal(JSON.stringify(s),before);
+console.log('PASS recovery boundaries, overflow, zero energy, target counters, five stumps, reward deduplication, moneybag, transactional failed search');

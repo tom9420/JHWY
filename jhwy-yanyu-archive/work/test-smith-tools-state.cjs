@@ -1,0 +1,7 @@
+const A=require('node:assert/strict'),fs=require('node:fs'),S=require('../demo/wangyou-story-state'),V=require('../demo/wangyou-village-services');const copy=JSON.parse(fs.readFileSync('work/wangyou-smith-save-dec11.json','utf8')),raw=JSON.parse(copy.save);
+let s=S.fresh();s.position={x:8,y:10};let before=JSON.stringify(s);A.equal(V.act(s,'gather',100,s.position,0,()=>0).ok,true,'original permits barehanded mining');A.equal(s.bag.copper,1);A.equal(V.duration(s,100),4000);
+s=structuredClone(raw);const loaded=S.load({getItem:()=>JSON.stringify(s)},JSON.parse(copy.profile));A.equal(loaded.step,26,'existing copper completes collect step');A.deepEqual(loaded.bag,s.bag);A.deepEqual(loaded.villageResources,s.villageResources);
+s=structuredClone(raw);s.step=24;delete s.bag.pickaxe;s.position={x:25,y:21};A(S.act(s,'pickaxe').ok);A.equal(s.step,26);A.equal(s.bag.pickaxe,1);before=JSON.stringify(s);A.equal(S.act(s,'pickaxe').ok,false);A.equal(JSON.stringify(s),before);
+s.position={x:24,y:21};const count=s.bag.copper;A(S.act(s,'forge').ok);A.equal(s.bag.copper,count-10);A.equal(s.bag.copper_sword,1);before=JSON.stringify(s);A.equal(S.act(s,'forge').ok,false);A.equal(JSON.stringify(s),before);
+for(const tool of ['pickaxe','3708','3724']){s=S.fresh();s.bag[tool]=1;s.position={x:8,y:10};A(V.act(s,'gather',100,s.position,0,()=>0).ok,tool);A.equal(s.bag.copper,1);}s=S.fresh();s.bag.shovel=1;s.position={x:8,y:10};A.equal(V.act(s,'gather',100,s.position).ok,true);A.equal(V.duration(s,100),4000);
+console.log('PASS tools, existing ore, one-time pickaxe and forge');

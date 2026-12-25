@@ -1,0 +1,2 @@
+const A=require('node:assert/strict'),S=require('../demo/battle-lab/status'),defs=require('../demo/battle-lab/buffs.json');
+const a={hp:10000,maxHp:10000,buffs:{2091:1},buffRemaining:{2091:3}};S.attachShield(a,2091,defs);S.absorb(a,500,defs);S.attachShield(a,2091,defs);A(Math.abs(S.shield(a,defs)-1900)<1e-6,'reapplication adds 1200 to remaining 700');console.log('PASS additive shield application');

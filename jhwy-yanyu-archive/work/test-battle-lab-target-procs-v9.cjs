@@ -1,0 +1,10 @@
+const A=require('node:assert/strict'),T=require('../demo/battle-lab/targeting'),P=require('../demo/battle-lab/target-program.json'),L=require('../demo/battle-lab/loadout'),D=require('../demo/battle-lab/loadout.json'),S=require('./combat-original-secrets.json');
+const caster={id:'hero',side:'ally',stand:4,hp:10000,maxHp:10000,weapon:'sword',leastHpChance:.3,buffs:{}};
+const one={id:'one',side:'enemy',stand:4,hp:5000,maxHp:10000,buffs:{}},two={id:'two',side:'enemy',stand:1,hp:1000,maxHp:10000,buffs:{}};
+const move={id:21911,normal:true,source:{range:200}};
+A.deepEqual(T.targets(P,move,caster,[caster,one,two],one,()=>0).map(a=>a.id),['two']);
+caster.focusStand=4;A.deepEqual(T.targets(P,move,caster,[caster,one,two],one,()=>0).map(a=>a.id),['one']);
+caster.focusStand=0;two.hidden=true;A.deepEqual(T.targets(P,move,caster,[caster,one,two],one,()=>0).map(a=>a.id),['one']);
+const a={...caster,str:1,dex:1,con:1,int:1,qi:200};L.bind({...D,secrets:S},{secrets:[{id:380,level:300}]},a);const defs={1:{class:6,buff_atk:50,jinghua_next:4},2:{class:6,buff_atk:200000},3:{class:10,buff_atk:1}},target={buffs:{1:1,2:1,3:1},shields:{1:{}},buffRemaining:{1:2},buffExpiry:{1:2}};
+A.deepEqual(L.dispel(a,target,{id:20021},defs,()=>0),[]);A.deepEqual(L.dispel(a,target,move,defs,()=>.1),[]);const next=[];A.deepEqual(L.dispel(a,target,move,defs,()=>0,id=>next.push(id)),[1]);A.deepEqual(next,[4]);A.deepEqual(Object.keys(target.buffs),['2','3']);A.equal(target.shields[1],undefined);
+console.log('PASS low-HP target probability/focus/hidden gates and original dispel class/strength/successor gates');

@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>江湖行记 · 三地踏勘</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141e1c;color:#eddec0;font:16px/1.6 "Microsoft YaHei",sans-serif}
+main{max-width:1380px;margin:auto;padding:30px 5vw 40px}header,nav,.actions,.legend{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}header{padding-bottom:20px;border-bottom:1px solid #736847}header b,h1,h2,nav{font-family:KaiTi,STKaiti,serif}header b{letter-spacing:6px;font-size:26px}small{font-size:14px;color:#bfbcab}
+button,a{font:inherit;cursor:pointer;background:none;color:inherit;border:none;text-decoration:none}nav{font-size:23px;margin:18px 0;justify-content:flex-start;gap:28px}nav button{padding:8px 2px;border-bottom:2px solid transparent}nav button[aria-selected=true]{color:#fcce78;border-color:#e2b868}
+section{display:grid;grid-template-columns:minmax(0,1fr) 290px;align-items:center;gap:30px}figure{margin:0;position:relative}figure img{display:block;width:100%;border:1px solid #5e5d43;max-height:55vh;object-fit:contain}figure button{position:absolute;bottom:10px;right:10px;background:#172622bd;border:1px solid #8e866b;padding:5px 11px;font-size:14px}
+i{font:normal 17px Georgia;color:#cfb170;letter-spacing:4px}h1{font-size:44px;letter-spacing:6px;margin:0}h2{font-size:24px;margin:10px 0;color:#dfbe84}p{margin:12px 0 24px;color:#d0cdbb}strong{color:#efc878;font-weight:500}.actions{gap:10px;justify-content:flex-start}.actions a{padding:9px 17px;border:1px solid #b9a77a;color:#f4dfb1}.actions a:first-child{background:#e5bf7c;color:#16221d}.actions a:hover,button:hover{filter:brightness(1.3)}.legend{margin-top:30px}
+.thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.thumbs button{padding:0;text-align:left}.thumbs img{width:100%;aspect-ratio:1.72;object-fit:cover;border:1px solid #736a52;display:block;margin-bottom:6px}.thumbs button:hover img{border-color:#f6d77f}dialog{color:#fff;background:#141e1c;border:1px solid #9d8d62;padding:3px;max-width:98vw}dialog::backdrop{background:#061411ee}dialog img{display:block;max-width:94vw;max-height:83vh}dialog div{display:flex;justify-content:space-between;padding:9px 14px}dialog a{color:#efc878}
+@media(max-width:880px){main{padding:14px 4vw}section{grid-template-columns:1fr;gap:10px}h1{font-size:34px}nav{gap:20px}.thumbs{grid-template-columns:1fr 1fr}.legend{margin-top:14px}}
+</style><main>
+<header><b>江湖行记</b><small>三地踏勘　／　门派与势力试玩</small></header><nav aria-label="切换地图"></nav>
+<section><figure><img id="main" alt="地图全景"><button>放大全图 ↗</button></figure>
+<div><i></i><h1></h1><strong></strong><p></p><div class="actions"><a target="_blank" rel="noopener">进入试玩</a><a target="_blank" rel="noopener">自由走图</a></div></div></section>
+<div class="legend"><h2>沿途所见</h2><small>点击图片查看细节</small></div><div class="thumbs"></div>
+<p><small>「进入试玩」在新标签页开启独立的 66 级女侠存档。右侧点「门派势力」查看目标和寻路，可在同一档切换三地。刷新保留进度，关闭标签页后结束。<br>「自由走图」仅查看地形与行走，支持缩放、拖动和据点跳转。</small></p>
+</main>
+<dialog><img alt="局部放大"><div><a target="_blank" rel="noopener">查看原尺寸</a><button>关闭　×</button></div></dialog>
+<script>
+const routes=[
+ ['lingyue','明月山','泠月宫 · 玄素阁','点「问路」首项找齐无月（12,9），入门后再点她择师。拜师后找赵月芙（23,16）选「门派任务」，库房（17,16）领俸。',[['gate','山门'],['court','天凤殿'],['orchard','花田'],['spring','神水池']]],
+ ['yz','幽州','六扇门 · 凤门','白天向南宫玉（22,13）递交名帖。在影门验牌，到校场考核。领腰牌后点「每日任务」，向冷枫领案，交令记功。',[['north','北关'],['hall','六扇门'],['street','市街'],['field','校场']]],
+ ['qz','泉州','巨鲸帮 · 聚义厅','从泉州港北行，在海江河（20,10）处结识巨鲸帮，到陆飞处（22,10）点「每日任务」，交物资、委托伙伴或亲自运镖。',[['guild','聚义厅'],['fleet','南堤'],['falls','岱仙瀑布'],['fort','永宁寨']]]
+],$=q=>document.querySelector(q);
+function zoom(url){$('dialog img').src=$('dialog a').href=url;$('dialog').showModal()}
+$('dialog button').onclick=()=>$('dialog').close();
+function show(n){
+ const [id,title,name,text,shots]=routes[n];location.hash=id;
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-selected',String(i===n)));
+ $('i').textContent='0'+(n+1)+' / 03';$('h1').textContent=title;$('strong').textContent=name;$('p').textContent=text;
+ $('#main').src=''+id+'-web.jpg';$('figure button').onclick=()=>zoom(''+id+'-full.jpg');
+ $('.actions a').href='Play-'+id+'.html';$('.actions a:last-child').href=''+id+'.html';
+ $('.thumbs').replaceChildren(...shots.map(([key,label])=>{const el=document.createElement('button'),im=document.createElement('img');im.src=''+id+'-'+key+'.jpg';el.append(im,label);el.onclick=()=>zoom(im.src);return el}))
+}
+routes.forEach((r,n)=>{const el=document.createElement('button');el.textContent=r[1];el.onclick=()=>show(n);$('nav').append(el)});
+const route=()=>show(Math.max(0,routes.findIndex(r=>r[0]===location.hash.slice(1))));onhashchange=route;route()
+</script></html>

@@ -1,0 +1,48 @@
+/* Coordinates measured against the 600 × 338 gameplay region of the male reference. */
+#creation-stage{background:#394449 url('assets/creation-parchment-v2.png') center/1280px 720px no-repeat}
+.mist{display:none}
+#scroll{left:0;top:0;width:1280px;height:720px;border:0;border-radius:0;background:none;box-shadow:none;isolation:auto}
+#scroll:before,#scroll:after,.scroll-rod,.cord,.tassel{display:none}
+.title-slip{left:102px;top:216px;width:57px;height:280px;border:0;border-radius:0;background:none;box-shadow:none;font-size:35px;letter-spacing:12px;line-height:49px;padding:11px 0;white-space:nowrap;text-shadow:1px 1px #e6dcc6;color:#201c17}
+#progress{left:311px;right:218px;top:110px;height:30px;align-items:center}
+#progress:before{top:11px;height:10px;background:#5a4d35;box-shadow:0 1px 2px #392b1c,inset 0 1px #c5a97b}
+#progress .trail{top:13px;height:5px;background:#8c672e;box-shadow:none}
+#progress span{width:26px;height:26px;border:3px solid #b98b36;background:#e6b950;box-shadow:inset 0 0 0 1px #f6d991,1px 2px 2px #6d4d2a;border-radius:3px}
+#progress b{font-size:16px;line-height:19px;color:#694416;text-shadow:none}
+#progress .done{background:#e3ad42;border-color:#c0913a}
+#progress .active{box-shadow:inset 0 0 0 1px #f7dd94,1px 2px 2px #6d4d2a}
+#page{left:307px;top:181px;right:226px;bottom:121px}
+.appearance-layout{grid-template-columns:280px 1fr;gap:49px}
+.figure-box{height:354px;border:2px solid #7d6b4c88;background:transparent}
+.figure-box h2{height:35px;line-height:33px;font-size:22px;letter-spacing:0;background:linear-gradient(90deg,#382318,#4d3020 50%,#382318);box-shadow:inset 0 1px #aa885a;color:#ecddc7}
+.character-art{width:184px;height:298px;bottom:7px;filter:drop-shadow(1px 2px 1px #483c2830)}
+.painted-character{width:205px;height:307px;bottom:-15px;object-fit:fill;filter:none;pointer-events:none}
+.gender{margin-top:14px;gap:28px}
+.gender button{height:40px;border:2px solid #927b56;border-radius:0;background:#d8c6a457;font-size:22px;box-shadow:inset 1px 1px 5px #8e735e60;color:#5a4830;line-height:32px}
+.gender .selected{background:#d7c19c6b;border-color:#887253;color:#382d20;box-shadow:inset 1px 1px 4px #80624255}
+.tabs{height:64px;gap:25px;justify-content:space-around;padding-top:2px}
+.tabs button{font-size:31px;color:#c8c6b5;line-height:45px;-webkit-text-stroke:.6px #211e1b;text-shadow:2px 1px #23221b,-2px 0 #23221b,0 2px #23221b}
+.tabs .selected{color:#dcb456;text-shadow:2px 1px #29231a,-2px 0 #29231a,0 2px #29231a}
+.tabs i{display:inline-block;width:46px;height:48px;margin-right:0;vertical-align:middle;background:url('assets/creation-male-painted-v2.png') 52% 13%/146px 219px no-repeat;filter:grayscale(1);font-size:0;transform:rotate(-8deg);border-bottom:2px solid #3c3127;border-radius:50%}
+.tabs button:last-child i{background-position:52% 17%;background-size:160px 240px;filter:grayscale(1) brightness(.6)}
+.feature-row{height:44px;margin:22px 0;grid-template-columns:141px 38px 1fr 38px;font-size:26px;background:linear-gradient(90deg,#bf806848,#d19c8045 89%,transparent);border-bottom:1px solid #a1755844}
+.feature-row:first-of-type{margin-top:15px}
+.feature-row label{color:#765438;letter-spacing:2px;font-weight:bold}
+.feature-row label:before{font-size:20px;margin-right:9px;color:#906046}
+.feature-row output{font-size:25px;font-weight:bold;color:#f1e4be;font-family:Georgia,serif;-webkit-text-stroke:1px #493f31;text-shadow:1px 2px #423526}
+.feature-row button{font-size:36px;font-weight:bold;color:#edc252;-webkit-text-stroke:1px #57431e;text-shadow:1px 2px #3f321b,-1px -1px #fff2b8;line-height:40px}
+.edge-actions{right:29px;bottom:28px;gap:16px}
+.edge-actions button{font-size:31px;width:55px;height:67px;letter-spacing:-3px;line-height:34px;transform:rotate(-18deg);writing-mode:vertical-rl}
+.edge-actions #next{color:#b4e76b;text-shadow:2px 2px #25381c,-1px -1px #e1f99d}
+.edge-actions #back.exit{color:#be291d;text-shadow:2px 2px #421c14,-1px -1px #ef7255}
+.bottom-note{left:282px;right:167px;bottom:12px;font-size:12px;opacity:.7}
+.bottom-note button{font-size:12px}.bottom-note a{color:inherit;text-decoration:none;border-bottom:1px solid #8c978f}
+.summary-layout{grid-template-columns:280px 1fr;gap:35px}.summary-layout .figure-box{height:354px}.summary-layout .painted-character{height:307px;width:205px;bottom:-15px}
+.summary-layout .stats{margin-top:4px}.summary-layout .talent-box{margin-top:21px;min-height:170px}.summary-layout .talent-box p{font-size:20px;line-height:1.6}.summary-layout .name-row{margin-top:27px}
+.story-box{height:174px;font-size:23px}.story-box .past{font-size:21px}.choices-layout{grid-template-columns:415px 1fr;gap:45px;margin-top:24px}.choices{gap:19px}.choice{font-size:27px}.stat{font-size:23px;height:32px;grid-template-columns:75px 1fr 35px}.stat label,.stat b{height:32px;line-height:30px}.talent-box{min-height:135px;margin-top:16px}.talent-box p{font-size:20px;line-height:1.5}.talent-box header{font-size:22px;line-height:30px}
+.entry-hero .painted-character{width:115px;height:162px;bottom:-10px}
+.review-note{position:fixed;left:16px;bottom:12px;color:#d3d5c9;background:#202a2bd9;padding:7px 12px;z-index:25;font:12px/1.6 system-ui,sans-serif;border:1px solid #62716c;border-radius:3px;max-width:300px}.review-note a{color:#ead9a7}
+.feature-row label{font-size:29px;letter-spacing:0}.figure-box h2{font-size:24px}.feature-row output{font-family:Arial,sans-serif;font-size:25px;-webkit-text-stroke:.8px #342e25;text-shadow:1px 1px #221e19,-1px -1px #221e19;color:#eee5cf}.title-slip{font-size:38px}
+.feature-row button{font-size:0;line-height:0;height:44px;-webkit-text-stroke:0;text-shadow:none;display:flex;align-items:center;justify-content:center}
+.feature-row button:before{content:'';display:block;width:34px;height:36px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 38'%3E%3Cpath d='M6 18L28 4Q31 3 30 7L29 32Q29 35 26 33L6 21Q3 20 6 18Z' fill='%23e7b947' stroke='%2345361d' stroke-width='2'/%3E%3Cpath d='M8 19L27 7 26 30 8 20' fill='none' stroke='%23ffeb9c' stroke-width='1.6'/%3E%3Cpath d='M25 12L17 16 17 22 24 26 24 20 20 18M13 19L10 20' fill='none' stroke='%23534121' stroke-width='2.4'/%3E%3C/svg%3E") center/contain no-repeat}
+.feature-row button:last-child:before{transform:rotate(180deg)}

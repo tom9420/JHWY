@@ -1,0 +1,23 @@
+/* module/skill/fishing.lua: transparent 890 × 400 root, original local coordinates. */
+.shared-fishing{position:absolute;left:50%;top:50%;width:890px;height:400px;transform:translate(-50%,-50%) scale(var(--fish-scale,1));transform-origin:center;background:none;border:0;box-shadow:none;color:#523421;font-family:inherit;box-sizing:border-box}
+.shared-fishing>*{position:absolute;box-sizing:border-box;margin:0}
+.shared-fishing .fish-scroll{left:12px;top:14.6px;width:216px;height:370.8px}
+.shared-fishing .fish-heading{left:37.95px;top:48px;width:170.1px;height:36px}
+.shared-fishing h2{left:96.999px;top:53px;width:50px;height:28px;font-size:24px;line-height:28px;font-weight:400;text-align:center;color:#ffffd9}
+.shared-fishing .fish-instructions{left:35.499px;top:89px;width:171px;height:230px;font-size:21px;line-height:1.14;color:#523421;font-weight:400;overflow:hidden}
+.shared-fishing .fish-divider{left:33.94px;top:325px;width:172.12px;height:2px}
+.shared-fishing .fish-skill{left:36.996px;top:331px;width:122px;height:26px;font-size:22px;line-height:26px;color:#523421}
+.shared-fishing .fish-level{left:157.996px;top:329.6px;width:45px;height:28.8px;font-size:21.6px;line-height:28.8px;font-weight:400;text-align:right;color:#ffcd6f;text-shadow:-1px -1px #000,1px -1px #000,-1px 1px #000,1px 1px #000}
+.shared-fishing canvas{left:239.499px;top:27.501px;width:465px;height:345px;display:block}
+.shared-fishing .fish-bait{left:274.997px;top:334px;width:110px;height:26px;font-size:22px;line-height:26px;color:#a67e6b}
+.shared-fishing .fish-bait-count{left:381.995px;top:333px;width:48px;height:28px;font-size:24px;line-height:28px;font-weight:400;text-align:right;color:#f7e4d8}
+.shared-fishing .fish-status{left:250px;top:378px;width:450px;text-align:center;font-size:18px;line-height:22px;color:#fff2d3;text-shadow:0 1px 3px #000,1px 0 3px #000}
+.shared-fishing[data-phase=bite] .fish-status{color:#d1ff70}
+.shared-fishing button{left:713px;width:170px;height:64px;border:0;background:transparent url('assets/jianghu/fishing/common__btn_wood_1.png') center/100% 100%;font-family:inherit;font-size:24px;font-weight:400;cursor:pointer;touch-action:manipulation}
+.shared-fishing [data-fish-act]{top:68.002px;color:#d1ff70}
+.shared-fishing [data-fish-leave]{top:297px;color:#ffffcd}
+.shared-fishing button:active{background-image:url('assets/jianghu/fishing/common__btn_wood_2.png')}
+.shared-fishing button:focus-visible{outline:3px solid #d1ff70;outline-offset:2px}
+.shared-fishing-loading{padding:30px;background:#dfcfac;color:#473425}
+
+.shared-fishing button:disabled{cursor:default;filter:brightness(.8)}

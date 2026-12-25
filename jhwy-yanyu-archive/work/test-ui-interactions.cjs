@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),S=require('../demo/wangyou-story-state.js'),U=S.ui;
+let s={...S.fresh({name:'测试'}),step:2,bag:{armor:1,sword:1,blade:1,belt:1,letter:1,medicine:2,copper:10},weapon:'sword',partner:'苏念雪',deployed:true};
+assert.deepEqual(U.items(s,'杂项'),['letter']);assert(!U.items(s,'装备').includes('letter'));
+assert.deepEqual(U.eligible(s,'hero','weapon'),['sword']);assert.deepEqual(U.eligible(s,'hero','pendant'),[]);
+assert(U.equip(s,'hero','armor').ok);assert.equal(s.step,3);assert.equal(U.equip(s,'partner','armor').ok,false);assert.equal(U.actor(s,'partner').equipment.armor,undefined);
+assert(U.unequip(s,'hero','armor').ok);assert(U.equip(s,'partner','armor').ok);assert.equal(s.equipment.armor,null);assert.equal(U.actor(s,'partner').equipment.armor,'armor');
+const qty={...s.bag};U.pin(s,'letter');assert.equal(Object.keys(s.bag)[0],'letter');U.sort(s);assert.deepEqual(s.bag,qty);
+assert(U.place(s,'partner',3));assert.deepEqual(s.formation,{hero:0,partner:3});assert(!U.place(s,'hero',9));s.deployed=false;assert(!U.place(s,'partner',2));
+let stored;S.save(s,{setItem:(k,v)=>stored=v});const restored=S.load({getItem:()=>stored},{name:'测试'});assert.equal(U.actor(restored,'partner').equipment.armor,'armor');assert.deepEqual(restored.formation,s.formation);
+console.log('PASS: category isolation, compatible equipment, no duplicate equipment across actors, independent partner equipment, pin/sort quantity invariant, formation swap/bounds/deployment, save/load.');

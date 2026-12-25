@@ -1,0 +1,11 @@
+const A=require('node:assert/strict'),U=require('../demo/battle-lab/loadout'),D=require('../demo/battle-lab/loadout.json'),B=require('../demo/battle-lab/buffs.json'),S=require('../demo/battle-lab/status');
+const actor=(side='ally')=>({side,hp:5000,maxHp:10000,atk:1000,def:500,hit:1000,speed:500,parry:100,weapon:'fist',buffs:{},buffRemaining:{},buffExpiry:{},moves:[]});
+function bind(a,id,level=300){U.bind(D,{secrets:[{id,level}]},a);return a;}
+function add(a,id){const cfg=B[id],link=S.link(cfg,a,a,[a]);if(!link.allowed)return;link.commit();a.buffs[id]=Math.min(cfg.buff_die||1,(a.buffs[id]||0)+link.stacks);a.buffRemaining[id]=cfg.buff_round;}
+const target=actor('enemy');let a=bind(actor(),610);for(let i=1;i<=5;i++){U.afterAttack(a,target,'hit',{triggered:false},add,()=>0,{normal:true,defs:B,firstTarget:true});A.equal(a.buffs[1722]||0,i===5?0:i);A.equal(a.buffs[1723]||0,i===5?1:0);}
+a=bind(actor(),635);a.hp=4000;U.beginRound(a,4,add);A.equal(a.buffs[5004],undefined);U.beginRound(a,5,add);A.equal(a.buffs[5004],6);U.beginRound(a,5,add);A.equal(a.buffs[5004],6);
+a=bind(actor(),631);U.opening(a,add);A.equal(a.buffs[5010],1);S.tick(a,B,'round',{add:id=>add(a,id)});A.equal(a.buffs[5011],1);A.equal(a.buffs[5010],undefined);S.tick(a,B,'round',{add:id=>add(a,id)});A.equal(a.buffs[5010],1);
+a=bind(actor(),412);const partner=actor();U.opening(a,add,[a,partner,target]);A.equal(partner.buffs[1108],1);A.equal(target.buffs[1108],undefined);
+a=bind(actor(),495);const order=[];U.afterAttack(a,target,'hit',{triggered:false},(t,id)=>order.push(id),()=>0,{defs:B});A.deepEqual(order,[8116]);
+for(const level of [299,300]){a=bind(actor(),617,level);const events=[];U.afterAttack(a,target,'hit',{triggered:false},(t,id)=>events.push(id),()=>0,{defs:B,normal:false});A.equal(events.length,0);U.afterAttack(a,target,'hit',{triggered:false},(t,id)=>events.push(id),()=>0,{defs:B,normal:true});A.equal(events.length,level===300?1:0);}
+const e=actor();U.bind(D,{equipment:[{id:4000},{id:4800,EnMans:[{Key:'xx_prob',Value:.1},{Key:'parry',Value:100}]},{id:4800,EnExts:[{Key:'xx_prob',Value:1}]}]},e);A.equal(e.loadoutEquipment.length,2);A.equal(e.critProbabilityMore,.1);A(U.stats(e,e,0).parry>=200);console.log('PASS stack conversion, fixed round, once per round, alternating states, team opening, normal-only gates and armor affixes');

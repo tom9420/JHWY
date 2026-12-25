@@ -1,0 +1,12 @@
+const A=require('node:assert/strict'),S=require('../demo/wangyou-story-state.js'),C=require('../demo/wangyou-character.js');C.init(S);
+const s=S.fresh({name:'少侠'});C.ensure(s);const t=1700000000000,base=C.calculate(s,s,t).values;
+A(S.ui.applyDrunk(s,t));A.equal(S.ui.drunkStatus(s,t).remaining,600);
+const v=C.calculate(s,s,t).values;A.equal(v.atk,base.atk*1.05);A.equal(v.hit,base.hit*.9);A.equal(v.hp,base.hp);
+A.equal(C.calculate(s,s,t+600000).values.atk,base.atk);A.equal(S.ui.drunkStatus(s,t+600000),null);
+const before=JSON.stringify(s);C.calculate(s,s,t+1);C.calculate(s,s,t+1);A.equal(JSON.stringify(s),before);
+A.equal(S.ui.applyDrunk(s,t+100),false);A.equal(s.statusEffects.drunk.expiresAt,t+600000);
+const restored=S.load({getItem:()=>JSON.stringify(s)},{name:'少侠'});A.deepEqual(C.calculate(restored,restored,t+1000).values,v);
+s.partner='苏念雪';s.deployed=true;const p=S.ui.actor(s,'partner');C.ensure(p);A.equal(C.calculate(p,s,t).values.atk,C.calculate(p,s,t+600000).values.atk);
+const b=C.calculate(s,s,t).breakdown;A.equal(b.atk.status,base.atk*.05);A.equal(b.hit.status,-base.hit*.1);
+A.equal(S.ui.applyDrunk(s,NaN),false);A(S.ui.applyDrunk(s,t+600000));A.equal(s.statusEffects.drunk.expiresAt,t+1200000);
+console.log('PASS: drunk effects, exact expiration, repeat application, save/load, no mutation on reads, companion isolation, breakdown.');

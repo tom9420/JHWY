@@ -1,0 +1,10 @@
+const A=require('node:assert/strict'),{chromium}=require('D:/Users/LOCAL_USER/game_rosebud/battle-workcopy/demo/rosebud-battle/node_modules/playwright'),copy=require('./puppet-flow-active-dec14.json');
+(async()=>{const b=await chromium.launch({channel:'msedge'});try{for(const village of [false,true]){
+const p=await b.newPage({viewport:{width:699,height:401}}),k=village?'yanyu-wangyou-story-v1':'yanyu-jianghu-story-v1',s=JSON.parse(village?copy.save:copy.journey),read=()=>p.evaluate(k=>JSON.parse(sessionStorage.getItem(k)),k),click=x=>p.locator(x).click(),open=()=>p.getByRole('button',{name:'商城',exact:true}).click();p.setDefaultTimeout(4000);p.on('pageerror',e=>console.log(e.message));s.bag[2606]=2;s.bag[2601]=1;await p.goto('http://127.0.0.1:4173/'+(village?'wangyou':'jianghu')+'.html?playtest=1');await p.evaluate(({k,s,c})=>{localStorage.setItem('yanyu-created-character-v1',c.profile);sessionStorage.setItem(k,JSON.stringify(s))},{k,s,c:copy});await p.reload();await open();
+
+await click('[data-mall-category="2"]');
+for(const id of [20,21,23]){await click('[data-mall-item="'+id+'"]');await click('[data-mall-buy]')}
+await click('.mall-service-charge');await p.screenshot({path:'work/charge-new.png'});await click('.mall-service-member');await click('[data-rank="1"]');await click('[data-account=points]');await p.screenshot({path:'work/roll-new.png'});await click('[data-return-shop]');await click('[data-mall-close]');
+await p.getByRole('button',{name:'角色',exact:true}).click();await click('[data-ws=char-talent]');await p.screenshot({path:'work/pills-new.png'});
+for(let i=0;i<4;i++){await click('[data-pill="'+i+'"]');await click('[data-select-pill="large_'+['dali','lingxu','zhenlong','minghui'][i]+'"]');await click('[data-ws=popup-0]')}
+const t=await read();console.log(t.cultivation.aptitude,t.bag.large_zhenlong,t.bag.xisui);A.equal(t.bag.large_zhenlong,1);await p.reload();await open();A.deepEqual((await read()).cultivation.aptitude,t.cultivation.aptitude);A.equal((await read()).bag.large_zhenlong,1);await p.close()}}finally{await b.close()}})()

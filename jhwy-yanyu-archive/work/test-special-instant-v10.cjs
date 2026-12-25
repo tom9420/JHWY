@@ -1,0 +1,1 @@
+const A=require('node:assert/strict'),S=require('../demo/battle-lab/status.js'),b=require('../demo/battle-lab/buffs.json');let a={hp:1000,maxHp:1000,qi:0,maxQi:200};S.instant(b[2511],a,b,()=>0,{attackInstant:true});A.equal(a.hp,0,'AI 236 hp instant scales by max HP, -2 is not -2 hit points');console.log('PASS original instant HP scaling');

@@ -1,0 +1,10 @@
+const A=require('node:assert/strict'),C=require('../demo/wangyou-character.js'),S=require('../demo/wangyou-story-state.js');C.init(S);
+function fresh(){const s=S.fresh({name:'少侠'}),c=C.ensure(s);c.free=100;c.level=20;c.base=[10,10,10,10];c.aptitude=[0,0,0,0];c.extraTalents=[];s.equipment={};return s;}
+let s=fresh(),c=C.ensure(s);const before=JSON.stringify(s),p=C.previewAllocation(s,[1,1,1,1]);A.equal(JSON.stringify(s),before);A.equal(p.delta.atk,2);A.equal(p.delta.hp,10);A.equal(p.delta.tenacity,3);C.allocate(s,[1,1,1,1]);A.deepEqual(C.calculate(s).values,p.after);
+for(const apt of [0,200,2100,5000])for(const base of [0,19,20,21,60]){s=fresh();c=C.ensure(s);c.aptitude=[apt,apt,apt,apt];c.allocated=[base,base,base,base];const snapshot=JSON.stringify(s),v=C.previewAllocation(s,[2,1,3,4]);A.equal(JSON.stringify(s),snapshot);C.allocate(s,[2,1,3,4]);A.deepEqual(v.after,C.calculate(s).values);A.deepEqual(v.dimensions,C.dimensions(s));}
+s=fresh();s.partner='苏念雪';s.deployed=true;const companion=S.ui.actor(s,'partner');C.ensure(companion).free=4;const partnerPreview=C.previewAllocation(companion,[0,0,4,0],s);C.allocate(companion,[0,0,4,0]);A.deepEqual(partnerPreview.after,C.calculate(companion,s).values);
+s=fresh();c=C.ensure(s);s.bag.dali=8;A.equal(C.pillLimit(S,s,s,'dali'),8);A(C.consume(S,s,s,'dali',3));A.equal(s.bag.dali,5);A.equal(c.aptitude[0],15);A.equal(c.consumed[0],3);
+for(const n of [-1,0,1.5,NaN,9]){const prev=JSON.stringify(s);A(!C.consume(S,s,s,'dali',n));A.equal(JSON.stringify(s),prev);}
+c.consumed[0]=299;A.equal(C.pillLimit(S,s,s,'dali'),1);A(!C.consume(S,s,s,'dali',2));A(C.consume(S,s,s,'dali',1));A.equal(C.pillLimit(S,s,s,'dali'),0);
+s.bag.large_dali=5;c.aptitude[0]=4990;A.equal(C.pillLimit(S,s,s,'large_dali'),1);A(C.consume(S,s,s,'large_dali'));A.equal(c.aptitude[0],5000);A.equal(s.bag.large_dali,4);A.equal(C.pillLimit(S,s,s,'large_dali'),0);
+console.log('PASS: independent +2 attack/+10 HP/+3 tenacity, 20 aptitude/overflow preview-to-commit cases, no preview mutations, party preview, atomic bulk consumption, stock/300-dose/5000-aptitude boundaries.');

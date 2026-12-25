@@ -1,0 +1,11 @@
+/* Chapter-only additions; original map/UI rules stay shared. */
+.jh-entry{margin:15vh auto;padding:40px;max-width:650px;background:#d8c99f;color:#443521;text-align:center;font:20px serif}.jh-entry a{color:#78502d}
+.jh-overlay .wv-dialog>[data-close]{position:absolute;top:-30px;right:0;background:none;font-size:15px;min-height:26px;padding:2px 8px;color:#f3e8cc;text-shadow:0 1px 2px #000}
+.jh-overlay .wv-line{font-size:22px;line-height:1.5;white-space:pre-wrap;margin:0 0 0 112px;min-height:80px}
+.jh-overlay .wv-dialog-paper{min-height:150px}
+.jh-overlay .jh-loot{display:flex;flex-wrap:wrap;gap:16px;min-height:95px}.jh-loot span{display:flex;align-items:center;gap:8px}.jh-loot img{width:48px;height:48px;object-fit:contain}
+.jh-overlay[data-page=battle]>.ws-battle{width:1138px;height:640px;left:0;top:0}
+
+.jh-portrait{position:absolute;left:24px;top:18px;width:100px;height:118px;object-fit:contain}.jh-narration .wv-line{margin-left:0}.jh-narration h2{margin-left:0}
+
+.jh-overlay .wv-dialog .ws-choices{justify-content:flex-start;z-index:2;scrollbar-width:thin}.jh-overlay .wv-dialog .ws-choices button{flex:0 0 auto}.jh-overlay .wv-dialog .ws-choices button:disabled{opacity:.45;filter:grayscale(.7)}

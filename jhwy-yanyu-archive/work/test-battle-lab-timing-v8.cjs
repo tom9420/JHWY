@@ -1,0 +1,3 @@
+const A=require('node:assert/strict'),T=require('../demo/battle-lab/timeline'),C=require('../demo/battle-lab/catalog.json');
+let waits=0;for(const a of Object.values(C.actions))for(const p of T.compile(a))if(p.command==='wait'){A(Math.abs(p.duration-Number(p.raw[6])/30)<1e-9,`${a.id} wait ${p.raw[6]} frames incorrectly lasts ${p.duration}s`);waits++;}
+const phases=T.compile(C.actions[21471]);A.equal(phases[0].duration,9/30);A.equal(phases[0].speed,1);A.equal(phases[0].hit,2/30);A.equal(T.movement(phases[0].movement).duration,2/30);console.log('PASS',waits,'wait phases and original 30fps/JH_TIME_SPEED=1 clock');

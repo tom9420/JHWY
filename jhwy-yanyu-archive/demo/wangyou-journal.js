@@ -1,0 +1,4 @@
+(function(root){'use strict';
+function tasks(s,steps,kind){if(kind==='side')return Object.entries(s.sideQuests||{}).filter(([,q])=>q&&q.accepted===true&&Array.isArray(q.steps)).map(([id,q])=>({id:'side:'+id,title:q.title||id,kind:'side',steps:q.steps.map(String),done:Math.max(0,Math.min(q.steps.length,Number(q.progress)||0)),location:q.location||'江湖',sample:!!q.sample}));return [[0,15,'初出茅庐'],[15,23,'解救小环'],[23,29,'行前备战']].filter(([start])=>s.step>=start).map(([start,end,title])=>({id:'main:'+start,title,kind:'main',steps:steps.slice(start,end).map(v=>v[0]),done:Math.min(end-start,Math.max(0,s.step-start)),location:'忘忧村',current:s.step>=start&&s.step<end,extra:s.step===25?'赤铜 '+Math.min(10,s.bag?.copper||0)+' / 10':s.step===11?'修炼 '+(s.training||0)+' / 100':''}));}
+const api={tasks};if(typeof module!=='undefined')module.exports=api;else root.WangyouJournal=api;
+})(globalThis);
