@@ -50,20 +50,22 @@ def build():
  if not mutex or c.get_last_error()==183:raise SystemExit('Build already active')
  print('available MiB',available(),flush=True)
  if available()<4096:raise SystemExit('memory floor')
- os.environ.update(NODE_OPTIONS='--max-old-space-size=768',UV_THREADPOOL_SIZE='1')
+ os.environ.update(UV_THREADPOOL_SIZE='1')
  os.environ['TEMP']=os.environ['TMP']=str(directory/'temp-cli')
  Path(os.environ['TEMP']).mkdir(exist_ok=True)
- cache=directory/'editor-cache'
- cache.mkdir(exist_ok=True)
- os.environ.update(HOME=str(cache),USERPROFILE=str(cache),APPDATA=str(cache),LOCALAPPDATA=str(cache),ELECTRON_ENABLE_LOGGING='1')
  log=directory/'cli.log'
  start=time.monotonic()
  with log.open('w',encoding='utf8') as out:
-  p=subprocess.Popen([str(exe),'--disable-crash-reporter','--crash-dumps-dir='+str(cache),'--user-data-dir='+str(cache),'--enable-logging=file','--log-file='+str(directory/'electron.log'),'--disable-gpu','--project',str(directory),'--build','configPath='+str(config)],cwd=directory,creationflags=subprocess.CREATE_NO_WINDOW,stdout=out,stderr=subprocess.STDOUT)
+  p=subprocess.Popen([str(exe),'--disable-gpu','--project',str(directory),'--build','configPath='+str(config)],cwd=directory,creationflags=subprocess.CREATE_NO_WINDOW,stdout=out,stderr=subprocess.STDOUT)
   peak=0
   while p.poll() is None:
    time.sleep(.2)
    peak=max(peak,watch())
+   if int(time.monotonic()-start)%5==0 and log.exists():
+    info=log.read_text(errors='replace')[-3500:]
+    if "Failed to get 'appData' path" in info:
+     print("Editor profile failure",flush=True)
+     os._exit(93)
    if peak>2 or available()<3072 or status().allpeak>2010<<20 or time.monotonic()-start>360:
     print('stop',peak,status().allpeak>>20,flush=True)
     os._exit(90)
