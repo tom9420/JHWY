@@ -6,6 +6,9 @@ import subprocess
 import sys
 import tomllib
 import professions as skills
+import submission
+import dispatch
+import monitor
 
 ROOT = Path(__file__).resolve().parents[1]
 TEAM = ROOT / "team"
@@ -137,9 +140,14 @@ def visual(k,r):
             and all(locator(v.get(name)) for name in ("overview","scene","motion","response")),
             k+" 等待制作人本人看图确认本版，允许整理审稿材料，禁止代签")
 
-def check_record(k,t,r):
+def check_record(k,t,r,records=None):
     visual(k,r)
+    if k=="C12":
+        submission.verify(r,locator,row=t,archived=True)
     sha=r["candidate"]
+    dispatch.proposal(k,t,r,locator,sha,formal=True)
+    require(not dispatch.formal_issues(t,r,locator,closing=True),k+" 正式返工未复测")
+    dispatch.match_rejections(k,r,monitor.guard(k,records if records is not None else {k:r},"pass"))
     require(re.fullmatch("[a-f0-9]{40}",sha),k+" 缺候选 SHA")
     require(r["status"]=="PASS" and r["open_issues"]==[],k+" 待整改")
     actors=set()
@@ -147,7 +155,9 @@ def check_record(k,t,r):
         for role in t[stage]:
             a=r[stage][role]
             identity=a["actor"].strip().casefold()
-            require(re.fullmatch(r"(?:agent|user):[a-z0-9][a-z0-9._/-]{7,}", identity) and
+            if identity.startswith("agent:"):
+                dispatch.person(identity)
+            require(re.fullmatch(r"(?:agent:/root/[a-z0-9_-]+|user:[a-z0-9][a-z0-9._/-]{7,})", identity) and
                     identity.split(":",1)[1] not in set(ALIAS)|set(t["make"]+t["review"]+t["accept"]) and
                     identity not in actors and a["candidate"]==sha and
                     a["result"]=="PASS" and skills.complete(a["finding"]) and locator(a["evidence"]),
@@ -162,7 +172,7 @@ def validate(rows,records):
     for k,r in records.items():
         require(k in rows and rows[k]["enabled"],k+" 未纳入本期")
         if r["status"]=="PASS":
-            check_record(k,rows[k],r)
+            check_record(k,rows[k],r,records)
             sha=r["candidate"]
             require(git("merge-base",sha,"HEAD")==sha,k+" 候选不在本分支")
             passed.add(k)
@@ -176,7 +186,7 @@ def validate(rows,records):
 def changes(base):
     return set(git("-c","core.quotepath=false","diff","--name-only","--no-renames",base,"HEAD","--").splitlines())
 
-def delivery(rows,records,passed,base):
+def delivery(rows,records,passed,base,paused=frozenset()):
     require(re.fullmatch("[a-f0-9]{40}",base),"需明确基线")
     changed=changes(base)
     source={f for f in changed if f.startswith(("jhwy-client/","jhwy-admin/","jhwy-server/","jhwy-infra/","jhwy-design/"))}
@@ -185,6 +195,8 @@ def delivery(rows,records,passed,base):
         r=records[k]
         if "team/records/"+k+".json" not in changed:
             continue
+        require(k not in paused,k+" 暂停投递")
+        dispatch.match_rejections(k,r,monitor.guard(k,records,"delivery"))
         sha=r["candidate"]
         require(git("merge-base",base,sha)==base,k+" 基线错位")
         require(not any(not f.startswith("team/records/") for f in changes(sha)),k+" 审核后有新变更")
@@ -212,7 +224,60 @@ def main(args):
     count=roles_check(rows)
     records={p.stem:json.loads(p.read_text(encoding="utf8")) for p in (TEAM/"records").glob("*.json")}
     passed=validate(rows,records)
+    paused=dispatch.pauses(state,rows)
     print(f"{count} roles / {len(rows)} tasks / {len(passed)} recorded PASS",file=sys.stderr)
+    if not args or args==["queue"]:
+        pending=[dispatch.pending(k,rows[k],records.get(k,{}),paused,passed,locator)
+                 for k in sorted(set(records)|{state["focus"]}) if k not in passed]
+        reports=monitor.status(records)
+        for item in pending:
+            k=item["task"]
+            if k not in paused:
+                try:
+                    info=monitor.guard(k,records,"assign")
+                    dispatch.match_rejections(k,records.get(k,{}),info,closing=False)
+                except ValueError as exc:
+                    item["action"]=str(exc)
+        print(json.dumps(dict(paused=state.get("paused",[]),queue=pending,monitor=reports),ensure_ascii=False,indent=2))
+        if args:
+            return
+    if len(args)==2 and args[1]=="dispatch":
+        k=args[0]
+        print(json.dumps(dict(task=k,original=rows[k],paused=k in paused,**dispatch.template()),
+                         indent=2,ensure_ascii=False))
+        return
+    if len(args)==2 and args[1]=="digest":
+        k=args[0]
+        print(json.dumps(dispatch.packet(k,rows[k],records.get(k,{}),locator),indent=2,ensure_ascii=False))
+        return
+    if len(args)>1 and args[1] in {"assign","start","submit"}:
+        k=args[0]
+        dispatch.authorize(k,rows[k],paused)
+        require(k not in passed and records.get(k,{}).get("status")!="BLOCK","已验收或处于阻塞状态")
+        info=monitor.guard(k,records,args[1])
+        rec=records.get(k,{})
+        dispatch.match_rejections(k,rec,info,closing=args[1]!="assign")
+        pending=dispatch.formal_issues(rows[k],rec,locator)
+        if args[1]=="assign":
+            role=dispatch.intake(k,rows[k],rec,locator)
+            if "submission" in rec:
+                pending+=submission.unresolved(rec,locator)
+            rework=rec.get("status")=="REWORK" or pending
+            if rework:
+                require(pending,"缺未闭返工记录，须先核实退件证据和责任岗")
+            action="限返工和复测" if rework else "只核派单，另验开工权限和前置"
+            print(json.dumps(dict(task=k,owner_role=role,action=action,defects=pending,
+                                  **dispatch.packet(k,rows[k],rec,locator)),ensure_ascii=False,indent=2))
+            return
+        require(not pending,k+" 正式返工未复测")
+        if args[1]=="start":
+            require(rec.get("status")!="REWORK",k+" 返工仅限修复及复核，禁止新开工")
+    if len(args)>1 and args[1]=="submit":
+        require(args[0]=="C12" and len(args) in (2,3),"使用 C12 submit [本地审稿 HTML 路径]")
+        record=records.get(k,{})
+        rev,digest=submission.verify(record,locator,args[2] if len(args)==3 else None,row=rows[k])
+        print("C12",rev,digest,"可送制作人看图，未获制作人批准，不代表正式验收通过")
+        return
     if len(args)==2 and args[1]=="brief":
         k=args[0]
         print(json.dumps(skills.brief(k,rows[k],skills.cards()),ensure_ascii=False,indent=2))
@@ -221,13 +286,13 @@ def main(args):
         print(json.dumps(skills.cards()[args[1]],ensure_ascii=False,indent=2))
         return
     if args and args[0]=="delivery":
-        delivery(rows,records,passed,args[1])
+        delivery(rows,records,passed,args[1],paused)
         print("delivery evidence OK")
         return
     if len(args)==2 and args[1]=="draft":
         k=args[0]
         t=rows[k]
-        draft=dict(status="PENDING",candidate=git("rev-parse","HEAD"),
+        draft=dict(status="PENDING",candidate=git("rev-parse","HEAD"),**dispatch.template(),
                    purpose=t["title"],source="docs/planning/JHWY-123-v2.md#"+k,
                    scope="",excluded="",next="",files=[],open_issues=[],
                    dependencies={d:records.get(d,{}).get("candidate","") if d in passed else "" for d in t["deps"]},
@@ -247,7 +312,7 @@ def main(args):
         return
     if not args:
         print(state["handoff"])
-        print("可核验前置", [k for k,t in rows.items() if t["enabled"] and k not in passed and set(t["deps"])<=passed])
+        print("可核验前置", [k for k,t in rows.items() if t["enabled"] and k not in paused and k not in passed and set(t["deps"])<=passed])
     k=args[0] if args else state["focus"]
     t=rows[k]
     print(json.dumps(dict(task=k,**t,required=gates(k,t),missing=sorted(set(t["deps"])-passed),
@@ -255,10 +320,15 @@ def main(args):
     if len(args)>1 and args[1] in ("visual","start"):
         visual(k,records.get(k,{}))
     if len(args)>1 and args[1]=="start":
+        record=records.get(k,{})
+        require(re.fullmatch("[a-f0-9]{40}",record.get("candidate","")),k+" 缺正式候选 SHA")
+        dispatch.proposal(k,t,record,locator,record["candidate"])
+        if k=="C12":
+            submission.verify(record,locator,row=t,archived=True)
         require(t["enabled"] and set(t["deps"])<=passed and k not in passed,"前置/范围未放行")
         print("依赖已核对，仍须核实实际授权和范围")
 if __name__=="__main__":
     try:
         main(sys.argv[1:])
-    except (ValueError,KeyError,TypeError,IndexError,OSError,subprocess.CalledProcessError) as e:
+    except (ValueError,KeyError,TypeError,IndexError,AttributeError,OSError,subprocess.CalledProcessError) as e:
         sys.exit("BLOCK "+str(e))

@@ -1,5 +1,8 @@
 {
   "selected": [],
   "focus": "C12",
-  "handoff": "先读 team/FZ5-review.md，执行 python -B team/check_fz5.py。制作人已指出镜头偏差，旧图撤回。R5B 仅审总图与固定斜俯视，未批准制作。C04/F03 仍缺核验，C19 仍退回。Java 仍缺源码、POM、原始回执。"
+  "paused": ["*"],
+  "pause_reason": "制作人要求先修好团队工作流程，暂停原计划全部产品任务。仅开展流程整改、验证及交接。",
+  "pause_source": "team/process-handoff.md",
+  "handoff": "先读 team/process-handoff.md、team/README.md、team/monitor.md。运行 team/check.py 和 queue，并核对真实实例、现场消耗及退件。总控只做确认传达、运行监控、核证流转。C12 仅为上次焦点。不要启动产品设计、开发或送审。总控指定的 R6 界面预设已撤回，R5B 仅视角方向获认可。C04/F03 尚缺核验，C19 仍退回。Java 仍缺源码、POM、原始回执。按制作人后续明确的恢复范围解除暂停，保留原有授权边界。"
 }
