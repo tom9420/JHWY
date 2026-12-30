@@ -48,7 +48,7 @@ def route(k):
         dev.append("scene_artist")
     if k in "C04 C10 C15 C19 C23 C24 C25 C26 C27".split():
         dev.append("character_artist")
-    if k in "S05 S09 G04 G05 G06 G08 G09 G10 G11 X01 X02 X05 X06 X07 C21 C22 C26 C29".split():
+    if k in "S05 S09 G04 G05 G06 G08 G09 G10 G11 X01 X02 X05 X06 X07 C19 C21 C22 C26 C29".split():
         dev.append("balance")
     if visual:
         dev.append("ui_designer")

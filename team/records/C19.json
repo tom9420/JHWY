@@ -19,6 +19,7 @@
     "planning": "/root/level_planner、/root/art_director 初审退回，门口、路线、绿篱与 UI 已做候选修订。"
   },
   "open_issues": [
+    "ac01cfa 主策划 /root/lead_audit 退回。首图成长脱节，H01 与 J08 重复。按 team/first-map.md 返工，未复验。",
     "制作人视觉初审待确认。外围山林重复、溪流断头、渡口河岸过直。",
     "/root/player_review 退回。室内状态、船公引导、人物直点与返回路径待复核。",
     "缺 Creator 构建实包独立验收和 C18 I05 I07 前置证明、真实联调。"
