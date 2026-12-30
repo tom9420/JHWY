@@ -93,6 +93,17 @@ function render(){
  if(overlay)for(const p of M.cells){let [x,y]=P(...p);if(!vis([x,y]))continue;diamond(c,x,y);c.fillStyle='#1478566e';c.fill();c.strokeStyle='#fef3ce7d';c.lineWidth=1.2;c.stroke()}
  for(let j=0;j<steps.length;j++){const [a,b]=P(...steps[j]);if(vis([a,b])){oval(a,b,6,3.8,'#624727');oval(a,b,4.5,2.6,'#fff3bf')}}
  const room=life.roomName?.(), occupants=life.occupants?.()||[];
+ // Extend a weathered run of stone under each doorstep, behind all sprites.
+ for(const door of stops){
+  if(door.t!==0||!vis(door.base)||Math.abs(door.x)>10||Math.abs(door.y)>10)continue;
+  const [tx,ty]=P(...door.to), [ax,ay]=door.base;
+  const q=images[3].width/2;
+  for(let i=1;i<=4;i++){
+    const px=ax+(tx-ax)*i/4+(door.name==='回春堂'?48:0), py=ay+(ty-ay)*i/4;
+    c.save(); c.translate(px,py);c.transform(1,.17,-.6,1,0,0);
+    c.drawImage(images[3],q+15+i*34,25+32*i,115,52,-36,-11,72,23);c.restore()
+  }
+ }
  const visible=objects.concat(posts).filter(o=>vis(o.base)&&(!o.name||(!occupants.includes(o.name)&&life.redirect(o.name)===o.name)));
  if(!room)visible.push(avatar);visible.sort((a,b)=>a.base[1]-b.base[1]);
  drawn=[];
@@ -114,8 +125,10 @@ function render(){
      drawn.push([o,b]);
      if(o.t===0&&!fade&&!overlay){
        if(o.name===room){
-         const top=Math.max(Y-H/2/S+5,b[1]-58);
-         c.drawImage(images[8],645,603,295,305,u-30,top,60,60)
+         const top=Math.max(Y-H/2/S+6,b[1]+b[3]*.13-31);
+         c.save();c.shadowColor='#fff1be';c.shadowBlur=4;
+         for(let n=0;n<3;n++)c.drawImage(images[8],645,603,295,305,u-35,top,70,70);
+         c.restore()
        }else c.drawImage(images[8],671,918,215,321,u+o.w*.22,v-62,21,31)
      }
      if(overlay||target===o){oval(u,b[1]-6,8,8,'#712a18');oval(u,b[1]-6,5,5,'#ffcf68')}
@@ -132,18 +145,24 @@ function hint(s,duration=0){$('tip').textContent=s;$('tip').hidden=!s;tipUntil=d
 document.addEventListener('click', e=>{if(steps.length&&e.target.closest('#here,#dock,#place')&&!e.target.closest('#layer')){if(e.target.closest('#here'))e.stopPropagation();halt()}},true);
 function dismiss(){life.close();$('menu').hidden=true}
 function halt(){
- if(phase>=.5&&steps.length)pos=steps[0];steps=[];phase=0;near=target=null;life.stopped();save();$('stop').hidden=true;hint('');dirty=true
+ steps=[];phase=0;near=target=null;life.stopped();save();$('stop').hidden=true;hint('');dirty=true
 }
 function go(end,o=null){
  if(!open.has(key(...end))){if(!steps.length)near=null;hint('此处不通，沿路或过桥',1.3);return}
- dismiss();halt();target=o;steps=path(pos,end);
+ const inside=byName.get(life.roomName()),inFlight=steps[0],frac=phase;
+ dismiss();halt();target=o;
+ steps=inside?[inside.exit,...path(inside.exit,end)]:path(pos,end);
+ if(inFlight&&frac>0&&steps.length){
+   if(steps[0].every((v,i)=>v===inFlight[i]))phase=frac;
+   else {steps.unshift(pos);pos=inFlight;phase=1-frac}
+ }
  if(!steps.length){near=o;if(o)life.enter(o);dirty=true;return}
  $('stop').hidden=false;if(o)hint('前往 · '+o.name+'　'+steps.length+' 格')
 }
 function visit(name){let o=byName.get(life.redirect(name));go(o.to,o)}
 function arrived(){
  $('stop').hidden=true;save();near=target;target=null;
- hint('');life.arrive(near)
+ hint('');if(!near)near=stops.find(o=>o.t===0&&o.to[0]===pos[0]&&o.to[1]===pos[1])||null;life.arrive(near)
 }
 function page(i){
  const out=$('list');out.replaceChildren();
@@ -156,7 +175,15 @@ $('book').onclick=$('place').onclick=()=>{dismiss();$('menu').hidden=false;$('co
 $('start').onclick=()=>go([0,0]);$('stop').onclick=halt;$('quit').onclick=dismiss;
 $('tip').onclick=()=>{if(near)life.enter(near)};
 $('layer').onclick=()=>{dirty=true;overlay=!overlay;$('layer').textContent=overlay?'收起':'边界'};
+let tap;
+cv.onpointerdown=e=>{
+ tap=e.isPrimary&&e.button===0?{id:e.pointerId,x:e.clientX,y:e.clientY}:null
+};
+cv.onpointermove=e=>{if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10)tap=null};
+cv.onpointercancel=()=>{tap=null};
 cv.onpointerup=e=>{
+ if(!tap||tap.id!==e.pointerId||!e.isPrimary)return;
+ tap=null;
  if(!$('talk').hidden||!$('menu').hidden){dismiss();return}
  const rect=cv.getBoundingClientRect(),u=(e.clientX-rect.left-W/2)/S+X,v=(e.clientY-rect.top-H/2)/S+Y;
  const gate=M.gateAt(u,v,pos);

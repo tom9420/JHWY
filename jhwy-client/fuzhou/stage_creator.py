@@ -79,6 +79,7 @@ def make_script():
     play = once(play, "const $=id=>document.getElementById(id)", "const $=id=>panel.querySelector('#'+id)")
     play = play.replace('window.addEventListener(', 'listen(window,').replace('document.addEventListener(', 'listen(document,')
     play = once(play, 'life.sync();life.refresh();', 'cleanup.push(()=>life.close());life.sync();life.refresh();')
+    play = re.sub(r"(?m)^if\(location.hash==='#verify'\).*?$", "", play)
     # close() needs the still-mounted HUD. All game functions are private to this scene.
     return '\n'.join([setup, read(HERE/'land.js'), read(HERE/'life.js'), skin, play, '}\n'])
 

@@ -150,9 +150,9 @@ for(const [x,y] of [[-26,3],[-25,3],[-19,6],[-18,6],[-24,19],[-23,19],[-22,19],[
 for(const [x,y] of [[-19,-4],[-19,-3],[-16,14],[-16,15],[25,3],[25,4],[6,19],[6,20]])detail(5,x,y,93);
 for(const [i,x,y,w] of [[0,-7,10,204],[1,-8,7,166],[4,1,-11,133],[2,10,-7,199],[0,-13,-4,178],[4,-17,-4,167],[2,-25,1,190],[3,-18,-20,194],[1,-23,-16,193],[0,-18,22,199],[2,21,-4,192],[2,20,8,185],[2,20,13,163],[4,5,16,170],[3,5,-15,175],[3,-3,-15,159]])prop(i,x,y,w);
 const extra=(i,x,y,w,name,desc)=>add(5,i,x,y,w,name,desc);
-for(const [x,y] of [[-8,-7],[-7,-7],[1,11],[2,11],[3,11],[4,11],[5,11],[6,11],[24,-6],[25,-6],[26,-6],[27,-6],[28,-6]])extra(0,x,y,113);
-for(const [x,y] of [[-8,-6],[-8,-5],[1,10],[1,9],[1,8],[28,-5],[28,-4],[28,-3]])extra(1,x,y,108);
-extra(2,0,10,196,'南坊牌楼','柱上刻着各家脚店的字号。');
+for(const [x,y] of [[-8,-7],[-7,-7],[2,11],[3,11],[4,11],[5,11],[6,11],[24,-6],[25,-6],[26,-6],[27,-6],[28,-6]])extra(0,x,y,113);
+for(const [x,y] of [[-8,-6],[-8,-5],[1,9],[1,8],[28,-5],[28,-4],[28,-3]])extra(1,x,y,108);
+extra(2,0,10,170,'南坊牌楼','柱上刻着各家脚店的字号。');
 extra(3,-18,-11,94,'残碑','碑身有半片莲叶，与寺前石灯一脉相承。');
 extra(4,-8,-2,120,'铁砧','火星尚温，砧下压着半块矿石。');
 extra(5,21,-2,161,'鱼摊','鲜鱼按尾卖，船家刚刚送上岸。');
@@ -181,7 +181,7 @@ add(6,6,5,5,303,'荷池','小瀑落进池里，几尾锦鲤躲在荷叶下。',1
 add(6,8,0,-6,212,'藤架','紫藤下歇着两只燕子，架旁有挑夫歇脚的长凳。');
 add(6,3,-6,-2,162);
 add(6,4,-2,-6,197);
-add(6,4,6,7,172);
+prop(4,6,7,120);
 
 add(6,7,-8,0,176);
 prop(4,-6,-9,162);
@@ -204,7 +204,7 @@ const gates=[[-8,0,1,0],[0,10,0,1]],protectedTiles=new Set();
 function gateAt(u,v,pos){
  for(const [x,y,dx,dy] of gates){
   const [a,b]=P(x,y);
-  if(Math.abs(u-a)>26||v<b-63||v>b+9)continue;
+  if(Math.abs(u-a)>27||v<b-63||v>b+9)continue;
   const side=(pos[0]-x)*dx+(pos[1]-y)*dy>0?-1:1;
   return [x+dx*side,y+dy*side]
  }
@@ -228,6 +228,8 @@ for(const o of stops.filter(o=>o.t===0)){
 }
 for(let x=23;x<=26;x++)pave(x,12,'soil');
 for(let x=24;x<=27;x++)pave(x,5,'soil');
+for(const [x,y] of [[3,5],[3,6],[3,7],[4,7],[5,7],[8,2],[8,3],[8,4]])pave(x,y,'stone');
+for(let y=-6;y<=-3;y++)pave(-9,y,'soil');
 const occupied=objects.slice();
 for(const t of tiles){
  const {x,y,r,base:[u,v],type}=t;
@@ -244,7 +246,7 @@ for(const t of tiles){
 for(const {x,y,type,r,base:[u,v]} of tiles){
  if(type!=='grass'||Math.abs(x)>12||Math.abs(y)>12||!open.has(key(x,y))||r>.32)continue;
  if(occupied.some(o=>Math.abs(u-o.base[0])<o.w*.39&&Math.abs(v-o.base[1])<42))continue;
- const i=r<.13?0:r<.22?1:3,w=i===0?78:47;
+ const i=r<.052&&y>-7?0:r<.132?1:3,w=i===0?62:36+r*56;
  objects.push({t:4,i,x,y,w,base:[u,v]})
 }
 const dirs=[[0,-1],[1,0],[0,1],[-1,0]];

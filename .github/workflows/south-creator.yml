@@ -21,10 +21,16 @@ jobs:
           persist-credentials: false
       - name: Stage isolated project
         run: python -B jhwy-client/fuzhou/stage_creator.py "$env:RUNNER_TEMP/south"
+      - name: Restore fixed editor archive
+        id: archive
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/editor.zip
+          key: creator-388-win-121518-e365030a
       - name: Verify Creator 3.8.8 against installed archive
         run: |
           $zip = "$env:RUNNER_TEMP/editor.zip"
-          curl.exe --fail --location --max-time 360 --retry 1 https://download.cocos.com/CocosCreator/v3.8.8/CocosCreator-v3.8.8-win-121518.zip -o $zip
+          python -B jhwy-client/fuzhou/fetch_editor.py $zip
           if ($LASTEXITCODE -ne 0) { throw "editor download failed" }
           if ((Get-FileHash $zip).Hash -ne 'E365030AA4F24B515F499CF093CD86FDF38A0F763B5FBCACB20E96253E0FCC0B') { throw "archive hash mismatch" }
           7z x $zip "-o$env:RUNNER_TEMP/editor" -bso0 -bsp0
@@ -32,6 +38,11 @@ jobs:
         run: |
           $exe = Get-ChildItem "$env:RUNNER_TEMP/editor" -Filter CocosCreator.exe -Recurse -File | Select-Object -First 1
           python -B jhwy-client/fuzhou/creator_job.py "$env:RUNNER_TEMP/south" $exe.FullName
+      - name: Walk exported package
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install ffmpeg
+          python -B jhwy-client/fuzhou/creator_smoke.py "$env:RUNNER_TEMP/south/build/web-mobile" "$env:RUNNER_TEMP/proof"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -40,6 +51,7 @@ jobs:
             ${{ runner.temp }}/south/cli.log
             ${{ runner.temp }}/south/electron.log
             ${{ runner.temp }}/south/temp/logs/*.log
+            ${{ runner.temp }}/proof
           retention-days: 3
       - uses: actions/upload-artifact@v4
         with:

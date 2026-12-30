@@ -44,7 +44,10 @@ def build():
  directory=Path(sys.argv[1]).resolve()
  config=directory/'checks/web-mobile.json'
  exe=Path(sys.argv[2]).resolve()
- assert exe.is_file() and config.is_file()
+ if not exe.is_file() or not config.is_file():raise SystemExit('Editor or stage missing')
+ if (directory/'build').exists():raise SystemExit('Use a fresh stage without earlier output')
+ mutex=api('CreateMutexW',H,H,w.BOOL,w.LPCWSTR)(None,True,'JHWY_South_Creator_Build')
+ if not mutex or c.get_last_error()==183:raise SystemExit('Build already active')
  print('available MiB',available(),flush=True)
  if available()<4096:raise SystemExit('memory floor')
  os.environ.update(NODE_OPTIONS='--max-old-space-size=768',UV_THREADPOOL_SIZE='1')
@@ -65,5 +68,12 @@ def build():
     print('stop',peak,status().allpeak>>20,flush=True)
     os._exit(90)
  print('Creator exit',p.returncode,'seconds',int(time.monotonic()-start),'peak node',peak,'peak MiB',status().allpeak>>20)
- if p.returncode not in (0,36) or not (directory/'build/web-mobile/index.html').is_file():sys.exit(1)
+ web=directory/'build/web-mobile'
+ if p.returncode != 36 or not (web/'index.html').is_file():
+  print('Editor failed; inspect the isolated log')
+  sys.exit(1)
+ import hashlib
+ if not any(b'jhwy.south.creator.offline.1' in file.read_bytes() for file in web.rglob('*.js')):
+  raise SystemExit('Unexpected scene in build')
+ (web/'SHA256SUMS').write_text(''.join(hashlib.sha256(f.read_bytes()).hexdigest()+'  '+f.relative_to(web).as_posix()+'\n' for f in sorted(web.rglob('*')) if f.is_file()),encoding='utf8')
 build()
