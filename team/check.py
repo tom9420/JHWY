@@ -5,6 +5,7 @@ import re
 import subprocess
 import sys
 import tomllib
+import professions as skills
 
 ROOT = Path(__file__).resolve().parents[1]
 TEAM = ROOT / "team"
@@ -59,8 +60,8 @@ def route(k):
         review.append("security_review")
     review.append("lead_planner")
     accept.append("release_review")
-    return {stage:list(dict.fromkeys(roles)) for stage,roles in
-            (("make",dev),("review",review),("accept",accept))}
+    return skills.assign(k, {stage:list(dict.fromkeys(roles)) for stage,roles in
+            (("make",dev),("review",review),("accept",accept))})
 
 def plan(selected):
     rows = {}
@@ -90,15 +91,18 @@ def plan(selected):
     return rows
 
 def roles_check(rows):
-    roles=set()
+    roles={}
     for file in (ROOT/".codex/agents").glob("*.toml"):
         r=tomllib.loads(file.read_text(encoding="utf8"))
         require(r["name"]==file.stem and r["description"] and r["developer_instructions"],file.name)
-        roles.add(file.stem)
-    require("java_recovery" in roles and set(ALIAS.values())<=roles,"旧岗位缺失")
+        roles[file.stem]=r["developer_instructions"]
+    skills.audit(rows,roles,skills.cards())
+    require("java_recovery" in roles and set(ALIAS.values())<=set(roles),"旧岗位缺失")
     for k,t in rows.items():
+        for stage,expected in route(k).items():
+            require(t[stage]==expected,k+" 基础岗位变动 "+stage)
         names=t["make"]+t["review"]+t["accept"]
-        require(len(names)==len(set(names)) and set(names)<=roles and t["make"] and t["proof"],k+" 岗位缺失或冲突")
+        require(len(names)==len(set(names)) and set(names)<=set(roles) and t["make"] and t["proof"],k+" 岗位缺失或冲突")
     return len(roles)
 
 def gates(k,t):
@@ -122,7 +126,7 @@ def gates(k,t):
 def locator(s):
     return isinstance(s,str) and re.fullmatch(r"(?:https://|repo:|receipt:|artifact:)[^\s]{5,}",s) is not None
 
-ART_GATE = set("C04 C12 C13 C14 C15 C16 C17 C18 C19 C24 C25 C26 C27 CX03 CX04".split())
+ART_GATE = set("C04 C12 C13 C14 C15 C16 C17 C18 C19 C24 C25 C26 C27 C30 CX03 CX04".split())
 
 def visual(k,r):
     if k not in ART_GATE and "visual" not in r:
@@ -146,11 +150,12 @@ def check_record(k,t,r):
             require(re.fullmatch(r"(?:agent|user):[a-z0-9][a-z0-9._/-]{7,}", identity) and
                     identity.split(":",1)[1] not in set(ALIAS)|set(t["make"]+t["review"]+t["accept"]) and
                     identity not in actors and a["candidate"]==sha and
-                    a["result"]=="PASS" and len(a["finding"].strip())>=5 and locator(a["evidence"]),
+                    a["result"]=="PASS" and skills.complete(a["finding"]) and locator(a["evidence"]),
                     k+" 身份重复、版本错位或缺少结论 "+role)
             actors.add(identity)
     for name in gates(k,t):
         require(locator(r["proof"].get(name)),k+" 缺 "+name)
+    skills.verify(k,t,r,locator)
 
 def validate(rows,records):
     passed=set()
@@ -208,6 +213,13 @@ def main(args):
     records={p.stem:json.loads(p.read_text(encoding="utf8")) for p in (TEAM/"records").glob("*.json")}
     passed=validate(rows,records)
     print(f"{count} roles / {len(rows)} tasks / {len(passed)} recorded PASS",file=sys.stderr)
+    if len(args)==2 and args[1]=="brief":
+        k=args[0]
+        print(json.dumps(skills.brief(k,rows[k],skills.cards()),ensure_ascii=False,indent=2))
+        return
+    if args[:1]==["role"]:
+        print(json.dumps(skills.cards()[args[1]],ensure_ascii=False,indent=2))
+        return
     if args and args[0]=="delivery":
         delivery(rows,records,passed,args[1])
         print("delivery evidence OK")
@@ -220,8 +232,11 @@ def main(args):
                    scope="",excluded="",next="",files=[],open_issues=[],
                    dependencies={d:records.get(d,{}).get("candidate","") if d in passed else "" for d in t["deps"]},
                    proof={n:"" for n in gates(k,t)})
-        for stage in ("make","review","accept"):
-            draft[stage]={n:dict(actor="",candidate="",finding="",result="PENDING",evidence="") for n in t[stage]}
+        draft["standard"]=skills.brief(k,t,skills.cards())["standard"]
+        if k in skills.MAPS:
+            draft["map_checks"]={n:dict(result="PENDING",finding="",evidence="") for n in skills.MAP_CHECKS}
+        for stage,fields in skills.STAGE_FIELDS.items():
+            draft[stage]={n:dict(actor="",candidate="",finding="",result="PENDING",evidence="",**dict.fromkeys(fields,"")) for n in t[stage]}
         if k in ART_GATE:
             draft["visual"]=dict(task=k,revision="",overview="",scene="",motion="",decision="PENDING",reviewer="",approved_revision="",response="")
         print(json.dumps(draft,indent=2,ensure_ascii=False))
@@ -236,7 +251,7 @@ def main(args):
     k=args[0] if args else state["focus"]
     t=rows[k]
     print(json.dumps(dict(task=k,**t,required=gates(k,t),missing=sorted(set(t["deps"])-passed),
-                          receipt=records.get(k)),indent=2,ensure_ascii=False))
+                          receipt=records.get(k),professional=skills.brief(k,t,skills.cards())),indent=2,ensure_ascii=False))
     if len(args)>1 and args[1] in ("visual","start"):
         visual(k,records.get(k,{}))
     if len(args)>1 and args[1]=="start":
@@ -245,5 +260,5 @@ def main(args):
 if __name__=="__main__":
     try:
         main(sys.argv[1:])
-    except (ValueError,KeyError,TypeError,IndexError,subprocess.CalledProcessError) as e:
+    except (ValueError,KeyError,TypeError,IndexError,OSError,subprocess.CalledProcessError) as e:
         sys.exit("BLOCK "+str(e))

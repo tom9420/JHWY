@@ -17,9 +17,41 @@ class Team(unittest.TestCase):
             self.record[stage]={n:dict(actor="agent:fixture-"+n,candidate=self.sha,
                 result="PASS",finding="fixture only",evidence="artifact:fixture")
                 for n in self.task[stage]}
+            for entry in self.record[stage].values():
+                entry.update({key:"fixture-"+key for key in gate.skills.STAGE_FIELDS[stage]})
+        self.record["standard"]=gate.skills.brief("C19",self.task,gate.skills.cards())["standard"]
+        self.record["map_checks"]={key:dict(result="PASS",finding="fixture only",evidence="artifact:fixture-"+key) for key in gate.skills.MAP_CHECKS}
+
+    def test_negative_observation(self):
+        self.record["accept"]["qa"]["actual"]="FAIL: regression reproduced"
+        self.invalid()
+
+    def test_map_placeholder(self):
+        self.record["map_checks"]["growth"]["finding"]="TODO future work"
+        self.invalid()
+
+    def test_map_pending(self):
+        self.record["map_checks"]["party"]["result"]="PENDING"
+        self.invalid()
+
+    def test_baseline_role(self):
+        self.task["review"].remove("lead_planner")
+        with self.assertRaisesRegex(ValueError,"基础岗位"):
+            gate.roles_check(self.rows)
+
+    def test_full_visual(self):
+        with self.assertRaisesRegex(ValueError,"制作人"):
+            gate.visual("C30",{})
+
+    def test_source_edit(self):
+        read=gate.Path.read_text
+        def changed(path,*args,**kwargs):
+            return read(path,*args,**kwargs)+("changed" if path.name=="qa.toml" else "")
+        with patch.object(gate.Path,"read_text",changed):
+            self.invalid()
 
     def test_matrix(self):
-        self.assertEqual(gate.roles_check(self.rows),20)
+        self.assertEqual(gate.roles_check(self.rows),34)
         self.assertEqual(sum(t["enabled"] for t in self.rows.values()),110)
         full=gate.plan(["CX%02d"%i for i in range(1,7)])
         self.assertTrue(all(t["enabled"] for t in full.values()))
@@ -30,6 +62,35 @@ class Team(unittest.TestCase):
 
     def test_ok(self):
         gate.check_record("C19",self.task,self.record)
+
+    def test_contract(self):
+        self.record["standard"]="old"
+        self.invalid()
+
+    def test_missing_growth(self):
+        del self.record["map_checks"]["growth"]
+        self.invalid()
+
+    def test_reused_reference(self):
+        self.record["map_checks"]["growth"]=self.record["map_checks"]["party"]
+        self.invalid()
+
+    def test_review_method(self):
+        self.record["review"]["lead_planner"]["counterexample"]="TODO missing"
+        self.invalid()
+
+    def test_no_observation(self):
+        self.record["accept"]["qa"]["actual"]=""
+        self.invalid()
+
+    def test_all_routes(self):
+        library=gate.skills.cards()
+        for k,t in self.rows.items():
+            brief=gate.skills.brief(k,t,library)
+            self.assertTrue(all(brief[s] for s in gate.skills.STAGE_FIELDS))
+        self.rows["C19"]["make"].remove("onboarding_planner")
+        with self.assertRaisesRegex(ValueError,"onboarding_planner"):
+            gate.roles_check(self.rows)
 
     def test_producer_gate(self):
         for field,value in [("decision","PENDING"),("reviewer","art_director"),("response",""),
