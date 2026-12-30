@@ -1,0 +1,10 @@
+<style>
+body{background:#162e2a;color:#f7e4bb}#loading{z-index:9}
+#top,#foot{position:absolute;left:0;right:0;display:flex;align-items:center;gap:8px;padding:0 1.3%;background:#183530}
+#top{height:58px;top:0;border-bottom:2px solid #b69864}#foot{height:64px;bottom:0;border-top:2px solid #b69864}
+strong{letter-spacing:.12em;font-size:23px}small{color:#d4bf98}button,select{font:inherit;background:#23463f;border:1px solid #867b56;color:#faeac9;padding:7px 12px;cursor:pointer;border-radius:3px}
+.active,button:hover{background:#903e28;border-color:#ecc47b}#stage{position:absolute;top:58px;left:0}#msg{flex:1;line-height:1.4}#stat{margin-right:auto;color:#dcc595}#next{background:#8b3924}
+@media(max-width:950px){body{font-size:13px}button,select{padding:6px 5px;max-width:125px}#top,#foot{gap:4px}strong{font-size:16px}#stat{display:none}#top{overflow-x:auto;white-space:nowrap}#top>*{flex-shrink:0}}
+</style>
+<canvas id=stage></canvas><div id=top><strong>福州行图</strong><span id=stat></span><button class=active>地名</button><button>入口</button><button>人物</button><button>物件</button><button>边界</button><button>支线</button><button>净图</button><select id=where aria-label="地点"></select></div>
+<div id=foot><div id=msg>点击道路行走，点地名自动寻路。拖动看图，滚轮放大。<br><small>青色为通路，金色为交互落点。切换图层查看详情。</small></div><button id=next hidden>前往</button><button id=minus>－</button><button id=plus>＋</button><button id=home>全图</button></div>
