@@ -10,6 +10,9 @@ class Team(unittest.TestCase):
         self.task=self.rows["C19"]
         self.record=dict(candidate=self.sha,status="PASS",open_issues=[],
                          proof={n:"receipt:fixture-"+n for n in gate.gates("C19",self.task)})
+        self.record["visual"]=dict(task="C19",revision="test-a",approved_revision="test-a",decision="APPROVED",
+                                   reviewer="producer",response="receipt:fixture",overview="artifact:overview",
+                                   scene="artifact:scene",motion="artifact:motion")
         for stage in ("make","review","accept"):
             self.record[stage]={n:dict(actor="agent:fixture-"+n,candidate=self.sha,
                 result="PASS",finding="fixture only",evidence="artifact:fixture")
@@ -27,6 +30,13 @@ class Team(unittest.TestCase):
 
     def test_ok(self):
         gate.check_record("C19",self.task,self.record)
+
+    def test_producer_gate(self):
+        for field,value in [("decision","PENDING"),("reviewer","art_director"),("response",""),
+                            ("approved_revision","test-b"),("motion",""),("task","C12")]:
+            r=dict(self.record,visual={**self.record["visual"],field:value})
+            with self.subTest(field=field),self.assertRaises(ValueError):
+                gate.visual("C19",r)
 
     def invalid(self):
         with self.assertRaises(ValueError):

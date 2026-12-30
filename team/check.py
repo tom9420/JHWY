@@ -122,7 +122,19 @@ def gates(k,t):
 def locator(s):
     return isinstance(s,str) and re.fullmatch(r"(?:https://|repo:|receipt:|artifact:)[^\s]{5,}",s) is not None
 
+ART_GATE = set("C04 C12 C13 C14 C15 C16 C17 C18 C19 C24 C25 C26 C27 CX03 CX04".split())
+
+def visual(k,r):
+    if k not in ART_GATE and "visual" not in r:
+        return
+    v=r.get("visual",{})
+    require(v.get("task")==k and v.get("revision") and v.get("decision")=="APPROVED"
+            and v.get("reviewer")=="producer" and v.get("approved_revision")==v["revision"]
+            and all(locator(v.get(name)) for name in ("overview","scene","motion","response")),
+            k+" 等待制作人本人看图确认本版，允许整理审稿材料，禁止代签")
+
 def check_record(k,t,r):
+    visual(k,r)
     sha=r["candidate"]
     require(re.fullmatch("[a-f0-9]{40}",sha),k+" 缺候选 SHA")
     require(r["status"]=="PASS" and r["open_issues"]==[],k+" 待整改")
@@ -210,6 +222,8 @@ def main(args):
                    proof={n:"" for n in gates(k,t)})
         for stage in ("make","review","accept"):
             draft[stage]={n:dict(actor="",candidate="",finding="",result="PENDING",evidence="") for n in t[stage]}
+        if k in ART_GATE:
+            draft["visual"]=dict(task=k,revision="",overview="",scene="",motion="",decision="PENDING",reviewer="",approved_revision="",response="")
         print(json.dumps(draft,indent=2,ensure_ascii=False))
         return
     if args==["matrix"]:
@@ -223,6 +237,8 @@ def main(args):
     t=rows[k]
     print(json.dumps(dict(task=k,**t,required=gates(k,t),missing=sorted(set(t["deps"])-passed),
                           receipt=records.get(k)),indent=2,ensure_ascii=False))
+    if len(args)>1 and args[1] in ("visual","start"):
+        visual(k,records.get(k,{}))
     if len(args)>1 and args[1]=="start":
         require(t["enabled"] and set(t["deps"])<=passed and k not in passed,"前置/范围未放行")
         print("依赖已核对，仍须核实实际授权和范围")

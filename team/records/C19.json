@@ -1,10 +1,27 @@
 {
   "status": "REWORK",
-  "candidate": "6adbb9550fa923c2a1ce6be9290d6a939ca0bbbd",
+  "candidate": "6db6bd7c455ac34c9b2d972441aa62a4264a1d9d",
+  "visual": {
+    "task": "C19",
+    "revision": "6db6bd7c455ac34c9b2d972441aa62a4264a1d9d",
+    "overview": "artifact:libfile_4b549cf0a0408191b519d462b19d77af",
+    "scene": "artifact:libfile_5a56f03bbfc48191977481d9d5cf3a7c",
+    "motion": "artifact:libfile_b7009580485c81918bdbeb65c738b45c",
+    "decision": "PENDING",
+    "approved_revision": "",
+    "reviewer": "",
+    "response": ""
+  },
+  "precheck": {
+    "source": "浏览器预检，非 Creator 构建验收",
+    "qa": "/root/qa 独立验证1226格、98目标、400组路径、西南门双向通行及南街7处零草地。",
+    "build": "https://github.com/tom9420/JHWY/actions/runs/52711924281",
+    "planning": "/root/level_planner、/root/art_director 初审退回，门口、路线、绿篱与 UI 已做候选修订。"
+  },
   "open_issues": [
-    "缺真实 Creator 构建与入口证明",
-    "道路、围合、植被和 UI 需同尺寸复审",
-    "缺真实环境联调、独立 QA、玩家体验、交付验收"
+    "制作人视觉初审待确认。外围山林重复、溪流断头、渡口河岸过直。",
+    "/root/player_review 退回。室内状态、船公引导、人物直点与返回路径待复核。",
+    "缺 Creator 构建实包独立验收和 C18 I05 I07 前置证明、真实联调。"
   ],
-  "next": "先核对依赖，按 C19 原验收行逐项留证。禁止把手写预览或自测作为通过回执。"
+  "next": "用户查看本版总图、街景和六帧交互后决定。未同意前不推进受影响制作，不得用预检替代终验。"
 }
