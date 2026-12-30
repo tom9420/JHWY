@@ -3,13 +3,13 @@
   "candidate": "6db6bd7c455ac34c9b2d972441aa62a4264a1d9d",
   "visual": {
     "task": "C19",
-    "revision": "6db6bd7c455ac34c9b2d972441aa62a4264a1d9d",
-    "overview": "artifact:libfile_4b549cf0a0408191b519d462b19d77af",
-    "scene": "artifact:libfile_5a56f03bbfc48191977481d9d5cf3a7c",
-    "motion": "artifact:libfile_b7009580485c81918bdbeb65c738b45c",
+    "revision": "FZ-R2",
+    "overview": "artifact:libfile_f0e880625c708191976f101c56c0abc4",
+    "scene": "artifact:libfile_f294cde090bc8191be1d895379630b7c",
+    "motion": "",
     "decision": "PENDING",
-    "approved_revision": "",
     "reviewer": "",
+    "approved_revision": "",
     "response": ""
   },
   "precheck": {
@@ -23,5 +23,17 @@
     "/root/player_review 退回。室内状态、船公引导、人物直点与返回路径待复核。",
     "缺 Creator 构建实包独立验收和 C18 I05 I07 前置证明、真实联调。"
   ],
-  "next": "用户查看本版总图、街景和六帧交互后决定。未同意前不推进受影响制作，不得用预检替代终验。"
+  "next": "见 team/C19-R2.md。先审空间与人物选择态方向，缺动作分镜及手机实测，不能放行。",
+  "previousReview": {
+    "task": "C19",
+    "revision": "6db6bd7c455ac34c9b2d972441aa62a4264a1d9d",
+    "overview": "artifact:libfile_4b549cf0a0408191b519d462b19d77af",
+    "scene": "artifact:libfile_5a56f03bbfc48191977481d9d5cf3a7c",
+    "motion": "artifact:libfile_b7009580485c81918bdbeb65c738b45c",
+    "decision": "REJECTED",
+    "approved_revision": "",
+    "reviewer": "producer",
+    "response": "",
+    "feedback": "乱、密、地域不清，移动端对话位置与边框不合格"
+  }
 }

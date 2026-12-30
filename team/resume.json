@@ -1,5 +1,5 @@
 {
   "selected": [],
   "focus": "C19",
-  "handoff": "6db6bd7 福州南街已发总图、街况和进出镖局六帧，制作人视觉初审 PENDING。先运行 python -B team/check.py C19 visual。需本人明确意见，退回按反馈改稿，不得自动批准。Java 恢复在 work/cloud-recovery/java-audit-fba6777，D01 三份核实，缺源码、POM 和原始 MCP 回执。"
+  "handoff": "C19 旧版已退回。仅审 FZ-R2 构图和中上部选择态，先看 team/C19-R2.md 和 team/records/C19.json。未获制作人批准。Java 仍缺源码、POM、原始回执。"
 }
