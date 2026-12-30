@@ -20,6 +20,21 @@ with sync_playwright() as p:
  return [cc.director.getScene().name,m.cells.length,m.stops.length,m.stops.filter(o=>Math.hypot(o.x-o.to[0],o.y-o.to[1])>4).map(o=>[o.name,o.to]),[0,1,2].map(i=>m.stops.filter(o=>(o.t>=4?1:o.t)===i).length)]
  }'''),flush=True)
  snap('city')
+ # Click exposed heads on the live street. Recenter to make each click independent.
+ for who,px,py in [('铁匠',368,285),('药师',483,489),('小禾',749,358)]:
+  t.mouse.click(px,py)
+  wait()
+  assert t.locator('#title').inner_text()==who,(who,t.locator('#title').inner_text())
+  t.evaluate('checkMap.go([0,0])')
+  wait()
+ t.mouse.click(595,182)
+ wait()
+ assert '走出房屋' in t.locator('#here').inner_text()
+ t.locator('#here button').filter(has_text='走出房屋').click(timeout=3000)
+ wait()
+ assert '走出房屋' not in t.locator('#here').inner_text()
+ t.evaluate('checkMap.go([0,0])')
+ wait()
  t.click('#book')
  t.locator('#list button').filter(has_text='水碓房').click()
  wait()

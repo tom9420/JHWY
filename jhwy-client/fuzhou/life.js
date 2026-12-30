@@ -25,13 +25,20 @@ function townLife({$,M,seen,save,visit,go,position,halt,dirty,raw}){
  const add=(n,d=1)=>{if(!n)return;bag[n]=(bag[n]||0)+d;if(!bag[n])delete bag[n]};
  function sync(note){
   if(note){s.log.unshift('第'+s.day+'日 · '+note);s.log.length=Math.min(s.log.length,30)}
+  const q=quests.find(q=>stages[q[0]]&&target(q))||quests.find(target);
+  $('track').textContent=q?q[0]+'　·　'+target(q):'委托已结清';
   $('hp').textContent='体力 '+s.hp+'/100';$('cash').textContent=s.coin+' 文';$('level').textContent='历练 '+s.skill;
   $('time').textContent='第'+s.day+'日　'+(s.night?'戌时':'辰时');save(s);dirty()
  }
  function close(){ticket++;clearTimeout(timer);$('talk').hidden=true}
  function button(root,label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{if(b.isConnected)fn()};root.append(b);return b}
+ function portrait(el,n){
+  const person=M.byName.get(n);
+  if(person?.t===2)el.style.setProperty('--icon','var(--portrait'+person.i+')');
+  else el.style.removeProperty('--icon')
+ }
  function panel(n,text,arr=[],label='关闭',fn=close){
-  close();$('menu').hidden=true;$('title').textContent=n;$('body').textContent=text;$('talk').hidden=false;
+  close();portrait($('talk'),n);$('talk').dataset.kind=isNpc(n)?'人':rooms[n]?'屋':'物';$('menu').hidden=true;$('title').textContent=n;$('body').textContent=text;$('talk').hidden=false;
   const out=$('options');out.replaceChildren();
   for(const [name,action] of arr)button(out,name,action);
   button(out,label,fn);$('talk').scrollTop=0
@@ -111,7 +118,7 @@ function townLife({$,M,seen,save,visit,go,position,halt,dirty,raw}){
  }
  function refresh(){
   const root=$('here');root.replaceChildren();
-  function row(icon,name,fn,hot=false){const b=button(root,name,fn),el=document.createElement('span');el.textContent=icon;b.prepend(el);if(hot)b.className='hot'}
+  function row(icon,name,fn,hot=false){const b=button(root,name,fn),el=document.createElement('span');portrait(el,name);el.dataset.kind=icon;el.textContent=icon;b.prepend(el);if(hot)b.className='hot'}
   if(room){const n=room.name;row('屋',n,()=>inspect(n,room.desc),true);
    for(const item of rooms[n])row(isNpc(item)?'人':'物',item,()=>{seen.add(item);sync();inspect(item,M.byName.get(item)?.desc)});
    row('出','走出房屋',leave);return
