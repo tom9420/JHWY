@@ -3,13 +3,13 @@
   "candidate": "6db6bd7c455ac34c9b2d972441aa62a4264a1d9d",
   "visual": {
     "task": "C19",
-    "revision": "FZ-R2",
-    "overview": "artifact:libfile_f0e880625c708191976f101c56c0abc4",
-    "scene": "artifact:libfile_f294cde090bc8191be1d895379630b7c",
+    "revision": "FZ-R3",
+    "overview": "",
+    "scene": "",
     "motion": "",
     "decision": "PENDING",
-    "reviewer": "",
     "approved_revision": "",
+    "reviewer": "",
     "response": ""
   },
   "precheck": {
@@ -23,7 +23,7 @@
     "/root/player_review 退回。室内状态、船公引导、人物直点与返回路径待复核。",
     "缺 Creator 构建实包独立验收和 C18 I05 I07 前置证明、真实联调。"
   ],
-  "next": "见 team/C19-R2.md。先审空间与人物选择态方向，缺动作分镜及手机实测，不能放行。",
+  "next": "先按 team/C19-R3.md 核玩法、时序、隐藏内容，再交总图和手机动作分镜给制作人审核。",
   "previousReview": {
     "task": "C19",
     "revision": "6db6bd7c455ac34c9b2d972441aa62a4264a1d9d",
@@ -35,5 +35,17 @@
     "reviewer": "producer",
     "response": "",
     "feedback": "乱、密、地域不清，移动端对话位置与边框不合格"
+  },
+  "r2Review": {
+    "task": "C19",
+    "revision": "FZ-R2",
+    "overview": "artifact:libfile_f0e880625c708191976f101c56c0abc4",
+    "scene": "artifact:libfile_f294cde090bc8191be1d895379630b7c",
+    "motion": "",
+    "decision": "PENDING",
+    "reviewer": "",
+    "approved_revision": "",
+    "response": "",
+    "feedback": "认可地域特色，布局、玩法映射与交互待调整，未放行"
   }
 }
