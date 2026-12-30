@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>江湖未央 · 福州南街</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+body{margin:0;background:#182927;color:#fff2ce;overflow:hidden;font:17px "STKaiti","KaiTi","Noto Serif SC",serif}
+#GameDiv{position:absolute;visibility:hidden;pointer-events:none}
+#street{position:fixed;inset:0;width:100%;height:100%}
+#loading{position:fixed;inset:0;display:grid;place-items:center;letter-spacing:4px;background:#162a29}
+</style><body><div id="GameDiv"><div id="Cocos3dGameContainer"><canvas id="GameCanvas"></canvas></div></div><div id="loading"><div style="text-align:center;line-height:2;padding:24px">福 州　·　南 街<br><small id="bootmsg">正在载入南街…</small><br><button style="display:none;padding:10px 24px" id="retry">重新载入</button></div></div>
+<script>
+function showLoadProblem(reason){
+ let el=document.getElementById('bootmsg');
+ if(!el)return;
+ el.textContent=String(reason).slice(0,110)+'。请重新载入。';
+ document.getElementById('retry').style.display='inline-block'
+}
+document.getElementById('retry').onclick=()=>location.reload();
+window.addEventListener('error',e=>showLoadProblem(e.message||'启动出错'));
+window.addEventListener('unhandledrejection',e=>showLoadProblem(e.reason?.message||'初始化中断'));
+setTimeout(()=>showLoadProblem('加载超过 12 秒'),12000);
+</script>
+<!--bundle--></body></html>

@@ -1,0 +1,73 @@
+name: JHWY checks
+on:
+  push:
+    branches: [feat/cocos-cloud-h5]
+  pull_request:
+    paths: ['jhwy-client/**', 'jhwy-server/**', 'jhwy-admin/**', '.github/workflows/jhwy-checks.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: jhwy-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  h5:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: jhwy-client
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify Creator scene and build Cocos runtime preview
+        run: |
+          python3 checks/validate.py
+          python3 preview/build.py
+          (cd dist && sha256sum -c SHA256SUMS)
+      - name: Browser regression
+        run: |
+          python3 -m venv "$RUNNER_TEMP/h5"
+          "$RUNNER_TEMP/h5/bin/pip" install playwright==1.56.0
+          "$RUNNER_TEMP/h5/bin/python" preview/test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: street-screens-${{ github.sha }}
+          path: jhwy-client/evidence/*.jpg
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cocos-h5-preview-${{ github.sha }}
+          path: jhwy-client/dist/
+          if-no-files-found: error
+          retention-days: 7
+  java:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2 -Xmx512m
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Check Java module availability and run Maven verification
+        run: |
+          missing=0
+          for module in jhwy-server jhwy-admin; do
+            if test -f "$module/pom.xml"; then
+              mvn --batch-mode --no-transfer-progress -f "$module/pom.xml" verify
+              echo "$module verified" >> "$GITHUB_STEP_SUMMARY"
+            else
+              missing=1
+              echo "::error::$module has no pom.xml, tests unavailable"
+              echo "$module missing. No Java acceptance." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+          exit "$missing"
+

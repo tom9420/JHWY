@@ -1,0 +1,18 @@
+{
+  "name": "jhwy-client",
+  "platform": "web-mobile",
+  "buildPath": "project://build",
+  "outputName": "web-mobile",
+  "startScene": "ed5d0280-7f32-4286-a5b3-19cab2d7d156",
+  "scenes": [
+    {
+      "url": "db://assets/scenes/Boot.scene",
+      "uuid": "ed5d0280-7f32-4286-a5b3-19cab2d7d156"
+    }
+  ],
+  "debug": false,
+  "sourceMaps": false,
+  "md5Cache": true,
+  "buildScriptsOnly": false,
+  "startSceneAssetBundle": false
+}

@@ -1,0 +1,61 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+with sync_playwright() as p:
+ b=p.chromium.launch(channel=__import__('os').environ.get('BROWSER_CHANNEL','chrome'),headless=True,args=["--disable-gpu","--renderer-process-limit=1","--disable-extensions","--disable-crash-reporter","--disable-sync","--disable-background-networking","--disable-component-update","--no-first-run"])
+ page=b.new_page(viewport={"width":1280,"height":720})
+ errors=[]
+ page.on("pageerror",lambda e:errors.append(e))
+ page.on("pageerror",lambda e:print('error',str(e)[:300],str(e.stack)[:340]))
+ page.on("console",lambda msg: print(msg.type,msg.text[:210]) if msg.type in ['error','warning'] else None)
+ page.route("https://**/*",lambda r:r.abort())
+ page.goto((Path(__file__).resolve().parents[1]/'dist/index.html').as_uri())
+ page.wait_for_timeout(1500)
+ print(page.locator('body').inner_text()[:200],flush=True)
+ page.wait_for_selector('#jhwy-street',timeout=5000)
+ print(page.evaluate("()=>[typeof cc,document.body.innerText.slice(0,100),window.cc?.director?.getScene()?.name]"))
+ def snap(n):page.screenshot(path=str(Path(__file__).resolve().parents[1]/'evidence'/(n+'.jpg')),quality=87)
+ def click(x,y,s=250):page.mouse.click(x,y);page.wait_for_timeout(s)
+ snap('test')
+ def state():return page.evaluate("JSON.parse(localStorage.getItem('jhwy.h5.street.v1')||'{}')")
+ def waitpos(x,y):
+  page.wait_for_function("p=>JSON.stringify(JSON.parse(localStorage.getItem('jhwy.h5.street.v1')||'{}').pos)===JSON.stringify(p)",arg=[x,y],timeout=9000)
+  page.wait_for_timeout(200)
+ click(84,96)
+ waitpos(-5,-2)
+ click(640,672)
+ assert state()['talk']
+ snap('inn')
+ click(470,668)
+ click(470,668)
+ waitpos(9,-2)
+ snap('gate')
+ click(640,666)
+ click(475,665,980)
+ print(state())
+ assert state()['basket']==1
+ snap('orange')
+ page.reload()
+ page.wait_for_timeout(1050)
+ assert state()['basket']==1
+ click(83,92)
+ waitpos(-10,0)
+ print('story ok')
+ snap("bridge")
+ click(640,669)
+ click(470,665)
+ def flags():return page.evaluate("JSON.parse(localStorage.getItem('jhwy.h5.street.v1'))")
+ for i in range(4):
+  click(416+i*148,689,100)
+  click(542,635,[210,160,250,150][i])
+  snap("strike"+str(i))
+  if i:page.wait_for_timeout(660)
+  click(726,635,1150)
+  print(flags())
+  assert flags()['wins']&(1<<i)
+ page.keyboard.press("Escape")
+ page.wait_for_timeout(250)
+ click(1225,40)
+ snap('journal')
+ assert not errors,errors
+ b.close()
+
