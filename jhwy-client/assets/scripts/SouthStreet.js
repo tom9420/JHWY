@@ -1,5 +1,5 @@
 // Shared H5 scene. The Creator component owns all listeners and the update clock.
-export function mount(scene,cc,[ground,hero,people,ui,moves]){
+export function mount(scene,cc,[ground,hero,people,ui,moves,extension]){
  if(document.getElementById('jhwy-street'))throw Error('Scene already mounted');
  const screen=document.createElement('canvas');
  screen.id='jhwy-street';
@@ -21,19 +21,21 @@ export function mount(scene,cc,[ground,hero,people,ui,moves]){
  }
  try{
 let W,H,D,S,camX,camY,clock=0,buttons=[],down=null,dialog=null,near='',cue='',cueEnd=0,phase=null,step=null,path=[],intent='',panX=0,panY=0,follow=true,oldDir=2,walk=0;
+const market=ground;let lane=false;
 const mapW=1672,mapH=941;
 function fit(){
  W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio,2,2400/W);
- screen.width=W*D;screen.height=H*D;S=Math.max(W/mapW,H/mapH,Math.min(.65,W/850));
+ screen.width=W*D;screen.height=H*D;S=Math.max(W/mapW,H/mapH,extension?Math.min(W/1230,H/674):Math.min(.65,W/850));
  c.imageSmoothingQuality='high';down=null;
 }
 fit();listen(window,'resize',fit);
-const k=(x,y)=>x+','+y,xy=(x,y)=>[820+x*20,620+y*20],grid=new Set();
+const k=(x,y)=>x+','+y,xy=(x,y)=>extension?[820+20*(x-y),620+10*(x+y)]:[820+x*20,620+y*20],grid=new Set();
 // Walk polygon follows the paving, leaving the roof ridge and the flower bed outside.
-const road=[[195,685],[430,572],[545,536],[737,497],[885,414],[1000,322],
+const streetRoad=[[195,685],[430,572],[545,536],[737,497],[885,414],[1000,322],
  [1065,265],[1144,203],[1190,194],[1120,364],[1170,446],[1330,481],
  [1480,512],[1580,467],[1590,486],[1410,540],[1265,604],[1155,702],
  [945,834],[890,897],[745,898],[640,852],[456,773],[314,700]];
+let road=streetRoad;
 function contains(x,y){
  let inside=false;
  for(let a=0,b=road.length-1;a<road.length;b=a++){
@@ -42,17 +44,30 @@ function contains(x,y){
  }
  return inside;
 }
-const crowd=[
+const streetCrowd=[
  ['inn',0,586,473,152],['kid',1,1248,548,145],['bridge',2,530,668,161],
  ['herb',3,1355,500,152],['guest',4,582,756,166],['silk',5,1116,604,147],
  ['fan',6,1173,600,146],['porter',7,1100,306,122]];
-for(let x=-32;x<=39;x++) for(let y=-21;y<=14;y++){
+let crowd=streetCrowd;
+function rebuild(){
+grid.clear();
+for(let x=-52;x<=52;x++) for(let y=-52;y<=52;y++){
  const [u,v]=xy(x,y);
  if(!contains(u,v)||crowd.some(([,i,a,b])=>Math.hypot(u-a,(v-b)*1.6)<38))continue;
- if(Math.hypot(u-1090,(v-730)*1.6)<42)continue;
+ if(!lane&&Math.hypot(u-1090,(v-730)*1.6)<42)continue;
  grid.add(k(x,y));
 }
 
+}
+rebuild();
+function nearest(u,v){
+ let best,d=Infinity;
+ for(const cell of grid){
+  const t=cell.split(',').map(Number),[x,y]=xy(...t),r=Math.hypot(u-x,(v-y)*1.7);
+  if(r<d){d=r;best=t}
+ }
+ return best
+}
 const dirs=[[0,1],[-1,0],[0,-1],[1,0]];
 // Walk cardinal cells only. Expand north, east, south, west in a stable order.
 function route(a,b){
@@ -75,27 +90,45 @@ function route(a,b){
 }
 
 let state={pos:[0,0],talk:false,basket:0,night:false,seal:0,reduced:false,found:false,wins:0};
-const db='jhwy.h5.street.v2';
+const db=extension?'jhwy.fz.zoom.1':'jhwy.h5.street.v2';
 try{let v=JSON.parse(localStorage.getItem(db));if(v && Array.isArray(v.pos) && v.pos.length===2 && v.pos.every(Number.isInteger) && grid.has(k(...v.pos))){
  state.pos=v.pos;
  for(const key of ['talk','night','reduced','found']) state[key]=v[key]===true;
  for(const key of ['basket','seal','wins']) if(Number.isInteger(v[key])&&v[key]>=0&&v[key]<=(key==='basket'?2:15)) state[key]=v[key];
 }}catch{}
-function save(){try{localStorage.setItem(db,JSON.stringify(state))}catch{}}
+function save(){try{localStorage.setItem(db,JSON.stringify(lane?{...state,pos:[0,0]}:state))}catch{}}
 function toast(s,t=2){cue=s;cueEnd=clock+t}
 const player=new cc.Node('行旅'),street=new cc.Node('南街');
 scene.addChild(street);street.addChild(player);player.setPosition(...xy(...state.pos),0);
-const objects={
+const streetObjects={
  inn:[-11,-4,'掌柜',586,390],kid:[19,-3,'小禾',1248,468],
  basket:[20,-2,'竹筐',1280,515],bridge:[-11,2,'徐把式',530,595],
  herb:[25,-4,'药商',1355,420],north:[13,-13,'北巷',1070,320],
  south:[0,12,'建宁道',820,864],east:[30,-5,'镖门',1440,510],lotus:[-9,6,'石刻',640,740]};
+const originalPoints=JSON.parse(JSON.stringify(streetObjects));let objects=streetObjects;
 const actorNodes=new Map();
+function bind(){
+ for(const n of actorNodes.values())n.destroy();
+ actorNodes.clear();
+ if(extension)for(const o of Object.values(objects)){
+   const [a,b]=o;
+   o.splice(0,2,...nearest(820+20*a,620+20*b));
+ }
 for(const [id,i,x,y] of crowd){
  const n=new cc.Node(id);street.addChild(n);n.setPosition(x,y,0);actorNodes.set(id,n);
 }
-for(const [id,[x,y]] of Object.entries(objects))if(!route([0,0],[x,y])) throw Error('Unreachable '+id);
+for(const [id,[x,y]] of Object.entries(objects))if(!route(state.pos,[x,y])) throw Error('Unreachable '+id);
 
+}
+bind();
+function changeLane(to){
+ dialog=null;near=intent='';path=[];step=null;follow=true;lane=to;
+ road=to?extension.road:streetRoad;crowd=to?extension.crowd:streetCrowd;
+ ground=to?extension.image:market;
+ objects=JSON.parse(JSON.stringify(to?extension.objects:originalPoints));
+ rebuild();state.pos=nearest(...(to?extension.spawn:[1030,390]));
+ player.setPosition(...xy(...state.pos),0);bind();save();toast(to?'福州 · 镖局前街':'福州 · 南街')
+}
 function go(dest,id=''){
  if(phase||dialog)return;
  const r=route(step?step.to:state.pos,dest);if(!r)return;
@@ -161,7 +194,7 @@ function world(){
  const p=player.position;
  const viewW=W/S,viewH=H/S;
  camX=clamp(follow?p.x:panX,viewW/2,mapW-viewW/2);
- camY=clamp(follow?p.y-96:panY,viewH/2,mapH-viewH/2);
+ camY=clamp(follow?p.y-(lane?212:extension?113:96):panY,viewH/2,mapH-viewH/2);
  c.save();c.translate(W/2,H/2);c.scale(S,S);c.translate(-camX,-camY);
  c.drawImage(ground,0,0,mapW,mapH);
  if(path.length){
@@ -170,7 +203,7 @@ function world(){
  }
  const persons=crowd.filter(([id])=>!state.night||!['kid','silk','fan'].includes(id)).map(([id,i,x,y,h])=>{
   const n=actorNodes.get(id);
-  const drift=!state.reduced&&[4,7].includes(i)?Math.sin(clock*.38+i)*11:0;
+  const drift=!lane&&!state.reduced&&[4,7].includes(i)?Math.sin(clock*.38+i)*11:0;
   n.setPosition(x+drift,y-drift*.4,0);
   return [i,n.position.x,n.position.y,h]
  });
@@ -185,19 +218,25 @@ function world(){
   }
  }
  // Redraw only the physically nearer eaves, leaves and lanterns above the actors.
- for(const polygon of [
+ for(const polygon of lane?extension.foreground:[
   [[0,423],[334,468],[488,549],[531,577],[465,628],[339,669],[147,717],[0,792]],
   [[961,941],[961,819],[1112,751],[1269,688],[1371,636],[1425,574],[1672,479],[1672,941]],
   [[1011,580],[1029,580],[1082,571],[1101,561],[1104,600],[1166,616],[1156,728],[1110,724],[1101,771],[1082,771],[1082,623],[1070,620],[1070,728],[1017,728]]
  ]){
   c.save();c.beginPath();for(const [x,y] of polygon)c.lineTo(x,y);c.closePath();c.clip();c.drawImage(ground,0,0,mapW,mapH);c.restore()
  }
- if(state.night){c.fillStyle='#1c254775';c.fillRect(0,0,mapW,mapH);for(const [x,y] of [[315,300],[750,250],[1048,667],[1132,691]]){c.save();c.globalCompositeOperation='screen';ellipse(x,y,25,40,'#ff993c75');c.restore()}}
+ if(state.night){c.fillStyle='#1c254775';c.fillRect(0,0,mapW,mapH);for(const [x,y] of lane?[]:[[315,300],[750,250],[1048,667],[1132,691]]){c.save();c.globalCompositeOperation='screen';ellipse(x,y,25,40,'#ff993c75');c.restore()}}
+ if(extension&&!state.reduced){
+ for(let i=0;i<7;i++){
+  const t=(clock*.073+i*.161)%1;
+  c.save();c.translate((i*287+Math.sin(t*9)*32+t*143)%mapW,60+t*770);c.rotate(i+t*8);c.globalAlpha=.69*Math.sin(t*Math.PI);ellipse(0,0,5,1.8,'#b88939');c.restore()
+ }
+}
  if(phase){const t=phase.t/.6;ellipse(1260-58*t,520+62*t-32*Math.sin(t*Math.PI),9,9,'#df7427')}
  if(location.hash==='#walk'){
   c.fillStyle='#03625472';
   for(const key of grid){
-   const [x,y]=xy(...key.split(',').map(Number));c.fillRect(x-10,y-10,19,19)
+   const [x,y]=xy(...key.split(',').map(Number));if(extension){c.beginPath();c.moveTo(x-20,y);c.lineTo(x,y-10);c.lineTo(x+20,y);c.lineTo(x,y+10);c.fill()}else c.fillRect(x-10,y-10,19,19)
   }
   for(const [id,[a,b,name]] of Object.entries(objects)){
    const [x,y]=xy(a,b);
@@ -342,6 +381,8 @@ function seek(id){
 }
 function use(id){
  if(!id||step||path.length)return;
+ if(extension&&id==='north'){changeLane(true);return}
+ if(lane){extension.act(id,{ask,seek,closePanel,training,back:()=>changeLane(false)});return}
  if(id==='herb'){
  ask('药商','白芷要晾，陈皮要藏。若是找卖橘子的姑娘，往摊前走几步就到了。',[['找小禾',()=>seek('kid')],['告辞',closePanel]])
  }else if(id==='inn'){
@@ -363,28 +404,29 @@ function use(id){
  }
 }
 function journal(){
+ if(lane){extension.act('book',{ask,seek,closePanel});return}
  ask('行旅手记','南街问路 '+(state.talk?'✓':'○')+'　镖门归期 '+(state.basket?'✓':'○')+'　石刻 '+(state.found?'✓':'○')+'　试招 '+state.seal.toString(2).replace(/0/g,'').length+'/4　印记 '+state.wins.toString(2).replace(/0/g,'').length+'/4',[
- ['回到街心',()=>{closePanel();go([0,0])}],[state.reduced?'恢复特效':'减少动效',()=>{state.reduced=!state.reduced;save();closePanel()}],['重新游历',()=>ask('重游南街','将清除这份南街本地进度。',[['保留',closePanel],['重新开始',()=>{try{localStorage.removeItem(db)}catch{}location.reload()}]])]])
+ ['回到街心',()=>{closePanel();go([0,0])}],[state.reduced?'恢复特效':'减少动效',()=>{state.reduced=!state.reduced;save();closePanel()}],['重新游历',()=>ask('重游南街','将清除这份南街本地进度。',[['保留',closePanel],['重新开始',()=>{try{localStorage.removeItem(db);if(extension)localStorage.removeItem('fz.saddle')}catch{}location.reload()}]])]])
 }
 function hud(){
  const px=14,small=W<600;
- const goal=state.night&&!state.basket?'回店歇息':!state.talk?'寻访掌柜':!state.basket?'探听归期':state.wins!==15?'西桥试招':!state.found?'寻访石刻':'南街重游';
+ const goal=lane?extension.hint():extension?'前往镖局':state.night&&!state.basket?'回店歇息':!state.talk?'寻访掌柜':!state.basket?'探听归期':state.wins!==15?'西桥试招':!state.found?'寻访石刻':'南街重游';
  if(!dialog){
   const w=small?156:205;
   plate(px,14,w,49);icon(0,px+26,38,small?33:42);
-  word('福州南街',px+w*.56,39,small?17:22,'#f7dfac');
+  word(lane?'镖局前街':'福州南街',px+w*.56,39,small?17:22,'#f7dfac');
   word(state.night?'酉':'辰',px+w-22,39,15,'#f4a561');
   c.drawImage(ui,23,803,1498,202,px,66,w-10,47);
   word('◇  '+goal,px+(w-10)/2,89,small?15:18,'#533621');
-  buttons.push({x:px,y:66,w:w-10,h:47,s:goal,fn:()=>seek(!state.talk||state.night&&!state.basket?'inn':!state.basket?'kid':state.wins!==15?'bridge':!state.found?'north':'inn')});
+  buttons.push({x:px,y:66,w:w-10,h:47,s:goal,fn:()=>seek(lane?extension.target():extension?'north':!state.talk||state.night&&!state.basket?'inn':!state.basket?'kid':state.wins!==15?'bridge':!state.found?'north':'inn')});
   for(const [i,label,fn] of [[1,'手记',journal],[2,'试招',()=>near==='bridge'?use('bridge'):seek('bridge')]]){
    const x=W-43-(i-1)*69;
    c.save();c.shadowColor='#291811';c.shadowBlur=8;icon(i,x,39,43);c.restore();
    word(label,x,76,16,'#fff5d2','center',4);
    buttons.push({x:x-31,y:12,w:62,h:78,s:label,fn});
   }
-  if(!follow)btn('归位',W-86,H-64,72,()=>follow=true);
-  if(near&&!phase&&follow)btn(({inn:'与掌柜交谈',kid:'与小禾交谈',basket:'查看竹筐',bridge:'向徐把式请教',herb:'询问药商'})[near]||objects[near][2],W/2-95,H-75,190,()=>use(near),true,49);
+  if(lane&&follow&&near!=='back')btn('回南街',W-110,H-64,98,()=>seek('back'));if(!follow)btn('归位',W-86,H-64,72,()=>follow=true);
+  if(near&&!phase&&follow)btn(lane?objects[near][2]:extension&&near==='north'?'穿过北巷':({inn:'与掌柜交谈',kid:'与小禾交谈',basket:'查看竹筐',bridge:'向徐把式请教',herb:'询问药商'})[near]||objects[near][2],W/2-95,H-75,190,()=>use(near),true,49);
   else if(clock<cueEnd){plate(W/2-122,H-66,244,45);word(cue,W/2,H-44,16)}
   return;
  }
@@ -412,13 +454,17 @@ function hit(x,y){return buttons.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)
 function point(x,y){
  let u=(x-W/2)/S+camX,v=(y-H/2)/S+camY;
  const pick=id=>near===id?use(id):seek(id);
+ if(lane){
+   const id=extension.hit(u,v);if(id){pick(id);return}
+ }else{
  if(u>435&&u<730&&v>185&&v<475){pick('inn');return}
  if(u>1285&&u<1540&&v>230&&v<460){pick('herb');return}
  if(!state.night&&u>1244&&u<1289&&v>490&&v<544){ask('药摊前','你要查看什么？',[['小禾',()=>seek('kid')],['竹筐',()=>seek('basket')]]);return}
+ }
  for(const [id,[,,name,xx,yy]] of Object.entries(objects)){
   if(Math.abs(u-xx)<Math.max(40,23/S)&&Math.abs(v-yy)<74){pick(id);return}
  }
- let dest=[Math.round((u-820)/20),Math.round((v-620)/20)];
+ let dest=extension?[Math.round((u-820)/40+(v-620)/20),Math.round((v-620)/20-(u-820)/40)]:[Math.round((u-820)/20),Math.round((v-620)/20)];
  if(grid.has(k(...dest)))go(dest);else toast('此处无法通行',1);
 }
 
