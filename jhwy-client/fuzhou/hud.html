@@ -1,0 +1,17 @@
+<style>
+body,button{font-family:KaiTi,STKaiti,"Noto Serif SC",serif}
+#loading{z-index:9}button{cursor:pointer;color:#fff1cb;font-size:17px;background:#35241beF;border:1px solid #c5a16d;box-shadow:0 1px 5px #24171177,inset 0 0 0 3px #2c1e16,inset 0 0 0 4px #947044;padding:10px 16px;border-radius:6px}
+button:hover,button:active,.red{background:#853d27}#bar,#actions,#info,#stop{position:fixed;z-index:2;display:flex;gap:8px}
+#bar{top:14px;left:14px}#actions{right:14px;top:14px}#place{letter-spacing:.1em}#place small{color:#dab884;letter-spacing:0}
+#info{bottom:18px;left:50%;transform:translateX(-50%);max-width:94%;white-space:nowrap}#stop{right:15px;bottom:18px}
+#menu,#talk{position:fixed;z-index:3;background:#f4e5c4;color:#39261b;box-shadow:0 6px 22px #23160877,inset 0 0 0 3px #c6a673;border:4px double #432c1b;border-radius:6px;padding:17px;font-size:18px}
+#menu{right:14px;top:13px;width:min(395px,94vw);max-height:94vh;overflow:auto}
+#menu,#menu *{touch-action:pan-y}#menu button{font-size:16px;margin:3px;padding:10px 11px}
+#talk{bottom:16px;width:min(670px,94vw);left:50%;transform:translateX(-50%)}#talk p{margin:10px 0 15px;line-height:1.4}
+#talk button{margin-right:6px}#title,#menu b{color:#8c3621;font-size:21px}#group{margin:10px 0 2px}
+#menu p{margin:7px 0;font-size:15px;line-height:1.4}#quit{float:right}
+[hidden]{display:none!important}@media(max-height:500px),(max-width:600px){button{font-size:14px;padding:8px 10px}#bar{top:7px;left:7px}#actions{right:7px;top:7px}#info{bottom:8px}#talk{font-size:16px;padding:12px}#stop{right:6px;bottom:8px}}
+</style><canvas id="street"></canvas><div id="bar"><button id="place"></button></div><div id="actions"><button id="book">行程簿</button><button id="layer">边界</button></div>
+<div id="info"><button id="tip" hidden></button></div><button id="stop" hidden>停步</button>
+<section id="menu" hidden><button id="quit">收起</button><b>福州 · 行程簿</b><p id="count"></p><div id="group"></div><div id="list"></div><p>点选地点沿路前往。点地改道，方向键行走，空格停步。行程自动保存在当前浏览器。</p><button id="start">步行回南街</button></section>
+<section id="talk" hidden><b id="title"></b><p id="body"></p><button class="red" id="lead"></button><button id="close">继续走</button></section>
