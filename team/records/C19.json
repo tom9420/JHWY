@@ -24,7 +24,7 @@
     "/root/player_review 退回。室内状态、船公引导、人物直点与返回路径待复核。",
     "缺 Creator 构建实包独立验收和 C18 I05 I07 前置证明、真实联调。"
   ],
-  "next": "先按 team/C19-R3.md 核玩法、时序、隐藏内容，再交总图和手机动作分镜给制作人审核。",
+  "next": "先处理 team/C12-FZ-R4.md 和 team/C12-cases.tsv，C12 C19 分别留证，R3 不可放行。通过方案内审后再交总图和手机动作分镜给制作人审核。",
   "previousReview": {
     "task": "C19",
     "revision": "6db6bd7c455ac34c9b2d972441aa62a4264a1d9d",

@@ -1,0 +1,23 @@
+{
+  "status": "REWORK",
+  "source": "team/C12-FZ-R4.md",
+  "review_note": "主策划 /root/lead_audit 退回 R4 初稿。已改 A02/A04、F01、J02/J03/J08、同伴同意和候补，增加12对局部入口草案。未作全城验收。",
+  "open_issues": [
+    "F03 与 C04 证据未核验",
+    "缺完整街区、NPC、物件格表与逐格投影通行实测",
+    "永久首杖ID、首胜与失败保护数值待审",
+    "未交总图与动作分镜，未获制作人确认"
+  ],
+  "visual": {
+    "task": "C12",
+    "revision": "FZ-R4",
+    "overview": "",
+    "scene": "",
+    "motion": "",
+    "decision": "PENDING",
+    "approved_revision": "",
+    "reviewer": "",
+    "response": ""
+  },
+  "next": "先完成 C12 空间与专业复核，按版本交图。禁止引用旧版批准。"
+}
