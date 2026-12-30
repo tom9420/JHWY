@@ -1,7 +1,7 @@
 import * as cc from 'cc';
 import { mount } from './SouthStreet';
 
-const maps = ['town', 'sheet', 'martial', 'teacher'] as const;
+const maps = ['market', 'hero', 'npc', 'ui', 'attack'] as const;
 
 function loadImage(name: string): Promise<cc.ImageAsset> {
     return new Promise((resolve, reject) => {

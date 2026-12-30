@@ -3,6 +3,7 @@ import base64, hashlib, json
 from pathlib import Path
 here = Path(__file__).resolve().parent
 assets = here.parent / 'assets'
+STREET_IMAGES = ('market', 'hero', 'npc', 'ui', 'attack')
 out = here.parent / 'dist'
 out.mkdir(exist_ok=True)
 def read(filename):
@@ -18,7 +19,7 @@ if '3.8.8' not in engine:
 scene = read(assets/'scripts'/'SouthStreet.js')
 if scene.count('export function mount(') != 1:
     raise ValueError('Entry missing')
-scripts = [engine, 'const pics='+json.dumps(list(map(image,['town','sheet','martial','teacher']))),
+scripts = [engine, 'const pics='+json.dumps(list(map(image,STREET_IMAGES))),
            scene.replace('export function mount(', 'function mount('), read(here/'boot.js')]
 blocks = '\n'.join('<script>'+s.replace('</script','<\\/script')+'</script>' for s in scripts)
 page = read(here/'shell.html').replace('<!--bundle-->',blocks+'<!--'+read(here/'LICENSE.md')+'-->')

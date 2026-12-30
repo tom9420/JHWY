@@ -1,4 +1,6 @@
 """Headless project consistency check. This does not certify an editor import."""
+import ast
+import re
 import base64
 import hashlib
 import json
@@ -32,9 +34,18 @@ script_id=uid[:5]+base64.b64encode(bytes.fromhex('000'+uid[5:])).decode()[2:]
 nodes=read(scene)
 check(sum(obj.get('__type__')==script_id for obj in nodes)==1,'unbound Boot')
 check(any(obj.get('__type__')=='cc.Canvas' for obj in nodes),'no canvas')
-for name in ('town','sheet','martial','teacher'):
+expected = ('market', 'hero', 'npc', 'ui', 'attack')
+boot = (root/'assets/scripts/Boot.ts').read_text(encoding='utf-8-sig')
+build = (root/'preview/build.py').read_text(encoding='utf-8-sig')
+for source, pattern in [(boot, r'^const maps = (.+) as const;'), (build, r'^STREET_IMAGES = (.+)$')]:
+    match = re.search(pattern, source, re.MULTILINE)
+    check(match and tuple(ast.literal_eval(match.group(1))) == expected, 'street image order differs')
+for name in expected:
     p=root/'assets/resources/street'/(name+'.png')
-    check(p.read_bytes()[:8]==b'\x89PNG\r\n\x1a\n',name)
+    with p.open('rb') as image:
+        check(image.read(8)==b'\x89PNG\r\n\x1a\n',name)
+    meta=read(str(p)+'.meta')
+    check(meta['importer']=='image' and meta['userData']['type']=='raw','wrong image importer '+name)
 check(hashlib.sha256((root/'preview/cc.js').read_bytes()).hexdigest()==
       (root/'checks/engine.sha256').read_text().strip(),'runtime digest')
 print('PASS Creator 3.8.8 H5 inputs, scene, UUIDs, PNGs and pinned runtime')
