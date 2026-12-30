@@ -1,25 +1,2435 @@
 {
-  "status": "REWORK",
-  "handoff": "team/process-handoff.md",
+  "status": "REVIEW",
+  "handoff": "team/fz7/owner73.md",
   "source": "team/FZ5-review.md",
   "review_note": "主策划 /root/lead_audit 退回 R4 初稿。已改 A02/A04、F01、J02/J03/J08、同伴同意和候补，增加12对局部入口草案。未作全城验收。",
   "open_issues": [
     "F03 与 C04 证据未核验",
     "181 点位锚点与投影推演已核，真实地形、碰撞、人物尺度和遮挡未验",
     "经济试算尚未联调，首件为设计键",
-    "R5B 仅固定斜俯视方向获制作人认可。总图、角色比例、界面与动作未获整体批准，未完成同版美术总监和玩家体验官独立复验",
-    "总控预设的 R6 菜单结构已撤回。受其约束的草稿不能充当新方案、需求依据或审核证据"
+    "R5B仅认可视角。R7.3待制作人确认，未批准正式制作或构建。",
+    "R6总控预设撤回，旧稿不作依据。"
   ],
   "visual": {
     "task": "C12",
-    "revision": "FZ-R5B",
-    "overview": "",
-    "scene": "",
-    "motion": "",
+    "revision": "FZ-R7.3",
+    "overview": "artifact:Fuzhou-R7.html#finalcity",
+    "scene": "artifact:Fuzhou-R7.html#walk",
+    "motion": "artifact:Fuzhou-R7.html#raise",
     "decision": "PENDING",
     "approved_revision": "",
     "reviewer": "",
     "response": ""
   },
-  "next": "当前仅处理团队流程。保留 REWORK 和 PENDING，暂停拟稿、制作及送审。制作人明确恢复后，按恢复范围重新核对原始需求，由专业负责人独立提案。"
+  "next": "静态设计同版独审完成，等待制作人看图确认。C19 明确暂停。",
+  "dispatch": {
+    "goal": "重新完成福州作为首张游戏地图的完整产品设计，解决上述59项需求及遗留缺陷。",
+    "source": "receipt:b035e911-d7e0-5bc3-86dd-f63058f5aa36",
+    "baseline": "repo:team/process-handoff.md",
+    "scope": "确认原文 b035e911-d7e0-5bc3-86dd-f63058f5aa36 全文（FZ-01至59及遗留缺陷），仅限福州相关设计、必要的前置核验和内部评审。",
+    "excluded": "C19 福州南街 H5 实机体验暂停。正式美术生产、Cocos 编码、Java 开发及发布仍保持原有暂停状态。",
+    "constraints": [
+      {
+        "text": "这个是暂停  设计都没定",
+        "source": "receipt:15db5252-c9a3-40de-bf39-d01f92a37c2f"
+      },
+      {
+        "text": "内部审核不合格继续返工，全部通过后再提交你人工看图审核。遇到无法解决的问题、需求冲突或反复无效返工，再由你裁决。",
+        "source": "receipt:b035e911-d7e0-5bc3-86dd-f63058f5aa36"
+      }
+    ],
+    "deliverables": [
+      "福州完整玩法及内容设计",
+      "主支线与隐藏内容开启条件",
+      "人物成长、首武及经济数值设计",
+      "完整功能体系及新手体验设计",
+      "福州全地图总图与交互点清单",
+      "移动端 UI 设计及交互动作分镜",
+      "专业岗位独立审核、验收及返工记录"
+    ],
+    "owner_role": "product_planner"
+  },
+  "submission": {
+    "makers": [
+      "/root/fz_product",
+      "/root/fz_narrative",
+      "/root/fz_system",
+      "/root/fz_combat7",
+      "/root/fz_balance7",
+      "/root/fz_guide7",
+      "/root/fz_level7",
+      "/root/fz_ui7",
+      "/root/fz_scene7",
+      "/root/fz_motion7",
+      "/root/fz_ta7"
+    ],
+    "defects": [
+      {
+        "id": "FZ-REVIEW",
+        "owner": "/root/fz_product",
+        "source": "receipt:b035e911-d7e0-5bc3-86dd-f63058f5aa36",
+        "status": "CLOSED",
+        "fix": {
+          "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+          "evidence": "repo:team/fz7/owner73.md"
+        },
+        "retest": {
+          "role": "player_review",
+          "actor": "/root/fz_player7",
+          "revision": "FZ-R7.3",
+          "sha256": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+          "result": "PASS",
+          "finding": "C12 玩家体验设计通过。双旗指路与总图一致，未借不持杖，照路、远观和退开所得线索可区分。P7-01 至 P7-03、L7-01 至 L7-04、Q7-01 至 Q7-02 复测通过，FZ-REVIEW 本岗无未闭阻断。仅限该摘要的静态设计，C19 仍暂停。",
+          "evidence": "repo:team/fz7/player73.md"
+        }
+      },
+      {
+        "id": "L7-01",
+        "owner": "/root/fz_level7",
+        "source": "repo:team/fz7/lead7.md#L7-01",
+        "status": "CLOSED",
+        "finding": "H01示范路径未覆盖F4B-01验船前置",
+        "fix": {
+          "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+          "evidence": "repo:team/fz7/level7.md"
+        },
+        "design_retest": {
+          "actor": "/root/fz_lead7",
+          "result": "PASS",
+          "version": "f9480bf9c79f80a780b8551a3fb40828cc50b93e49ab1246da5355246f748117",
+          "evidence": "repo:team/fz7/lead7-retest.md"
+        },
+        "partial_retest": {
+          "actor": "/root/fz_player7",
+          "result": "PASS",
+          "version": "58fde438321e4dd7a143912b124fc538aa2eff649ed0d5709f434df0de48cf64",
+          "evidence": "repo:team/fz7/player7.md"
+        },
+        "retest": {
+          "role": "player_review",
+          "actor": "/root/fz_player7",
+          "revision": "FZ-R7.3",
+          "sha256": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+          "result": "PASS",
+          "finding": "C12 玩家体验设计通过。双旗指路与总图一致，未借不持杖，照路、远观和退开所得线索可区分。P7-01 至 P7-03、L7-01 至 L7-04、Q7-01 至 Q7-02 复测通过，FZ-REVIEW 本岗无未闭阻断。仅限该摘要的静态设计，C19 仍暂停。",
+          "evidence": "repo:team/fz7/player73.md"
+        }
+      },
+      {
+        "id": "L7-02",
+        "owner": "/root/fz_level7",
+        "source": "repo:team/fz7/lead7.md#L7-02",
+        "status": "CLOSED",
+        "finding": "E03与F3-06目标落脚重合",
+        "fix": {
+          "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+          "evidence": "repo:team/fz7/level7.md"
+        },
+        "design_retest": {
+          "actor": "/root/fz_lead7",
+          "result": "PASS",
+          "version": "f9480bf9c79f80a780b8551a3fb40828cc50b93e49ab1246da5355246f748117",
+          "evidence": "repo:team/fz7/lead7-retest.md"
+        },
+        "partial_retest": {
+          "actor": "/root/fz_player7",
+          "result": "PASS",
+          "version": "58fde438321e4dd7a143912b124fc538aa2eff649ed0d5709f434df0de48cf64",
+          "evidence": "repo:team/fz7/player7.md"
+        },
+        "retest": {
+          "role": "player_review",
+          "actor": "/root/fz_player7",
+          "revision": "FZ-R7.3",
+          "sha256": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+          "result": "PASS",
+          "finding": "C12 玩家体验设计通过。双旗指路与总图一致，未借不持杖，照路、远观和退开所得线索可区分。P7-01 至 P7-03、L7-01 至 L7-04、Q7-01 至 Q7-02 复测通过，FZ-REVIEW 本岗无未闭阻断。仅限该摘要的静态设计，C19 仍暂停。",
+          "evidence": "repo:team/fz7/player73.md"
+        }
+      },
+      {
+        "id": "L7-03",
+        "owner": "/root/fz_narrative",
+        "source": "repo:team/fz7/lead7.md#L7-03",
+        "status": "CLOSED",
+        "finding": "首武来源与馆内学拳冲突",
+        "fix": {
+          "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+          "evidence": "repo:team/fz7/narrative.md"
+        },
+        "design_retest": {
+          "actor": "/root/fz_lead7",
+          "result": "PASS",
+          "version": "b6d3a6c13f363a62e600a9c387b1592f168c4f1988141a57a1872120f2ab04be",
+          "evidence": "repo:team/fz7/lead7-retest.md"
+        },
+        "partial_retest": {
+          "actor": "/root/fz_player7",
+          "result": "PASS",
+          "version": "58fde438321e4dd7a143912b124fc538aa2eff649ed0d5709f434df0de48cf64",
+          "evidence": "repo:team/fz7/player7.md"
+        },
+        "retest": {
+          "role": "player_review",
+          "actor": "/root/fz_player7",
+          "revision": "FZ-R7.3",
+          "sha256": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+          "result": "PASS",
+          "finding": "C12 玩家体验设计通过。双旗指路与总图一致，未借不持杖，照路、远观和退开所得线索可区分。P7-01 至 P7-03、L7-01 至 L7-04、Q7-01 至 Q7-02 复测通过，FZ-REVIEW 本岗无未闭阻断。仅限该摘要的静态设计，C19 仍暂停。",
+          "evidence": "repo:team/fz7/player73.md"
+        }
+      },
+      {
+        "id": "L7-04",
+        "owner": "/root/fz_system",
+        "source": "repo:team/fz7/lead7.md#L7-04",
+        "status": "CLOSED",
+        "finding": "常路错误要求进入夹道且时钟起止不清",
+        "fix": {
+          "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+          "evidence": "repo:team/fz7/systems.md"
+        },
+        "design_retest": {
+          "actor": "/root/fz_lead7",
+          "result": "PASS",
+          "version": "5a32d46f5bc6da4f996135e6e4a842fde133545b93ee8143696f8684b13bcfaf",
+          "evidence": "repo:team/fz7/lead7-retest.md"
+        },
+        "partial_retest": {
+          "actor": "/root/fz_player7",
+          "result": "PASS",
+          "version": "58fde438321e4dd7a143912b124fc538aa2eff649ed0d5709f434df0de48cf64",
+          "evidence": "repo:team/fz7/player7.md"
+        },
+        "retest": {
+          "role": "player_review",
+          "actor": "/root/fz_player7",
+          "revision": "FZ-R7.3",
+          "sha256": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+          "result": "PASS",
+          "finding": "C12 玩家体验设计通过。双旗指路与总图一致，未借不持杖，照路、远观和退开所得线索可区分。P7-01 至 P7-03、L7-01 至 L7-04、Q7-01 至 Q7-02 复测通过，FZ-REVIEW 本岗无未闭阻断。仅限该摘要的静态设计，C19 仍暂停。",
+          "evidence": "repo:team/fz7/player73.md"
+        }
+      },
+      {
+        "id": "Q7-01",
+        "owner": "/root/fz_system",
+        "source": "repo:team/fz7/qa7.md#Q7-01",
+        "status": "CLOSED",
+        "finding": "沟沿夜讯核验入口不一致",
+        "fix": {
+          "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+          "evidence": "repo:team/fz7/systems.md"
+        },
+        "design_retest": {
+          "actor": "/root/fz_qa7",
+          "result": "PASS",
+          "version": "343ac4ab92608311f8a55fbd9be4a1f37aefd38d5e72e32aa7c1e602198a72a8",
+          "evidence": "repo:team/fz7/qa7-retest.md"
+        },
+        "partial_retest": {
+          "actor": "/root/fz_player7",
+          "result": "PASS",
+          "version": "58fde438321e4dd7a143912b124fc538aa2eff649ed0d5709f434df0de48cf64",
+          "evidence": "repo:team/fz7/player7.md"
+        },
+        "retest": {
+          "role": "player_review",
+          "actor": "/root/fz_player7",
+          "revision": "FZ-R7.3",
+          "sha256": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+          "result": "PASS",
+          "finding": "C12 玩家体验设计通过。双旗指路与总图一致，未借不持杖，照路、远观和退开所得线索可区分。P7-01 至 P7-03、L7-01 至 L7-04、Q7-01 至 Q7-02 复测通过，FZ-REVIEW 本岗无未闭阻断。仅限该摘要的静态设计，C19 仍暂停。",
+          "evidence": "repo:team/fz7/player73.md"
+        }
+      },
+      {
+        "id": "Q7-02",
+        "owner": "/root/fz_narrative",
+        "source": "repo:team/fz7/qa7.md#Q7-02",
+        "status": "CLOSED",
+        "finding": "剧情F3-10沟沿编号错误",
+        "fix": {
+          "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+          "evidence": "repo:team/fz7/narrative.md"
+        },
+        "design_retest": {
+          "actor": "/root/fz_qa7",
+          "result": "PASS",
+          "version": "9718599a59bf67d3ad1c0444b1731b58206d8feb5bfdd35ee4dd2f1f9f2a4cc1",
+          "evidence": "repo:team/fz7/qa7-retest.md"
+        },
+        "partial_retest": {
+          "actor": "/root/fz_player7",
+          "result": "PASS",
+          "version": "58fde438321e4dd7a143912b124fc538aa2eff649ed0d5709f434df0de48cf64",
+          "evidence": "repo:team/fz7/player7.md"
+        },
+        "retest": {
+          "role": "player_review",
+          "actor": "/root/fz_player7",
+          "revision": "FZ-R7.3",
+          "sha256": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+          "result": "PASS",
+          "finding": "C12 玩家体验设计通过。双旗指路与总图一致，未借不持杖，照路、远观和退开所得线索可区分。P7-01 至 P7-03、L7-01 至 L7-04、Q7-01 至 Q7-02 复测通过，FZ-REVIEW 本岗无未闭阻断。仅限该摘要的静态设计，C19 仍暂停。",
+          "evidence": "repo:team/fz7/player73.md"
+        }
+      },
+      {
+        "id": "A7-01",
+        "owner": "/root/fz_motion7",
+        "source": "repo:team/fz7/art7.md#A7-01",
+        "status": "CLOSED",
+        "finding": "选择借试前已持临时杖，接杖归还动作缺失",
+        "also_reported": "repo:team/fz7/player7.md#P7-02",
+        "fix": {
+          "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+          "evidence": "repo:team/fz7/motion7.md"
+        },
+        "retest": {
+          "role": "art_director",
+          "actor": "/root/fz_art7",
+          "revision": "FZ-R7.3",
+          "sha256": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+          "result": "PASS",
+          "finding": "实看同版总图和37帧。邀试与示范空手，接杖共持、归还复位可辨。留寸仅在考核通过后显示，与领棍分开。固定斜俯视、人物尺度、徐把式称呼、递灯三分支和桥阶手水关系通过静态美术复验。",
+          "evidence": "repo:team/fz7/art73.md"
+        }
+      },
+      {
+        "id": "P7-01",
+        "owner": "/root/fz_narrative",
+        "source": "repo:team/fz7/player7.md#P7-01",
+        "status": "CLOSED",
+        "finding": "A01隔桥引错路",
+        "fix": {
+          "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+          "evidence": "repo:team/fz7/narrative.md"
+        },
+        "retest": {
+          "role": "player_review",
+          "actor": "/root/fz_player7",
+          "revision": "FZ-R7.3",
+          "sha256": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+          "result": "PASS",
+          "finding": "C12 玩家体验设计通过。双旗指路与总图一致，未借不持杖，照路、远观和退开所得线索可区分。P7-01 至 P7-03、L7-01 至 L7-04、Q7-01 至 Q7-02 复测通过，FZ-REVIEW 本岗无未闭阻断。仅限该摘要的静态设计，C19 仍暂停。",
+          "evidence": "repo:team/fz7/player73.md"
+        }
+      },
+      {
+        "id": "P7-03",
+        "owner": "/root/fz_motion7",
+        "source": "repo:team/fz7/player7.md#P7-03",
+        "status": "CLOSED",
+        "finding": "远观前过近，提前可辨脚夫；手灯本身不作缺陷",
+        "fix": {
+          "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+          "evidence": "repo:team/fz7/motion7.md"
+        },
+        "retest": {
+          "role": "player_review",
+          "actor": "/root/fz_player7",
+          "revision": "FZ-R7.3",
+          "sha256": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+          "result": "PASS",
+          "finding": "C12 玩家体验设计通过。双旗指路与总图一致，未借不持杖，照路、远观和退开所得线索可区分。P7-01 至 P7-03、L7-01 至 L7-04、Q7-01 至 Q7-02 复测通过，FZ-REVIEW 本岗无未闭阻断。仅限该摘要的静态设计，C19 仍暂停。",
+          "evidence": "repo:team/fz7/player73.md"
+        }
+      },
+      {
+        "id": "A7-02",
+        "owner": "/root/fz_ui7",
+        "source": "repo:team/fz7/art7.md#A7-02",
+        "status": "CLOSED",
+        "finding": "正式核成后首次显示秘技界面缺证",
+        "fix": {
+          "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+          "evidence": "repo:team/fz7/ui7.md"
+        },
+        "retest": {
+          "role": "art_director",
+          "actor": "/root/fz_art7",
+          "revision": "FZ-R7.3",
+          "sha256": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+          "result": "PASS",
+          "finding": "实看同版总图和37帧。邀试与示范空手，接杖共持、归还复位可辨。留寸仅在考核通过后显示，与领棍分开。固定斜俯视、人物尺度、徐把式称呼、递灯三分支和桥阶手水关系通过静态美术复验。",
+          "evidence": "repo:team/fz7/art73.md"
+        }
+      }
+    ],
+    "revision": "FZ-R7.3",
+    "html": "Fuzhou-R7.html",
+    "sha256": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+    "confirmation": {
+      "source": "receipt:15db5252-c9a3-40de-bf39-d01f92a37c2f",
+      "sha256": "280008e53bf94801eac48358ad923d7148fea534ef7b11de60e9c80bd4a95f6e"
+    },
+    "dispatch": {
+      "goal": "重新完成福州作为首张游戏地图的完整产品设计，解决上述59项需求及遗留缺陷。",
+      "source": "receipt:b035e911-d7e0-5bc3-86dd-f63058f5aa36",
+      "baseline": "repo:team/process-handoff.md",
+      "scope": "确认原文 b035e911-d7e0-5bc3-86dd-f63058f5aa36 全文（FZ-01至59及遗留缺陷），仅限福州相关设计、必要的前置核验和内部评审。",
+      "excluded": "C19 福州南街 H5 实机体验暂停。正式美术生产、Cocos 编码、Java 开发及发布仍保持原有暂停状态。",
+      "constraints": [
+        {
+          "text": "这个是暂停  设计都没定",
+          "source": "receipt:15db5252-c9a3-40de-bf39-d01f92a37c2f"
+        },
+        {
+          "text": "内部审核不合格继续返工，全部通过后再提交你人工看图审核。遇到无法解决的问题、需求冲突或反复无效返工，再由你裁决。",
+          "source": "receipt:b035e911-d7e0-5bc3-86dd-f63058f5aa36"
+        }
+      ],
+      "deliverables": [
+        "福州完整玩法及内容设计",
+        "主支线与隐藏内容开启条件",
+        "人物成长、首武及经济数值设计",
+        "完整功能体系及新手体验设计",
+        "福州全地图总图与交互点清单",
+        "移动端 UI 设计及交互动作分镜",
+        "专业岗位独立审核、验收及返工记录"
+      ],
+      "owner_role": "product_planner"
+    },
+    "prior_review": {
+      "revision": "FZ-R7.2",
+      "sha256": "58fde438321e4dd7a143912b124fc538aa2eff649ed0d5709f434df0de48cf64",
+      "result": "REJECT",
+      "reports": [
+        "repo:team/fz7/art7.md",
+        "repo:team/fz7/player7.md"
+      ],
+      "proposal": {
+        "actor": "/root/fz_product",
+        "decision": "采用福州先见闻后核证的开放首图。A07 问路结束第一阶段，习武、同行、候选玩法与付费均不挡路。并入桥下验船、岸栏分流、两师独立首学、带路计时四项返修和 U7.2 界面，按固定斜俯视同版核图。",
+        "rationale": "错过夜讯仍可循来源核实，拳棍任一先学共用首份资格。地点、时窗与本人操作共同决定后果，路过不代交、短路不代领。使零战路径和自主探索都有可验证的回访价值，并分开核对设计推演、静态图与实机证据。",
+        "evidence": "repo:team/fz7/owner7.md",
+        "version": "58fde438321e4dd7a143912b124fc538aa2eff649ed0d5709f434df0de48cf64"
+      }
+    },
+    "proposal": {
+      "actor": "/root/fz_product",
+      "decision": "采用福州先见闻后核证的开放首图。A07 问路结束第一阶段，习武、同行、候选玩法与付费均不挡路。沿石板路认前街双旗，灯架前先闻声再选择。借具归还、考核所得和另路换装各有独立结果，按固定斜俯视同版核图。",
+      "rationale": "错过夜讯仍可循来源核实，拳棍任一先学共用首份资格。地点、时窗与本人操作共同决定后果，路过不代交、短路不代领。使零战路径和自主探索都有可验证的回访价值，并分开核对设计推演、静态图与实机证据。",
+      "evidence": "repo:team/fz7/owner73.md",
+      "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8"
+    },
+    "reviews": {
+      "art_director": {
+        "actor": "/root/fz_art7",
+        "revision": "FZ-R7.3",
+        "sha256": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+        "result": "PASS",
+        "finding": "实看同版总图和37帧。邀试与示范空手，接杖共持、归还复位可辨。留寸仅在考核通过后显示，与领棍分开。固定斜俯视、人物尺度、徐把式称呼、递灯三分支和桥阶手水关系通过静态美术复验。",
+        "evidence": "repo:team/fz7/art73.md"
+      },
+      "player_review": {
+        "actor": "/root/fz_player7",
+        "revision": "FZ-R7.3",
+        "sha256": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+        "result": "PASS",
+        "finding": "C12 玩家体验设计通过。双旗指路与总图一致，未借不持杖，照路、远观和退开所得线索可区分。P7-01 至 P7-03、L7-01 至 L7-04、Q7-01 至 Q7-02 复测通过，FZ-REVIEW 本岗无未闭阻断。仅限该摘要的静态设计，C19 仍暂停。",
+        "evidence": "repo:team/fz7/player73.md"
+      }
+    },
+    "open_issues": []
+  },
+  "monitor": [
+    {
+      "at": "2026-12-30T12:12:35.451544+00:00",
+      "actor": "/root/fz_product",
+      "event": "REJECT",
+      "source": "receipt:b035e911-d7e0-5bc3-86dd-f63058f5aa36",
+      "tokens": null,
+      "defect": "FZ-REVIEW",
+      "result_key": "R5B缺陷未关闭及缺同版独审，制作人确认退回重新设计"
+    },
+    {
+      "at": "2026-12-30T12:12:35.451544+00:00",
+      "actor": "/root/fz_product",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-product-RUN",
+      "tokens": null,
+      "local": false,
+      "work": "C12-product"
+    },
+    {
+      "at": "2026-12-30T12:12:35.451544+00:00",
+      "actor": "/root/fz_narrative",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-narrative-RUN",
+      "tokens": null,
+      "local": false,
+      "work": "C12-narrative"
+    },
+    {
+      "at": "2026-12-30T12:12:35.451544+00:00",
+      "actor": "/root/fz_system",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-system-RUN",
+      "tokens": null,
+      "local": false,
+      "work": "C12-system"
+    },
+    {
+      "at": "2026-12-30T12:16:21.492190+00:00",
+      "actor": "/root/fz_narrative",
+      "event": "DONE",
+      "source": "repo:team/fz7/narrative.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:16:45.202433+00:00",
+      "actor": "/root/fz_combat7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-combat7-RUN",
+      "tokens": null,
+      "local": false,
+      "work": "C12-combat7"
+    },
+    {
+      "at": "2026-12-30T12:16:48.684826+00:00",
+      "actor": "/root/fz_product",
+      "event": "DONE",
+      "source": "repo:team/fz7/product.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:17:04.632108+00:00",
+      "actor": "/root/fz_balance7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-balance7-RUN",
+      "tokens": null,
+      "local": false,
+      "work": "C12-balance7"
+    },
+    {
+      "at": "2026-12-30T12:17:47.934057+00:00",
+      "actor": "/root/fz_system",
+      "event": "DONE",
+      "source": "repo:team/fz7/systems.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:18:02.494696+00:00",
+      "actor": "/root/fz_guide7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-guide7-RUN",
+      "tokens": null,
+      "local": false,
+      "work": "C12-guide7"
+    },
+    {
+      "at": "2026-12-30T12:20:25.046195+00:00",
+      "actor": "/root/fz_combat7",
+      "event": "DONE",
+      "source": "repo:team/fz7/combat7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:20:39.714885+00:00",
+      "actor": "/root/fz_level7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-level7-RUN",
+      "tokens": null,
+      "local": false,
+      "work": "C12-level7"
+    },
+    {
+      "at": "2026-12-30T12:20:43.152486+00:00",
+      "actor": "/root/fz_balance7",
+      "event": "DONE",
+      "source": "repo:team/fz7/balance7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:20:59.806871+00:00",
+      "actor": "/root/fz_ui7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-ui7-RUN",
+      "tokens": null,
+      "local": false,
+      "work": "C12-ui7"
+    },
+    {
+      "at": "2026-12-30T12:21:30.258362+00:00",
+      "actor": "/root/fz_guide7",
+      "event": "DONE",
+      "source": "repo:team/fz7/guide7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:21:54.447692+00:00",
+      "actor": "/root/fz_scene7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-scene7-RUN",
+      "tokens": null,
+      "local": false,
+      "work": "C12-scene7"
+    },
+    {
+      "at": "2026-12-30T12:25:21.015097+00:00",
+      "actor": "/root/fz_ui7",
+      "event": "STOPPED",
+      "source": "receipt:fz_ui7-chrome34116-stopped",
+      "tokens": null,
+      "note": "单次浏览器采样不可得，截图未产出。PID已退出，未见Chrome与Node进程，内存未知。"
+    },
+    {
+      "at": "2026-12-30T12:25:21.015097+00:00",
+      "actor": "/root/fz_ui7",
+      "event": "RUN",
+      "source": "receipt:fz_ui7-static-only",
+      "tokens": null,
+      "local": false,
+      "work": "C12-ui7"
+    },
+    {
+      "at": "2026-12-30T12:25:21.015097+00:00",
+      "actor": "/root/fz_level7",
+      "event": "RUN",
+      "source": "receipt:fz_level7-201objects",
+      "tokens": null,
+      "local": false,
+      "work": "C12-level7"
+    },
+    {
+      "at": "2026-12-30T12:25:21.015097+00:00",
+      "actor": "/root/fz_scene7",
+      "event": "RUN",
+      "source": "receipt:fz_scene7-city-inn-plates",
+      "tokens": null,
+      "local": false,
+      "work": "C12-scene7"
+    },
+    {
+      "at": "2026-12-30T12:28:34.068526+00:00",
+      "actor": "/root/fz_ui7",
+      "event": "DONE",
+      "source": "repo:team/fz7/ui7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:28:48.524745+00:00",
+      "actor": "/root/fz_motion7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-motion7-RUN",
+      "tokens": null,
+      "local": false,
+      "work": "C12-motion7"
+    },
+    {
+      "at": "2026-12-30T12:29:20.069079+00:00",
+      "actor": "/root/fz_scene7",
+      "event": "DONE",
+      "source": "repo:team/fz7/scene7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:29:35.462276+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-ta7-RUN",
+      "tokens": null,
+      "local": false,
+      "work": "C12-ta7"
+    },
+    {
+      "at": "2026-12-30T12:30:19.992042+00:00",
+      "actor": "/root/fz_level7",
+      "event": "DONE",
+      "source": "repo:team/fz7/level7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:30:29.344349+00:00",
+      "actor": "/root/fz_system",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-system-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-system"
+    },
+    {
+      "at": "2026-12-30T12:31:20.714240+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-job32900",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": true,
+      "pids": [
+        32900,
+        13552
+      ],
+      "node_count": 0,
+      "node_bytes": 0,
+      "rss_bytes": 25628672,
+      "heavy": false
+    },
+    {
+      "at": "2026-12-30T12:31:20.714240+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "STOPPED",
+      "source": "receipt:fz_ta7-job32900-exit",
+      "tokens": null,
+      "note": "0x80000003，已归零"
+    },
+    {
+      "at": "2026-12-30T12:31:20.714240+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-static-composition",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": false
+    },
+    {
+      "at": "2026-12-30T12:31:44.297869+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-job30872",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": true,
+      "pids": [
+        30872,
+        37612
+      ],
+      "node_count": 0,
+      "node_bytes": 0,
+      "rss_bytes": 49197056,
+      "heavy": false
+    },
+    {
+      "at": "2026-12-30T12:31:44.297869+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "STOPPED",
+      "source": "receipt:fz_ta7-job30872-exit",
+      "tokens": null,
+      "note": "退出已核"
+    },
+    {
+      "at": "2026-12-30T12:31:44.297869+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-static-composition",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": false
+    },
+    {
+      "at": "2026-12-30T12:31:48.096800+00:00",
+      "actor": "/root/fz_system",
+      "event": "DONE",
+      "source": "repo:team/fz7/systems.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:31:58.778617+00:00",
+      "actor": "/root/fz_balance7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-balance7-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-balance7"
+    },
+    {
+      "at": "2026-12-30T12:33:09.483302+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-job34092",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": true,
+      "pids": [
+        34092
+      ],
+      "node_count": 0,
+      "node_bytes": 0,
+      "rss_bytes": 184045568,
+      "heavy": false
+    },
+    {
+      "at": "2026-12-30T12:33:09.483302+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "DONE",
+      "source": "receipt:fz_ta7-job34092-exit",
+      "tokens": null,
+      "note": "退出已核"
+    },
+    {
+      "at": "2026-12-30T12:33:09.483302+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-static-composition",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": false
+    },
+    {
+      "at": "2026-12-30T12:33:18.574921+00:00",
+      "actor": "/root/fz_balance7",
+      "event": "DONE",
+      "source": "repo:team/fz7/balance7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:33:34.289842+00:00",
+      "actor": "/root/fz_lead7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-lead7-RUN",
+      "tokens": null,
+      "local": false,
+      "work": "C12-lead7"
+    },
+    {
+      "at": "2026-12-30T12:35:07.399232+00:00",
+      "actor": "/root/fz_level7",
+      "event": "REJECT",
+      "source": "repo:team/fz7/lead7.md#L7-01",
+      "tokens": null,
+      "defect": "L7-01",
+      "result_key": "H01示范路径未覆盖F4B-01验船前置"
+    },
+    {
+      "at": "2026-12-30T12:35:07.400232+00:00",
+      "actor": "/root/fz_level7",
+      "event": "REJECT",
+      "source": "repo:team/fz7/lead7.md#L7-02",
+      "tokens": null,
+      "defect": "L7-02",
+      "result_key": "E03与F3-06目标落脚重合"
+    },
+    {
+      "at": "2026-12-30T12:35:08.375844+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-job27340",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": true,
+      "pids": [
+        27340
+      ],
+      "node_count": 0,
+      "node_bytes": 0,
+      "rss_bytes": 216616960,
+      "heavy": false
+    },
+    {
+      "at": "2026-12-30T12:35:08.375844+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "DONE",
+      "source": "receipt:fz_ta7-job27340-exit",
+      "tokens": null,
+      "note": "退出已核"
+    },
+    {
+      "at": "2026-12-30T12:35:08.375844+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-static-composition",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": false
+    },
+    {
+      "at": "2026-12-30T12:35:09.347199+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-job35940",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": true,
+      "pids": [
+        35940
+      ],
+      "node_count": 0,
+      "node_bytes": 0,
+      "rss_bytes": 271331328,
+      "heavy": false
+    },
+    {
+      "at": "2026-12-30T12:35:09.347199+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "DONE",
+      "source": "receipt:fz_ta7-job35940-exit",
+      "tokens": null,
+      "note": "退出已核"
+    },
+    {
+      "at": "2026-12-30T12:35:09.347199+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-static-composition",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": false
+    },
+    {
+      "at": "2026-12-30T12:35:26.211126+00:00",
+      "actor": "/root/fz_narrative",
+      "event": "REJECT",
+      "source": "repo:team/fz7/lead7.md#L7-03",
+      "tokens": null,
+      "defect": "L7-03",
+      "result_key": "首武来源与馆内学拳冲突"
+    },
+    {
+      "at": "2026-12-30T12:35:27.194419+00:00",
+      "actor": "/root/fz_system",
+      "event": "REJECT",
+      "source": "repo:team/fz7/lead7.md#L7-04",
+      "tokens": null,
+      "defect": "L7-04",
+      "result_key": "常路错误要求进入夹道且时钟起止不清"
+    },
+    {
+      "at": "2026-12-30T12:36:36.199327+00:00",
+      "actor": "/root/fz_motion7",
+      "event": "DONE",
+      "source": "repo:team/fz7/motion7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:36:49.638323+00:00",
+      "actor": "/root/fz_level7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-level7-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-level7"
+    },
+    {
+      "at": "2026-12-30T12:36:51.651485+00:00",
+      "actor": "/root/fz_lead7",
+      "event": "DONE",
+      "source": "repo:team/fz7/lead7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:37:02.844468+00:00",
+      "actor": "/root/fz_system",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-system-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-system"
+    },
+    {
+      "at": "2026-12-30T12:37:22.640522+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-job21184",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": true,
+      "pids": [
+        21184
+      ],
+      "node_count": 0,
+      "node_bytes": 0,
+      "rss_bytes": 216887296,
+      "heavy": false
+    },
+    {
+      "at": "2026-12-30T12:37:22.640522+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "DONE",
+      "source": "receipt:fz_ta7-exit21184",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:37:22.640522+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-job24240",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": true,
+      "pids": [
+        24240
+      ],
+      "node_count": 0,
+      "node_bytes": 0,
+      "rss_bytes": 277434368,
+      "heavy": false
+    },
+    {
+      "at": "2026-12-30T12:37:22.640522+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "DONE",
+      "source": "receipt:fz_ta7-exit24240",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:37:22.640522+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-job23308",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": true,
+      "pids": [
+        23308
+      ],
+      "node_count": 0,
+      "node_bytes": 0,
+      "rss_bytes": 433172480,
+      "heavy": false
+    },
+    {
+      "at": "2026-12-30T12:37:22.640522+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "DONE",
+      "source": "receipt:fz_ta7-exit23308",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:37:22.640522+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-handoff",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": false
+    },
+    {
+      "at": "2026-12-30T12:37:50.679536+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "DONE",
+      "source": "repo:team/fz7/ta7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:38:02.457552+00:00",
+      "actor": "/root/fz_narrative",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-narrative-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-narrative"
+    },
+    {
+      "at": "2026-12-30T12:38:28.976565+00:00",
+      "actor": "/root/fz_system",
+      "event": "FIX",
+      "source": "repo:team/fz7/systems.md",
+      "tokens": null,
+      "defect": "L7-04",
+      "version": "5a32d46f5bc6da4f996135e6e4a842fde133545b93ee8143696f8684b13bcfaf"
+    },
+    {
+      "at": "2026-12-30T12:38:28.976565+00:00",
+      "actor": "/root/fz_system",
+      "event": "DONE",
+      "source": "repo:team/fz7/systems.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:38:38.648691+00:00",
+      "actor": "/root/fz_ui7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-ui7-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-ui7"
+    },
+    {
+      "at": "2026-12-30T12:38:49.912236+00:00",
+      "actor": "/root/fz_narrative",
+      "event": "FIX",
+      "source": "repo:team/fz7/narrative.md",
+      "tokens": null,
+      "defect": "L7-03",
+      "version": "b6d3a6c13f363a62e600a9c387b1592f168c4f1988141a57a1872120f2ab04be"
+    },
+    {
+      "at": "2026-12-30T12:38:49.912236+00:00",
+      "actor": "/root/fz_narrative",
+      "event": "DONE",
+      "source": "repo:team/fz7/narrative.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:39:04.461906+00:00",
+      "actor": "/root/fz_scene7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-scene7-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-scene7"
+    },
+    {
+      "at": "2026-12-30T12:39:05.389534+00:00",
+      "actor": "/root/fz_level7",
+      "event": "FIX",
+      "source": "repo:team/fz7/level7.md",
+      "tokens": null,
+      "defect": "L7-01",
+      "version": "f9480bf9c79f80a780b8551a3fb40828cc50b93e49ab1246da5355246f748117"
+    },
+    {
+      "at": "2026-12-30T12:39:05.389534+00:00",
+      "actor": "/root/fz_level7",
+      "event": "FIX",
+      "source": "repo:team/fz7/level7.md",
+      "tokens": null,
+      "defect": "L7-02",
+      "version": "f9480bf9c79f80a780b8551a3fb40828cc50b93e49ab1246da5355246f748117"
+    },
+    {
+      "at": "2026-12-30T12:39:05.389534+00:00",
+      "actor": "/root/fz_level7",
+      "event": "DONE",
+      "source": "repo:team/fz7/level7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:39:18.139550+00:00",
+      "actor": "/root/fz_motion7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-motion7-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-motion7"
+    },
+    {
+      "at": "2026-12-30T12:39:44.770251+00:00",
+      "actor": "/root/fz_scene7",
+      "event": "DONE",
+      "source": "repo:team/fz7/scene7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:39:53.766017+00:00",
+      "actor": "/root/fz_lead7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-lead7-RUN",
+      "tokens": null,
+      "local": false,
+      "work": "C12-lead7"
+    },
+    {
+      "at": "2026-12-30T12:39:55.659965+00:00",
+      "actor": "/root/fz_motion7",
+      "event": "DONE",
+      "source": "repo:team/fz7/motion7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:40:11.252434+00:00",
+      "actor": "/root/fz_product",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-product-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-product"
+    },
+    {
+      "at": "2026-12-30T12:40:13.206426+00:00",
+      "actor": "/root/fz_ui7",
+      "event": "DONE",
+      "source": "repo:team/fz7/ui7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:40:27.175272+00:00",
+      "actor": "/root/fz_arch7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-arch7-RUN",
+      "tokens": null,
+      "local": false,
+      "work": "C12-arch7"
+    },
+    {
+      "at": "2026-12-30T12:41:24.111848+00:00",
+      "actor": "/root/fz_lead7",
+      "event": "RETEST",
+      "source": "repo:team/fz7/lead7-retest.md",
+      "tokens": null,
+      "defect": "L7-01",
+      "version": "f9480bf9c79f80a780b8551a3fb40828cc50b93e49ab1246da5355246f748117",
+      "result": "PASS"
+    },
+    {
+      "at": "2026-12-30T12:41:24.111848+00:00",
+      "actor": "/root/fz_lead7",
+      "event": "RETEST",
+      "source": "repo:team/fz7/lead7-retest.md",
+      "tokens": null,
+      "defect": "L7-02",
+      "version": "f9480bf9c79f80a780b8551a3fb40828cc50b93e49ab1246da5355246f748117",
+      "result": "PASS"
+    },
+    {
+      "at": "2026-12-30T12:41:24.111848+00:00",
+      "actor": "/root/fz_lead7",
+      "event": "RETEST",
+      "source": "repo:team/fz7/lead7-retest.md",
+      "tokens": null,
+      "defect": "L7-03",
+      "version": "b6d3a6c13f363a62e600a9c387b1592f168c4f1988141a57a1872120f2ab04be",
+      "result": "PASS"
+    },
+    {
+      "at": "2026-12-30T12:41:24.111848+00:00",
+      "actor": "/root/fz_lead7",
+      "event": "RETEST",
+      "source": "repo:team/fz7/lead7-retest.md",
+      "tokens": null,
+      "defect": "L7-04",
+      "version": "5a32d46f5bc6da4f996135e6e4a842fde133545b93ee8143696f8684b13bcfaf",
+      "result": "PASS"
+    },
+    {
+      "at": "2026-12-30T12:41:24.111848+00:00",
+      "actor": "/root/fz_lead7",
+      "event": "DONE",
+      "source": "repo:team/fz7/lead7-retest.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:41:35.751239+00:00",
+      "actor": "/root/fz_motion7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-motion7-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-motion7"
+    },
+    {
+      "at": "2026-12-30T12:42:14.580669+00:00",
+      "actor": "/root/fz_product",
+      "event": "DONE",
+      "source": "repo:team/fz7/decision7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:42:26.782475+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-ta7-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-ta7"
+    },
+    {
+      "at": "2026-12-30T12:42:47.709593+00:00",
+      "actor": "/root/fz_arch7",
+      "event": "DONE",
+      "source": "repo:team/fz7/arch7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:43:02.796725+00:00",
+      "actor": "/root/fz_qa7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-qa7-RUN",
+      "tokens": null,
+      "local": false,
+      "work": "C12-qa7"
+    },
+    {
+      "at": "2026-12-30T12:43:40.755524+00:00",
+      "actor": "/root/fz_motion7",
+      "event": "DONE",
+      "source": "repo:team/fz7/motion7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:43:49.789396+00:00",
+      "actor": "/root/fz_system",
+      "event": "REJECT",
+      "source": "repo:team/fz7/qa7.md#Q7-01",
+      "tokens": null,
+      "defect": "Q7-01",
+      "result_key": "沟沿夜讯核验入口不一致"
+    },
+    {
+      "at": "2026-12-30T12:44:01.147159+00:00",
+      "actor": "/root/fz_system",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-system-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-system"
+    },
+    {
+      "at": "2026-12-30T12:44:22.835099+00:00",
+      "actor": "/root/fz_narrative",
+      "event": "REJECT",
+      "source": "repo:team/fz7/qa7.md#Q7-02",
+      "tokens": null,
+      "defect": "Q7-02",
+      "result_key": "剧情F3-10沟沿编号错误"
+    },
+    {
+      "at": "2026-12-30T12:44:46.283899+00:00",
+      "actor": "/root/fz_system",
+      "event": "FIX",
+      "source": "repo:team/fz7/systems.md",
+      "tokens": null,
+      "defect": "Q7-01",
+      "version": "343ac4ab92608311f8a55fbd9be4a1f37aefd38d5e72e32aa7c1e602198a72a8"
+    },
+    {
+      "at": "2026-12-30T12:44:46.283899+00:00",
+      "actor": "/root/fz_system",
+      "event": "DONE",
+      "source": "repo:team/fz7/systems.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:44:47.248743+00:00",
+      "actor": "/root/fz_narrative",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-narrative-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-narrative"
+    },
+    {
+      "at": "2026-12-30T12:44:55.535342+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-job1644",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": true,
+      "pids": [
+        1644
+      ],
+      "node_count": 0,
+      "node_bytes": 0,
+      "rss_bytes": 206016512,
+      "heavy": false
+    },
+    {
+      "at": "2026-12-30T12:44:55.535342+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "DONE",
+      "source": "receipt:fz_ta7-exit1644",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:44:55.535342+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-job29092",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": true,
+      "pids": [
+        29092
+      ],
+      "node_count": 0,
+      "node_bytes": 0,
+      "rss_bytes": 216952832,
+      "heavy": false
+    },
+    {
+      "at": "2026-12-30T12:44:55.535342+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "DONE",
+      "source": "receipt:fz_ta7-exit29092",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:44:55.535342+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-job35172",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": true,
+      "pids": [
+        35172
+      ],
+      "node_count": 0,
+      "node_bytes": 0,
+      "rss_bytes": 290226176,
+      "heavy": false
+    },
+    {
+      "at": "2026-12-30T12:44:55.535342+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "DONE",
+      "source": "receipt:fz_ta7-exit35172",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:44:55.535342+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-job28624",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": true,
+      "pids": [
+        28624
+      ],
+      "node_count": 0,
+      "node_bytes": 0,
+      "rss_bytes": 426270720,
+      "heavy": false
+    },
+    {
+      "at": "2026-12-30T12:44:55.535342+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "DONE",
+      "source": "receipt:fz_ta7-exit28624",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:44:55.535342+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-job23224",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": true,
+      "pids": [
+        23224
+      ],
+      "node_count": 0,
+      "node_bytes": 0,
+      "rss_bytes": 423063552,
+      "heavy": false
+    },
+    {
+      "at": "2026-12-30T12:44:55.535342+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "DONE",
+      "source": "receipt:fz_ta7-exit23224",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:44:55.535342+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-handoff",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": false
+    },
+    {
+      "at": "2026-12-30T12:44:57.621098+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "DONE",
+      "source": "repo:team/fz7/ta7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:45:14.890748+00:00",
+      "actor": "/root/fz_narrative",
+      "event": "FIX",
+      "source": "repo:team/fz7/narrative.md",
+      "tokens": null,
+      "defect": "Q7-02",
+      "version": "9718599a59bf67d3ad1c0444b1731b58206d8feb5bfdd35ee4dd2f1f9f2a4cc1"
+    },
+    {
+      "at": "2026-12-30T12:45:14.890748+00:00",
+      "actor": "/root/fz_narrative",
+      "event": "DONE",
+      "source": "repo:team/fz7/narrative.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:45:20.068514+00:00",
+      "actor": "/root/fz_qa7",
+      "event": "DONE",
+      "source": "repo:team/fz7/qa7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:45:34.572124+00:00",
+      "actor": "/root/fz_qa7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-qa7-RUN",
+      "tokens": null,
+      "local": false,
+      "work": "C12-qa7"
+    },
+    {
+      "at": "2026-12-30T12:45:34.572124+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-ta7-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-ta7"
+    },
+    {
+      "at": "2026-12-30T12:46:01.156917+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-job19976",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": true,
+      "pids": [
+        19976
+      ],
+      "node_count": 0,
+      "node_bytes": 0,
+      "rss_bytes": 422404096,
+      "heavy": false
+    },
+    {
+      "at": "2026-12-30T12:46:01.156917+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "DONE",
+      "source": "receipt:fz_ta7-exit19976",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:46:01.156917+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-handoff",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": false
+    },
+    {
+      "at": "2026-12-30T12:46:02.087968+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "DONE",
+      "source": "artifact:Fuzhou-R7.html#58fde438321e4dd7a143912b124fc538aa2eff649ed0d5709f434df0de48cf64",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:46:28.741243+00:00",
+      "actor": "/root/fz_qa7",
+      "event": "RETEST",
+      "source": "repo:team/fz7/qa7-retest.md",
+      "tokens": null,
+      "defect": "Q7-01",
+      "version": "343ac4ab92608311f8a55fbd9be4a1f37aefd38d5e72e32aa7c1e602198a72a8",
+      "result": "PASS"
+    },
+    {
+      "at": "2026-12-30T12:46:28.741243+00:00",
+      "actor": "/root/fz_qa7",
+      "event": "RETEST",
+      "source": "repo:team/fz7/qa7-retest.md",
+      "tokens": null,
+      "defect": "Q7-02",
+      "version": "9718599a59bf67d3ad1c0444b1731b58206d8feb5bfdd35ee4dd2f1f9f2a4cc1",
+      "result": "PASS"
+    },
+    {
+      "at": "2026-12-30T12:46:28.741243+00:00",
+      "actor": "/root/fz_qa7",
+      "event": "DONE",
+      "source": "repo:team/fz7/qa7-retest.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:46:29.754157+00:00",
+      "actor": "/root/fz_level7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-level7-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-level7"
+    },
+    {
+      "at": "2026-12-30T12:46:29.754157+00:00",
+      "actor": "/root/fz_narrative",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-narrative-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-narrative"
+    },
+    {
+      "at": "2026-12-30T12:46:29.754157+00:00",
+      "actor": "/root/fz_product",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-product-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-product"
+    },
+    {
+      "at": "2026-12-30T12:46:47.147005+00:00",
+      "actor": "/root/fz_narrative",
+      "event": "FIX",
+      "source": "repo:team/fz7/narrative.md",
+      "tokens": null,
+      "defect": "L7-03",
+      "version": "58fde438321e4dd7a143912b124fc538aa2eff649ed0d5709f434df0de48cf64"
+    },
+    {
+      "at": "2026-12-30T12:46:47.147005+00:00",
+      "actor": "/root/fz_narrative",
+      "event": "FIX",
+      "source": "repo:team/fz7/narrative.md",
+      "tokens": null,
+      "defect": "Q7-02",
+      "version": "58fde438321e4dd7a143912b124fc538aa2eff649ed0d5709f434df0de48cf64"
+    },
+    {
+      "at": "2026-12-30T12:46:47.147005+00:00",
+      "actor": "/root/fz_narrative",
+      "event": "DONE",
+      "source": "repo:team/fz7/narrative.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:46:57.689587+00:00",
+      "actor": "/root/fz_level7",
+      "event": "FIX",
+      "source": "repo:team/fz7/level7.md",
+      "tokens": null,
+      "defect": "L7-01",
+      "version": "58fde438321e4dd7a143912b124fc538aa2eff649ed0d5709f434df0de48cf64"
+    },
+    {
+      "at": "2026-12-30T12:46:57.689587+00:00",
+      "actor": "/root/fz_level7",
+      "event": "FIX",
+      "source": "repo:team/fz7/level7.md",
+      "tokens": null,
+      "defect": "L7-02",
+      "version": "58fde438321e4dd7a143912b124fc538aa2eff649ed0d5709f434df0de48cf64"
+    },
+    {
+      "at": "2026-12-30T12:46:57.689587+00:00",
+      "actor": "/root/fz_level7",
+      "event": "DONE",
+      "source": "repo:team/fz7/level7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:46:58.644241+00:00",
+      "actor": "/root/fz_system",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-system-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-system"
+    },
+    {
+      "at": "2026-12-30T12:47:17.405903+00:00",
+      "actor": "/root/fz_art7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-art7-RUN",
+      "tokens": null,
+      "local": false,
+      "work": "C12-art7"
+    },
+    {
+      "at": "2026-12-30T12:47:29.291445+00:00",
+      "actor": "/root/fz_system",
+      "event": "FIX",
+      "source": "repo:team/fz7/systems.md",
+      "tokens": null,
+      "defect": "L7-04",
+      "version": "58fde438321e4dd7a143912b124fc538aa2eff649ed0d5709f434df0de48cf64"
+    },
+    {
+      "at": "2026-12-30T12:47:29.291445+00:00",
+      "actor": "/root/fz_system",
+      "event": "FIX",
+      "source": "repo:team/fz7/systems.md",
+      "tokens": null,
+      "defect": "Q7-01",
+      "version": "58fde438321e4dd7a143912b124fc538aa2eff649ed0d5709f434df0de48cf64"
+    },
+    {
+      "at": "2026-12-30T12:47:29.291445+00:00",
+      "actor": "/root/fz_system",
+      "event": "DONE",
+      "source": "repo:team/fz7/systems.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:47:46.532664+00:00",
+      "actor": "/root/fz_player7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-player7-RUN",
+      "tokens": null,
+      "local": false,
+      "work": "C12-player7"
+    },
+    {
+      "at": "2026-12-30T12:47:47.421126+00:00",
+      "actor": "/root/fz_product",
+      "event": "FIX",
+      "source": "repo:team/fz7/owner7.md",
+      "tokens": null,
+      "defect": "FZ-REVIEW",
+      "version": "58fde438321e4dd7a143912b124fc538aa2eff649ed0d5709f434df0de48cf64"
+    },
+    {
+      "at": "2026-12-30T12:47:47.421126+00:00",
+      "actor": "/root/fz_product",
+      "event": "DONE",
+      "source": "repo:team/fz7/owner7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:48:47.450691+00:00",
+      "actor": "/root/fz_motion7",
+      "event": "REJECT",
+      "source": "repo:team/fz7/art7.md#A7-01",
+      "tokens": null,
+      "defect": "A7-01",
+      "result_key": "选择借试前已持临时杖，接杖归还动作缺失"
+    },
+    {
+      "at": "2026-12-30T12:49:05.779939+00:00",
+      "actor": "/root/fz_motion7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-motion7-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-motion7"
+    },
+    {
+      "at": "2026-12-30T12:49:06.762183+00:00",
+      "actor": "/root/fz_narrative",
+      "event": "REJECT",
+      "source": "repo:team/fz7/player7.md#P7-01",
+      "tokens": null,
+      "defect": "P7-01",
+      "result_key": "A01隔桥引错路"
+    },
+    {
+      "at": "2026-12-30T12:49:07.712622+00:00",
+      "actor": "/root/fz_motion7",
+      "event": "REJECT",
+      "source": "repo:team/fz7/player7.md#P7-03",
+      "tokens": null,
+      "defect": "P7-03",
+      "result_key": "尚未选递灯已经接近持灯"
+    },
+    {
+      "at": "2026-12-30T12:49:19.560281+00:00",
+      "actor": "/root/fz_ui7",
+      "event": "REJECT",
+      "source": "repo:team/fz7/art7.md#A7-02",
+      "tokens": null,
+      "defect": "A7-02",
+      "result_key": "正式核成后首次显示秘技界面缺证"
+    },
+    {
+      "at": "2026-12-30T12:50:13.433649+00:00",
+      "actor": "/root/fz_art7",
+      "event": "DONE",
+      "source": "repo:team/fz7/art7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:50:29.409080+00:00",
+      "actor": "/root/fz_player7",
+      "event": "RETEST",
+      "source": "repo:team/fz7/player7.md",
+      "tokens": null,
+      "defect": "L7-01",
+      "version": "58fde438321e4dd7a143912b124fc538aa2eff649ed0d5709f434df0de48cf64",
+      "result": "PASS"
+    },
+    {
+      "at": "2026-12-30T12:50:29.409080+00:00",
+      "actor": "/root/fz_player7",
+      "event": "RETEST",
+      "source": "repo:team/fz7/player7.md",
+      "tokens": null,
+      "defect": "L7-02",
+      "version": "58fde438321e4dd7a143912b124fc538aa2eff649ed0d5709f434df0de48cf64",
+      "result": "PASS"
+    },
+    {
+      "at": "2026-12-30T12:50:29.409080+00:00",
+      "actor": "/root/fz_player7",
+      "event": "RETEST",
+      "source": "repo:team/fz7/player7.md",
+      "tokens": null,
+      "defect": "L7-03",
+      "version": "58fde438321e4dd7a143912b124fc538aa2eff649ed0d5709f434df0de48cf64",
+      "result": "PASS"
+    },
+    {
+      "at": "2026-12-30T12:50:29.409080+00:00",
+      "actor": "/root/fz_player7",
+      "event": "RETEST",
+      "source": "repo:team/fz7/player7.md",
+      "tokens": null,
+      "defect": "L7-04",
+      "version": "58fde438321e4dd7a143912b124fc538aa2eff649ed0d5709f434df0de48cf64",
+      "result": "PASS"
+    },
+    {
+      "at": "2026-12-30T12:50:29.409080+00:00",
+      "actor": "/root/fz_player7",
+      "event": "RETEST",
+      "source": "repo:team/fz7/player7.md",
+      "tokens": null,
+      "defect": "Q7-01",
+      "version": "58fde438321e4dd7a143912b124fc538aa2eff649ed0d5709f434df0de48cf64",
+      "result": "PASS"
+    },
+    {
+      "at": "2026-12-30T12:50:29.409080+00:00",
+      "actor": "/root/fz_player7",
+      "event": "RETEST",
+      "source": "repo:team/fz7/player7.md",
+      "tokens": null,
+      "defect": "Q7-02",
+      "version": "58fde438321e4dd7a143912b124fc538aa2eff649ed0d5709f434df0de48cf64",
+      "result": "PASS"
+    },
+    {
+      "at": "2026-12-30T12:50:29.409080+00:00",
+      "actor": "/root/fz_player7",
+      "event": "DONE",
+      "source": "repo:team/fz7/player7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:50:30.428278+00:00",
+      "actor": "/root/fz_ui7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-ui7-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-ui7"
+    },
+    {
+      "at": "2026-12-30T12:50:49.477197+00:00",
+      "actor": "/root/fz_narrative",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-narrative-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-narrative"
+    },
+    {
+      "at": "2026-12-30T12:51:33.301437+00:00",
+      "actor": "/root/fz_narrative",
+      "event": "FIX",
+      "source": "repo:team/fz7/narrative.md",
+      "tokens": null,
+      "defect": "P7-01",
+      "version": "a609b1540e960a2e17bbc1cc7eac32d258ea36c3f0a804df198ab5baacf70020"
+    },
+    {
+      "at": "2026-12-30T12:51:33.301437+00:00",
+      "actor": "/root/fz_narrative",
+      "event": "DONE",
+      "source": "repo:team/fz7/narrative.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:51:47.538285+00:00",
+      "actor": "/root/fz_guide7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-guide7-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-guide7"
+    },
+    {
+      "at": "2026-12-30T12:52:20.555924+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-ta7-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-ta7"
+    },
+    {
+      "at": "2026-12-30T12:52:42.815781+00:00",
+      "actor": "/root/fz_guide7",
+      "event": "DONE",
+      "source": "repo:team/fz7/guide7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:52:52.897293+00:00",
+      "actor": "/root/fz_product",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-product-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-product"
+    },
+    {
+      "at": "2026-12-30T12:52:54.004382+00:00",
+      "actor": "/root/fz_ui7",
+      "event": "FIX",
+      "source": "repo:team/fz7/ui7.md",
+      "tokens": null,
+      "defect": "A7-02",
+      "version": "d7f8e9fe307197febb19b471392b8fa0892c903b077152f99fd03681546acca5"
+    },
+    {
+      "at": "2026-12-30T12:52:54.004382+00:00",
+      "actor": "/root/fz_ui7",
+      "event": "DONE",
+      "source": "repo:team/fz7/ui7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:53:35.865949+00:00",
+      "actor": "/root/fz_motion7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-motion7-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-motion7"
+    },
+    {
+      "at": "2026-12-30T12:53:42.064049+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-job24604",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": true,
+      "pids": [
+        24604
+      ],
+      "node_count": 0,
+      "node_bytes": 0,
+      "rss_bytes": 218722304,
+      "heavy": false
+    },
+    {
+      "at": "2026-12-30T12:53:42.064049+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "DONE",
+      "source": "receipt:fz_ta7-exit24604",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:53:42.064049+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-job38528",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": true,
+      "pids": [
+        38528
+      ],
+      "node_count": 0,
+      "node_bytes": 0,
+      "rss_bytes": 183390208,
+      "heavy": false
+    },
+    {
+      "at": "2026-12-30T12:53:42.064049+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "DONE",
+      "source": "receipt:fz_ta7-exit38528",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:53:42.064049+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-job26180",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": true,
+      "pids": [
+        26180
+      ],
+      "node_count": 0,
+      "node_bytes": 0,
+      "rss_bytes": 339009536,
+      "heavy": false
+    },
+    {
+      "at": "2026-12-30T12:53:42.064049+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "DONE",
+      "source": "receipt:fz_ta7-exit26180",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:53:42.064049+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-handoff",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": false
+    },
+    {
+      "at": "2026-12-30T12:54:24.622168+00:00",
+      "actor": "/root/fz_product",
+      "event": "DONE",
+      "source": "repo:team/fz7/product.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:54:34.575707+00:00",
+      "actor": "/root/fz_ui7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-ui7-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-ui7"
+    },
+    {
+      "at": "2026-12-30T12:55:01.301583+00:00",
+      "actor": "/root/fz_motion7",
+      "event": "FIX",
+      "source": "repo:team/fz7/motion7.md",
+      "tokens": null,
+      "defect": "A7-01",
+      "version": "b1fcc962f8215cf84d0644ff009a2fbdb77f568699cb204374ccba844b8d22de"
+    },
+    {
+      "at": "2026-12-30T12:55:01.301583+00:00",
+      "actor": "/root/fz_motion7",
+      "event": "FIX",
+      "source": "repo:team/fz7/motion7.md",
+      "tokens": null,
+      "defect": "P7-03",
+      "version": "b1fcc962f8215cf84d0644ff009a2fbdb77f568699cb204374ccba844b8d22de"
+    },
+    {
+      "at": "2026-12-30T12:55:01.301583+00:00",
+      "actor": "/root/fz_motion7",
+      "event": "DONE",
+      "source": "repo:team/fz7/motion7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:55:49.811599+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-job37516",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": true,
+      "pids": [
+        37516
+      ],
+      "node_count": 0,
+      "node_bytes": 0,
+      "rss_bytes": 187777024,
+      "heavy": false
+    },
+    {
+      "at": "2026-12-30T12:55:49.811599+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "DONE",
+      "source": "receipt:fz_ta7-exit37516",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:55:49.811599+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "RUN",
+      "source": "receipt:fz_ta7-handoff",
+      "tokens": null,
+      "work": "C12-ta7",
+      "local": false
+    },
+    {
+      "at": "2026-12-30T12:55:50.885739+00:00",
+      "actor": "/root/fz_ta7",
+      "event": "DONE",
+      "source": "artifact:Fuzhou-R7.html#4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:55:50.885739+00:00",
+      "actor": "/root/fz_ui7",
+      "event": "DONE",
+      "source": "repo:team/fz7/ui7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:56:12.362149+00:00",
+      "actor": "/root/fz_level7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-level7-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-level7"
+    },
+    {
+      "at": "2026-12-30T12:56:12.362149+00:00",
+      "actor": "/root/fz_narrative",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-narrative-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-narrative"
+    },
+    {
+      "at": "2026-12-30T12:56:12.362149+00:00",
+      "actor": "/root/fz_system",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-system-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-system"
+    },
+    {
+      "at": "2026-12-30T12:56:30.318517+00:00",
+      "actor": "/root/fz_level7",
+      "event": "FIX",
+      "source": "repo:team/fz7/level7.md",
+      "tokens": null,
+      "defect": "L7-01",
+      "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8"
+    },
+    {
+      "at": "2026-12-30T12:56:30.318517+00:00",
+      "actor": "/root/fz_level7",
+      "event": "FIX",
+      "source": "repo:team/fz7/level7.md",
+      "tokens": null,
+      "defect": "L7-02",
+      "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8"
+    },
+    {
+      "at": "2026-12-30T12:56:30.318517+00:00",
+      "actor": "/root/fz_level7",
+      "event": "DONE",
+      "source": "repo:team/fz7/level7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:56:50.160713+00:00",
+      "actor": "/root/fz_product",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-product-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-product"
+    },
+    {
+      "at": "2026-12-30T12:56:50.160713+00:00",
+      "actor": "/root/fz_motion7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-motion7-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-motion7"
+    },
+    {
+      "at": "2026-12-30T12:56:50.160713+00:00",
+      "actor": "/root/fz_ui7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-ui7-RUN",
+      "tokens": null,
+      "maker": true,
+      "local": false,
+      "work": "C12-ui7"
+    },
+    {
+      "at": "2026-12-30T12:56:51.244775+00:00",
+      "actor": "/root/fz_system",
+      "event": "FIX",
+      "source": "repo:team/fz7/systems.md",
+      "tokens": null,
+      "defect": "L7-04",
+      "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8"
+    },
+    {
+      "at": "2026-12-30T12:56:51.244775+00:00",
+      "actor": "/root/fz_system",
+      "event": "FIX",
+      "source": "repo:team/fz7/systems.md",
+      "tokens": null,
+      "defect": "Q7-01",
+      "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8"
+    },
+    {
+      "at": "2026-12-30T12:56:51.244775+00:00",
+      "actor": "/root/fz_system",
+      "event": "DONE",
+      "source": "repo:team/fz7/systems.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:56:52.841109+00:00",
+      "actor": "/root/fz_narrative",
+      "event": "FIX",
+      "source": "repo:team/fz7/narrative.md",
+      "tokens": null,
+      "defect": "L7-03",
+      "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8"
+    },
+    {
+      "at": "2026-12-30T12:56:52.841109+00:00",
+      "actor": "/root/fz_narrative",
+      "event": "FIX",
+      "source": "repo:team/fz7/narrative.md",
+      "tokens": null,
+      "defect": "Q7-02",
+      "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8"
+    },
+    {
+      "at": "2026-12-30T12:56:52.841109+00:00",
+      "actor": "/root/fz_narrative",
+      "event": "FIX",
+      "source": "repo:team/fz7/narrative.md",
+      "tokens": null,
+      "defect": "P7-01",
+      "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8"
+    },
+    {
+      "at": "2026-12-30T12:56:52.841109+00:00",
+      "actor": "/root/fz_narrative",
+      "event": "DONE",
+      "source": "repo:team/fz7/narrative.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:57:05.032095+00:00",
+      "actor": "/root/fz_motion7",
+      "event": "FIX",
+      "source": "repo:team/fz7/motion7.md",
+      "tokens": null,
+      "defect": "A7-01",
+      "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8"
+    },
+    {
+      "at": "2026-12-30T12:57:05.032095+00:00",
+      "actor": "/root/fz_motion7",
+      "event": "FIX",
+      "source": "repo:team/fz7/motion7.md",
+      "tokens": null,
+      "defect": "P7-03",
+      "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8"
+    },
+    {
+      "at": "2026-12-30T12:57:05.032095+00:00",
+      "actor": "/root/fz_motion7",
+      "event": "DONE",
+      "source": "repo:team/fz7/motion7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:57:15.153655+00:00",
+      "actor": "/root/fz_art7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-art7-RUN",
+      "tokens": null,
+      "local": false,
+      "work": "C12-art7"
+    },
+    {
+      "at": "2026-12-30T12:57:16.154815+00:00",
+      "actor": "/root/fz_ui7",
+      "event": "FIX",
+      "source": "repo:team/fz7/ui7.md",
+      "tokens": null,
+      "defect": "A7-02",
+      "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8"
+    },
+    {
+      "at": "2026-12-30T12:57:16.154815+00:00",
+      "actor": "/root/fz_ui7",
+      "event": "DONE",
+      "source": "repo:team/fz7/ui7.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:57:27.106076+00:00",
+      "actor": "/root/fz_player7",
+      "event": "RUN",
+      "source": "receipt:C12-fz7-player7-RUN",
+      "tokens": null,
+      "local": false,
+      "work": "C12-player7"
+    },
+    {
+      "at": "2026-12-30T12:57:47.564475+00:00",
+      "actor": "/root/fz_product",
+      "event": "FIX",
+      "source": "repo:team/fz7/owner73.md",
+      "tokens": null,
+      "defect": "FZ-REVIEW",
+      "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8"
+    },
+    {
+      "at": "2026-12-30T12:57:47.564475+00:00",
+      "actor": "/root/fz_product",
+      "event": "DONE",
+      "source": "repo:team/fz7/owner73.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T12:59:36.780597+00:00",
+      "actor": "/root/fz_art7",
+      "event": "RETEST",
+      "source": "repo:team/fz7/art73.md",
+      "tokens": null,
+      "defect": "A7-01",
+      "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+      "result": "PASS"
+    },
+    {
+      "at": "2026-12-30T12:59:36.780597+00:00",
+      "actor": "/root/fz_art7",
+      "event": "RETEST",
+      "source": "repo:team/fz7/art73.md",
+      "tokens": null,
+      "defect": "A7-02",
+      "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+      "result": "PASS"
+    },
+    {
+      "at": "2026-12-30T12:59:36.780597+00:00",
+      "actor": "/root/fz_art7",
+      "event": "DONE",
+      "source": "repo:team/fz7/art73.md",
+      "tokens": null
+    },
+    {
+      "at": "2026-12-30T13:00:24.556586+00:00",
+      "actor": "/root/fz_player7",
+      "event": "RETEST",
+      "source": "repo:team/fz7/player73.md",
+      "tokens": null,
+      "defect": "FZ-REVIEW",
+      "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+      "result": "PASS"
+    },
+    {
+      "at": "2026-12-30T13:00:24.556586+00:00",
+      "actor": "/root/fz_player7",
+      "event": "RETEST",
+      "source": "repo:team/fz7/player73.md",
+      "tokens": null,
+      "defect": "L7-01",
+      "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+      "result": "PASS"
+    },
+    {
+      "at": "2026-12-30T13:00:24.556586+00:00",
+      "actor": "/root/fz_player7",
+      "event": "RETEST",
+      "source": "repo:team/fz7/player73.md",
+      "tokens": null,
+      "defect": "L7-02",
+      "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+      "result": "PASS"
+    },
+    {
+      "at": "2026-12-30T13:00:24.556586+00:00",
+      "actor": "/root/fz_player7",
+      "event": "RETEST",
+      "source": "repo:team/fz7/player73.md",
+      "tokens": null,
+      "defect": "L7-03",
+      "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+      "result": "PASS"
+    },
+    {
+      "at": "2026-12-30T13:00:24.556586+00:00",
+      "actor": "/root/fz_player7",
+      "event": "RETEST",
+      "source": "repo:team/fz7/player73.md",
+      "tokens": null,
+      "defect": "L7-04",
+      "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+      "result": "PASS"
+    },
+    {
+      "at": "2026-12-30T13:00:24.556586+00:00",
+      "actor": "/root/fz_player7",
+      "event": "RETEST",
+      "source": "repo:team/fz7/player73.md",
+      "tokens": null,
+      "defect": "Q7-01",
+      "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+      "result": "PASS"
+    },
+    {
+      "at": "2026-12-30T13:00:24.556586+00:00",
+      "actor": "/root/fz_player7",
+      "event": "RETEST",
+      "source": "repo:team/fz7/player73.md",
+      "tokens": null,
+      "defect": "Q7-02",
+      "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+      "result": "PASS"
+    },
+    {
+      "at": "2026-12-30T13:00:24.556586+00:00",
+      "actor": "/root/fz_player7",
+      "event": "RETEST",
+      "source": "repo:team/fz7/player73.md",
+      "tokens": null,
+      "defect": "P7-01",
+      "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+      "result": "PASS"
+    },
+    {
+      "at": "2026-12-30T13:00:24.556586+00:00",
+      "actor": "/root/fz_player7",
+      "event": "RETEST",
+      "source": "repo:team/fz7/player73.md",
+      "tokens": null,
+      "defect": "P7-03",
+      "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8",
+      "result": "PASS"
+    },
+    {
+      "at": "2026-12-30T13:00:24.556586+00:00",
+      "actor": "/root/fz_player7",
+      "event": "DONE",
+      "source": "repo:team/fz7/player73.md",
+      "tokens": null
+    }
+  ],
+  "confirmation": {
+    "source": "receipt:15db5252-c9a3-40de-bf39-d01f92a37c2f",
+    "sha256": "280008e53bf94801eac48358ad923d7148fea534ef7b11de60e9c80bd4a95f6e"
+  },
+  "confirmation_text": "C19 福州南街 H5 实机体验：这个是暂停  设计都没定。其它的按你整理的来",
+  "proposal": {
+    "actor": "/root/fz_product",
+    "decision": "采用福州先见闻后核证的开放首图。A07 问路结束第一阶段，习武、同行、候选玩法与付费均不挡路。沿石板路认前街双旗，灯架前先闻声再选择。借具归还、考核所得和另路换装各有独立结果，按固定斜俯视同版核图。",
+    "rationale": "错过夜讯仍可循来源核实，拳棍任一先学共用首份资格。地点、时窗与本人操作共同决定后果，路过不代交、短路不代领。使零战路径和自主探索都有可验证的回访价值，并分开核对设计推演、静态图与实机证据。",
+    "evidence": "repo:team/fz7/owner73.md",
+    "version": "4d3db9698db8789a51799b178f6babe6df6df39b5e639813c7be88708a4c32f8"
+  }
 }

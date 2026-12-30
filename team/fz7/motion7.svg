@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360">
+<defs>
+<image id="m7-cast" href="cast7.png" width="1254" height="1254"/>
+<radialGradient id="m7-gold"><stop stop-color="#ffdd79" stop-opacity=".96"/><stop offset=".45" stop-color="#ffbd39" stop-opacity=".46"/><stop offset="1" stop-color="#f58529" stop-opacity="0"/></radialGradient>
+<radialGradient id="m7-shadow"><stop stop-color="#180e08" stop-opacity=".8"/><stop offset="1" stop-color="#251b16" stop-opacity="0"/></radialGradient>
+<g id="m7-light">
+<ellipse cy="14" rx="28" ry="25" fill="url(#m7-gold)"/>
+<g stroke="#53230f" stroke-linejoin="round" stroke-width="1.2"><path d="M-7 -3 Q-2 2 7 2 M0 0 V6" stroke-width="1.9" fill="none"/><rect x="-5.5" y="6" width="11" height="13" rx="3.6" fill="#ffce44"/><path d="M-3 6H3M-3 19H3 M0 19v4" stroke-width="2"/></g><rect x="-2.5" y="8" width="5" height="9" rx="1.5" fill="#fff4ab"/></g>
+<g id="m7-wet" fill="#312b25" opacity=".67"><path d="M342 252l2 -2 4 2 -1 1z M351 255l2 -2 5 2 -2 1z M357 260l2 -2 5 2 -2 1z M365 262l2 -2 5 2 -2 1z M372 267l2 -2 5 2 -2 1z"/></g>
+<g id="m7-pole" stroke-linejoin="round">
+<ellipse cx="228" cy="303" rx="17" ry="6" fill="url(#m7-shadow)"/>
+<g stroke="#30231c" stroke-width=".85">
+<path d="M220 303v-3l7-3 9 3v3l-7 3z" fill="#625041"/>
+<path d="M220 300l7-3 9 3 -7 3z" fill="#ad8970"/>
+<path d="M222 299v-2l6-2 6 2v2l-6 2z" fill="#8b6a50"/>
+<path d="M226 298v-30l2-2 2 2v30l-2 1z" fill="#8b5531"/>
+<path d="M229 281l10-9 -3 -1 -8 7z" fill="#7c4629"/>
+<path d="M220 270l20-2 3-2 -1 4 -21 3z" fill="#b67b45"/>
+<path d="M226 269l2-5 2 5z" fill="#795332"/>
+<path d="M239 271q3 6 -1 4" fill="none"/>
+</g>
+<path d="M227 274v23m-6-26 18-2" stroke="#d19d64" stroke-width=".6"/>
+<path d="M226 293h4m-4-2h4m-4-16h4m-4-2h4" stroke="#472613" stroke-width="1.4"/>
+</g>
+<g id="m7-ship"><ellipse cx="405" cy="289" rx="60" ry="15" transform="rotate(-18 405 289)" fill="#0b1721" opacity=".63"/><image href="sampan7.png" x="345" y="246" width="124" height="62"/><path d="M351 292Q351 304 369 305Q414 302 443 285" stroke="#e9d282" opacity=".44" fill="none"/></g>
+<clipPath id="m7-river"><path d="M305 319L401 277 504 220 530 240 456 347H305z"/></clipPath>
+<g id="m7-rip" stroke-linecap="round" fill="none"><path d="M-11 -1C-7 -6 16 -4 10 1M8 2Q-2 6 -9 2" stroke="#fff2ba" stroke-width="1.4"/><path d="M-19 0Q-15 -6 -8 -6M-17 3Q-4 10 12 5M17 3Q21 0 17 -3" stroke="#afdcca" stroke-width="1.1" opacity=".85"/><path d="M-2 0L3 0" stroke="#fff9cf" stroke-width="1.6"/></g>
+<clipPath id="m7-c0"><rect x="80" y="10" width="153" height="305"/></clipPath><g id="m7-p0"><ellipse rx="16" ry="5" fill="url(#m7-shadow)"/><g transform="scale(.122) translate(-166 -298)" clip-path="url(#m7-c0)"><use href="#m7-cast"/></g></g>
+<clipPath id="m7-c1"><rect x="375" y="10" width="234" height="305"/></clipPath><g id="m7-p1"><ellipse rx="16" ry="5" fill="url(#m7-shadow)"/><g transform="scale(.122) translate(-450 -299)" clip-path="url(#m7-c1)"><use href="#m7-cast"/></g></g>
+<clipPath id="m7-c2"><rect x="675" y="23" width="245" height="288"/></clipPath><g id="m7-p2"><ellipse rx="16" ry="5" fill="url(#m7-shadow)"/><g transform="scale(.122) translate(-760 -289)" clip-path="url(#m7-c2)"><use href="#m7-cast"/></g></g>
+<clipPath id="m7-c3"><rect x="1021" y="11" width="193" height="305"/></clipPath><g id="m7-p3"><ellipse rx="16" ry="5" fill="url(#m7-shadow)"/><g transform="scale(.122) translate(-1103 -304)" clip-path="url(#m7-c3)"><use href="#m7-cast"/></g></g>
+<clipPath id="m7-c4"><rect x="72" y="328" width="219" height="301"/></clipPath><g id="m7-p4"><ellipse rx="16" ry="5" fill="url(#m7-shadow)"/><g transform="scale(.122) translate(-147 -600)" clip-path="url(#m7-c4)"><use href="#m7-cast"/></g></g>
+<clipPath id="m7-c5"><rect x="360" y="340" width="247" height="290"/></clipPath><g id="m7-p5"><ellipse rx="16" ry="5" fill="url(#m7-shadow)"/><g transform="scale(.122) translate(-448 -599)" clip-path="url(#m7-c5)"><use href="#m7-cast"/></g></g>
+<clipPath id="m7-c6"><rect x="643" y="322" width="291" height="307"/></clipPath><g id="m7-p6"><ellipse rx="16" ry="5" fill="url(#m7-shadow)"/><g transform="scale(.122) translate(-723 -600)" clip-path="url(#m7-c6)"><use href="#m7-cast"/></g></g>
+<clipPath id="m7-c7"><rect x="990" y="326" width="224" height="307"/></clipPath><g id="m7-p7"><ellipse rx="16" ry="5" fill="url(#m7-shadow)"/><g transform="scale(.122) translate(-1101 -606)" clip-path="url(#m7-c7)"><use href="#m7-cast"/></g></g>
+<clipPath id="m7-c8"><rect x="71" y="631" width="182" height="307"/></clipPath><g id="m7-p8"><ellipse rx="16" ry="5" fill="url(#m7-shadow)"/><g transform="scale(.122) translate(-148 -922)" clip-path="url(#m7-c8)"><use href="#m7-cast"/></g></g>
+<clipPath id="m7-c9"><rect x="338" y="639" width="239" height="299"/></clipPath><g id="m7-p9"><ellipse rx="16" ry="5" fill="url(#m7-shadow)"/><g transform="scale(.122) translate(-475 -919)" clip-path="url(#m7-c9)"><use href="#m7-cast"/></g></g>
+<clipPath id="m7-c10"><rect x="639" y="630" width="248" height="308"/></clipPath><g id="m7-p10"><ellipse rx="16" ry="5" fill="url(#m7-shadow)"/><g transform="scale(.122) translate(-782 -926)" clip-path="url(#m7-c10)"><use href="#m7-cast"/></g></g>
+<clipPath id="m7-c11"><rect x="994" y="633" width="221" height="305"/></clipPath><g id="m7-p11"><ellipse rx="16" ry="5" fill="url(#m7-shadow)"/><g transform="scale(.122) translate(-1083 -920)" clip-path="url(#m7-c11)"><use href="#m7-cast"/></g></g>
+<clipPath id="m7-c12"><rect x="38" y="939" width="235" height="315"/></clipPath><g id="m7-p12"><ellipse rx="16" ry="5" fill="url(#m7-shadow)"/><g transform="scale(.122) translate(-167 -1233)" clip-path="url(#m7-c12)"><use href="#m7-cast"/></g></g>
+<clipPath id="m7-c13"><rect x="366" y="939" width="214" height="315"/></clipPath><g id="m7-p13"><ellipse rx="16" ry="5" fill="url(#m7-shadow)"/><g transform="scale(.122) translate(-460 -1238)" clip-path="url(#m7-c13)"><use href="#m7-cast"/></g></g>
+<clipPath id="m7-c14"><rect x="635" y="940" width="252" height="314"/></clipPath><g id="m7-p14"><ellipse rx="16" ry="5" fill="url(#m7-shadow)"/><g transform="scale(.122) translate(-780 -1231)" clip-path="url(#m7-c14)"><use href="#m7-cast"/></g></g>
+<clipPath id="m7-c15"><rect x="961" y="943" width="259" height="311"/></clipPath><g id="m7-p15"><ellipse rx="16" ry="5" fill="url(#m7-shadow)"/><g transform="scale(.122) translate(-1085 -1237)" clip-path="url(#m7-c15)"><use href="#m7-cast"/></g></g>
+<g id="m7-inn"><use href="#m7-p13" x="420" y="221"/><use href="#m7-p0" x="384" y="239"/></g>
+<g id="m7-lantern1"><use href="#m7-pole" x="0" y="0"/><use href="#m7-p8" x="337" y="249"/><use href="#m7-p1" x="290" y="272.5"/><use href="#m7-light" x="311" y="244"/></g>
+<g id="m7-lantern2"><use href="#m7-pole" x="0" y="0"/><use href="#m7-wet" x="0" y="0"/><use href="#m7-p9" x="337" y="249"/><use href="#m7-p1" x="301" y="267"/><use href="#m7-light" x="320" y="238"/></g>
+<g id="m7-lantern3"><use href="#m7-pole" x="0" y="0"/><use href="#m7-wet" x="0" y="0"/><use href="#m7-p9" x="337" y="249"/><use href="#m7-p0" x="301" y="267"/><use href="#m7-light" x="330" y="240"/></g>
+<g id="m7-staff1"><use href="#m7-p10" x="374" y="212"/><use href="#m7-p4" x="302" y="248"/></g>
+<g id="m7-staff2"><path d="M350 219Q364 213 363 197" stroke="#f6ead0" stroke-width="1.5" opacity=".8" fill="none"/><use href="#m7-p10" x="374" y="212"/><use href="#m7-p6" x="338" y="230"/><path d="M366 194l3-5M360 194l-3-4" stroke="#fff8ca" stroke-width="1.2"/></g>
+<g id="m7-staff3"><use href="#m7-p11" x="374" y="212"/><use href="#m7-p7" x="302" y="248"/></g>
+<g id="m7-hold1"><use href="#m7-p12" x="374" y="212"/><use href="#m7-p5" x="338" y="230"/></g>
+<g id="m7-hold2"><use href="#m7-p10" x="374" y="212"/><use href="#m7-p6" x="327" y="235.5"/></g>
+<g id="m7-hold3"><use href="#m7-p10" x="374" y="212"/><use href="#m7-p7" x="302" y="248"/></g>
+<g id="m7-boat1"><g clip-path="url(#m7-river)"><use href="#m7-rip" x="375" y="310"/></g><use href="#m7-ship" x="2" y="1"/><use href="#m7-p0" x="342" y="248"/></g>
+<g id="m7-boat2"><g clip-path="url(#m7-river)"><g opacity=".38"><use href="#m7-rip" x="375" y="310"/></g><use href="#m7-rip" x="451" y="283"/></g><use href="#m7-ship" x="0" y="0"/><use href="#m7-p14" x="378" y="230"/><use href="#m7-p2" x="342" y="248"/></g>
+<g id="m7-boat3"><g clip-path="url(#m7-river)"><g opacity=".3"><use href="#m7-rip" x="451" y="283"/></g></g><use href="#m7-ship" x="-3" y="0"/><path d="M366 229Q371 267 354 291" stroke="#392517" fill="none" stroke-width="2.6"/><path d="M366 229Q371 267 354 291" stroke="#cfac73" fill="none" stroke-width="1.2"/><use href="#m7-p15" x="378" y="230"/><use href="#m7-p0" x="342" y="248"/></g>
+<g id="m7-boatCatch1"><g clip-path="url(#m7-river)"><use href="#m7-rip" x="359" y="313"/></g><use href="#m7-ship" x="-15" y="4"/><use href="#m7-p0" x="342" y="272"/></g>
+<g id="m7-boatCatch2"><g clip-path="url(#m7-river)"><g opacity=".36"><use href="#m7-rip" x="359" y="313"/></g><use href="#m7-rip" x="423" y="285"/></g><use href="#m7-ship" x="-27" y="0"/><use href="#m7-p14" x="378" y="230"/><use href="#m7-p2" x="342" y="272"/></g>
+<g id="m7-boatCatch3"><g clip-path="url(#m7-river)"><g opacity=".3"><use href="#m7-rip" x="423" y="285"/></g></g><use href="#m7-ship" x="-30" y="0"/><path d="M366 229Q366 267 327 291" stroke="#392517" fill="none" stroke-width="2.6"/><path d="M366 229Q366 267 327 291" stroke="#cfac73" fill="none" stroke-width="1.2"/><use href="#m7-p15" x="378" y="230"/><use href="#m7-p0" x="342" y="272"/></g>
+<g id="m7-wood" stroke-linecap="round" fill="none"><path d="M-12 0H12" stroke="#412414" stroke-width="1.8"/><path d="M-11.7 -.15H11.7" stroke="#d09958" stroke-width=".86"/><path d="M-11 -.45v.9M11 -.45v.9" stroke="#814627" stroke-width="1"/></g>
+<g id="m7-grasp" stroke="#613920" stroke-width=".33" fill="#e1a26f"><path d="M-1.55 -.55q1.5-1.6 3-.2l-.25 1.4q-1.25 1.25-2.6.2z"/><path d="M-.5 -.35v1.45M.4 -.5v1.5"/></g>
+<g id="m7-masterRod"><use href="#m7-p10" x="374" y="212"/><use href="#m7-wood" transform="translate(360 201) rotate(-26)"/><use href="#m7-grasp" transform="translate(360 201) rotate(-26)"/></g>
+<g id="m7-unarmed"><use href="#m7-masterRod"/><use href="#m7-p0" x="302" y="248"/></g>
+<g id="m7-demo"><use href="#m7-p11" x="374" y="212"/><use href="#m7-wood" transform="translate(375.7 199.5) rotate(75)"/><use href="#m7-grasp" x="376" y="201"/><use href="#m7-grasp" x="374.4" y="196"/><use href="#m7-p0" x="302" y="248"/></g>
+<g id="m7-grip"><use href="#m7-p10" x="374" y="212"/><use href="#m7-p1" x="338" y="230"/><use href="#m7-wood" transform="translate(356.75 199.65) rotate(22)"/><use href="#m7-grasp" transform="translate(353.6 198.4) rotate(22)"/><use href="#m7-grasp" transform="translate(360 201) rotate(22)"/></g>
+<g id="m7-take"><use href="#m7-p12" x="374" y="212"/><use href="#m7-p7" x="338" y="230"/></g>
+<g id="m7-return"><use href="#m7-p10" x="374" y="212"/><use href="#m7-p4" x="343.6" y="218.5"/><use href="#m7-grasp" transform="translate(359.4 201.6) rotate(-20)"/></g>
+<g id="m7-clear"><use href="#m7-masterRod"/><use href="#m7-p0" x="302" y="248"/></g>
+<g id="m7-ask"><use href="#m7-pole"/><use href="#m7-light" x="239" y="275"/><use href="#m7-p0" x="193" y="321"/></g>
+<g id="m7-decline"><use href="#m7-pole"/><use href="#m7-light" x="239" y="275"/><use href="#m7-p0" x="193" y="321"/></g>
+<g id="m7-watch"><use href="#m7-pole"/><g transform="translate(239 275)" stroke="#2a1f1d" stroke-linejoin="round" stroke-width="1.2"><path d="M-7 -3 Q-2 2 7 2 M0 0 V6" stroke-width="1.9" fill="none"/><rect x="-5.5" y="6" width="11" height="13" rx="3.6" fill="#785744"/><path d="M-3 6H3M-3 19H3 M0 19v4" stroke-width="2"/><path d="M-2 7q-2 5 0 11M2 7q2 5 0 11" fill="none" stroke="#513f35" stroke-width=".7"/></g><use href="#m7-p0" x="193" y="321"/></g>
+</defs>
+<use href="#m7-lantern2"/>
+</svg>
