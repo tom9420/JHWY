@@ -1,0 +1,182 @@
+点位ID	区	名	类	交互或条件	目标格	操作落脚	资源岗	来源
+OLD00	F2	福州镖局	屋	外观与问路	14,5	14,6	scene_artist	land.js -5,-5
+OLD01	F1	南街布庄	屋	外观与问路	5,4	5,5	scene_artist	land.js -9,2
+OLD02	TEA	春来茶楼	屋	茶楼内景	5,4	5,5	scene_artist	land.js 9,-3
+OLD03	F3	沈宅	屋	外观与问路	5,4	5,5	scene_artist	land.js 3,-9
+OLD04	F4	回春堂	屋	E26	16,13	16,12	scene_artist	land.js 3,9
+OLD05	F4B	鞍铺	屋	E11	2,6	3,6	scene_artist	land.js -11,-8
+OLD06	F1	南货店	屋	外观与问路	15,4	15,5	scene_artist	land.js 10,7
+OLD07	F1	果摊	物	调查	20,4	20,5	scene_artist	land.js 2,-5
+OLD08	F2	小茶摊	物	调查	19,11	19,12	scene_artist	land.js -2,5
+OLD09	F5	货箱	物	调查	5,4	5,5	scene_artist	land.js -5,3
+OLD10	F1	街心井	物	调查	25,4	25,5	scene_artist	land.js 7,3
+OLD11	F2	陆镖师	人	旧回单非主线	16,6	16,7	character_artist	land.js -2,-2
+OLD12	F1	布庄掌柜	人	日常交谈	5,8	5,9	character_artist	land.js -5,2
+OLD13	F1	小禾	人	日常交谈	10,8	10,9	character_artist	land.js 1,-3
+OLD14	MED	药师	人	日常交谈	5,4	5,5	character_artist	land.js 1,4
+OLD15	F2	行脚客	人	日常交谈	20,4	20,5	character_artist	land.js 6,-2
+OLD16	TEA	茶博士	人	日常交谈	10,4	10,5	character_artist	land.js -1,4
+OLD17	V1	水碓房	屋	E30	17,6	17,7	scene_artist	land.js -23,-3
+OLD18	V1	稻香居	屋	外观与问路	10,4	10,5	scene_artist	land.js -24,4
+OLD19	V1	村塾	屋	外观与问路	15,4	15,5	scene_artist	land.js -17,4
+OLD20	V1	村井	物	调查	20,4	20,5	scene_artist	land.js -18,-3
+OLD21	V1	里正	人	日常交谈	25,4	25,5	character_artist	land.js -21,2
+OLD22	MILL	碓工	人	日常交谈	5,4	5,5	character_artist	land.js -23,-1
+OLD23	V1	阿穗	人	日常交谈	5,8	5,9	character_artist	land.js -18,2
+OLD24	M1	山路牌	物	调查	5,4	5,5	scene_artist	land.js -20,-8
+OLD25	M1	石灯	物	调查	10,4	10,5	scene_artist	land.js -22,-13
+OLD26	N1	竹隐寺	屋	外观与问路	5,4	5,5	scene_artist	land.js -23,-20
+OLD27	N1	知客僧	人	日常交谈	10,4	10,5	character_artist	land.js -19,-18
+OLD28	M1	风鸣洞	物	H02外岩	15,4	15,5	scene_artist	land.js -27,-25
+OLD29	M1	石缝白花	物	调查	20,4	20,5	scene_artist	land.js -24,-22
+OLD30	M1	建宁道碑	物	建宁问路	25,4	25,5	scene_artist	land.js -12,-19
+OLD31	N1	樵夫	人	日常交谈	15,4	15,5	character_artist	land.js -8,-17
+OLD32	N1	杉木场	屋	外观与问路	20,4	20,5	scene_artist	land.js -3,-22
+OLD33	N1	守林屋	屋	外观与问路	25,4	25,5	scene_artist	land.js 4,-19
+OLD34	N1	木匠	人	杉场日程	5,8	5,9	character_artist	land.js -2,-19
+OLD35	N1	松木箱	物	调查	10,8	10,9	scene_artist	land.js 2,-16
+OLD36	S1	茶寮	屋	外观与问路	5,4	5,5	scene_artist	land.js -23,15
+OLD37	S1	焙茶院	屋	外观与问路	10,4	10,5	scene_artist	land.js -16,20
+OLD38	S1	采茶女	人	日常交谈	15,4	15,5	character_artist	land.js -21,16
+OLD39	S1	春茶	物	调查	20,4	20,5	scene_artist	land.js -17,16
+OLD40	S1	旧茶篓	物	调查	25,4	25,5	scene_artist	land.js -13,20
+OLD41	P1	榕下驿	屋	外观与问路	5,4	5,5	scene_artist	land.js -3,15
+OLD42	P1	南街脚店	屋	F02指路	10,4	10,5	scene_artist	land.js 4,21
+OLD43	P1	驿卒	人	日常交谈	15,4	15,5	character_artist	land.js 2,16
+OLD44	P1	店小二	人	日常交谈	20,4	20,5	character_artist	land.js -2,19
+OLD45	P1	南驿道	物	调查	25,4	25,5	scene_artist	land.js 0,23
+OLD46	P1	百年榕	物	调查	5,8	5,9	scene_artist	land.js -5,19
+OLD47	D1	双柳渡	屋	外观与问路	5,4	5,5	scene_artist	land.js 23,-4
+OLD48	D1	船行	屋	外观与问路	10,4	10,5	scene_artist	land.js 27,3
+OLD49	D1	渔舍	屋	外观与问路	15,4	15,5	scene_artist	land.js 26,10
+OLD50	D1	船公	人	日常交谈	20,4	20,5	character_artist	land.js 21,1
+OLD51	D1	阿蘅	人	日常交谈	25,4	25,5	character_artist	land.js 24,2
+OLD52	D1	乌篷船	物	调查	5,8	5,9	scene_artist	land.js 17,6
+OLD53	D1	船牌	物	调查	10,8	10,9	scene_artist	land.js 21,5
+OLD54	L1	老渔翁	人	日常交谈	5,4	5,5	character_artist	land.js 21,16
+OLD55	L1	芦花滩	物	调查	10,4	10,5	scene_artist	land.js 20,20
+OLD56	L1	搁浅渔舟	物	调查	15,4	15,5	scene_artist	land.js 17,21
+OLD57	L1	东岭道	物	调查	20,4	20,5	scene_artist	land.js 26,18
+OLD58	F4	东桥	物	调查	5,4	5,5	scene_artist	land.js 11,2
+OLD59	L1	木桥	物	调查	25,4	25,5	scene_artist	land.js 11,20
+OLD60	F1	旧书摊	物	调查	15,8	15,9	scene_artist	land.js -10,-4
+OLD61	F2	小车	物	调查	25,4	25,5	scene_artist	land.js 6,-6
+OLD62	T1	封口陶罐	物	调查	5,4	5,5	scene_artist	land.js 6,1
+OLD63	F1	晒布架	物	调查	20,8	20,9	scene_artist	land.js -24,1
+OLD64	V1	草垛	物	调查	10,8	10,9	scene_artist	land.js -17,-2
+OLD65	S1	茶筐	物	调查	5,8	5,9	scene_artist	land.js -23,17
+OLD66	N1	山塔	物	调查	15,8	15,9	scene_artist	land.js -17,-22
+OLD67	M1	山神龛	物	调查	5,8	5,9	scene_artist	land.js -3,-11
+OLD68	P1	客车	物	调查	10,8	10,9	scene_artist	land.js 4,15
+OLD69	D1	鱼篓旁的酒坛	物	调查	15,8	15,9	scene_artist	land.js 24,-2
+OLD70	D1	渡灯	物	调查	20,8	20,9	scene_artist	land.js 20,3
+OLD71	D1	晒网架	物	调查	25,8	25,9	scene_artist	land.js 26,15
+OLD72	F1	南坊牌楼	物	调查	25,8	25,9	scene_artist	land.js 0,10
+OLD73	M1	残碑	物	调查	10,8	10,9	scene_artist	land.js -18,-11
+OLD74	IRON	铁砧	物	调查	5,4	5,5	scene_artist	land.js -8,-2
+OLD75	F5	鱼摊	物	调查	15,4	15,5	scene_artist	land.js 21,-2
+OLD76	F3	草料车	物	调查	10,4	10,5	scene_artist	land.js -18,3
+OLD77	M1	洞旁木箱	物	X待启用	15,8	15,9	scene_artist	land.js -25,-24
+OLD78	F5	河岸木箱	物	调查	20,4	20,5	scene_artist	land.js 24,12
+OLD79	S1	茶山木箱	物	调查	10,8	10,9	scene_artist	land.js -17,11
+OLD80	S1	赤芍	物	调查	15,8	15,9	scene_artist	land.js -16,-10
+OLD81	M1	野山参	物	调查	20,8	20,9	scene_artist	land.js 8,10
+OLD82	S1	苎麻	物	调查	20,8	20,9	scene_artist	land.js -14,6
+OLD83	F4B	赤铜矿	物	桥基采集	5,4	5,5	scene_artist	land.js -11,-19
+OLD84	N1	杉木堆	物	调查	20,8	20,9	scene_artist	land.js -4,-18
+OLD85	F1	点心摊	物	调查	5,12	5,13	scene_artist	land.js 4,-2
+OLD86	F2	茶桌	物	调查	5,8	5,9	scene_artist	land.js 6,-4
+OLD87	M1	竹间奇石	物	调查	25,8	25,9	scene_artist	land.js -11,5
+OLD88	F4	练功桩	物	调查	13,4	13,5	scene_artist	land.js -4,-2
+OLD89	F1	糕点师傅	人	日常交谈	10,12	10,13	character_artist	land.js 4,-1
+OLD90	F5	卖鱼郎	人	日常交谈	25,4	25,5	character_artist	land.js 22,-1
+OLD91	IRON	铁匠	人	日常交谈	10,4	10,5	character_artist	land.js -6,0
+OLD92	F1	织娘	人	日常交谈	15,12	15,13	character_artist	land.js -15,5
+OLD93	N1	行脚僧	人	日常交谈	25,8	25,9	character_artist	land.js -16,-13
+OLD94	P1	赶车人	人	日常交谈	15,8	15,9	character_artist	land.js 5,18
+OLD95	F1	祈愿榕	物	调查	20,12	20,13	scene_artist	land.js -4,6
+OLD96	F5	荷池	物	调查	5,8	5,9	scene_artist	land.js 5,5
+OLD97	F6	藤架	物	调查	5,4	5,5	scene_artist	land.js 0,-6
+F1-01	F1	客店	屋	E10	11,4	11,5	scene_artist	R5
+F1-02	F1	春来茶楼入口	屋	E29	23,10	22,10	scene_artist	R5
+F1-03	F1	掌柜	人	A01	12,5	12,6	character_artist	R5
+F1-04	F1	回帖桌	物	F02	6,14	6,15	scene_artist	R5
+F1-05	F1	归来脚夫	人	F02	7,14	7,15	character_artist	R5
+F1-06	F1	染布路牌	物	J03	5,11	6,11	scene_artist	R5
+INN-01	INN	行囊	物	A01	5,4	5,5	scene_artist	R5
+INN-02	INN	床铺	物	候时	10,4	10,5	scene_artist	R5
+INN-03	INN	店家	人	A07	15,4	15,5	character_artist	R5
+F2-01	F2	歪筐	物	A02	12,8	12,9	scene_artist	R5
+F2-02	F2	卖饼孩子	人	A02	11,8	11,9	character_artist	R5
+F2-03	F2	石狮	物	A02	13,6	13,7	scene_artist	R5
+F2-04	F2	灯架	物	A03	14,10	14,11	scene_artist	R5
+F2-05	F2	脚夫	人	A03	14,7	14,8	character_artist	R5
+F2-06	F2	更夫	人	A04	18,7	18,8	character_artist	R5
+F2-07	F2	摊主	人	次晨	19,13	19,14	character_artist	R5
+F2-08	F2	茶棚凳	物	候时	21,12	21,13	scene_artist	R5
+F3-01	F3	外厩	屋	A05	15,4	15,5	scene_artist	R5
+F3-02	F3	旧槽沿	物	F03	12,6	12,7	scene_artist	R5
+F3-03	F3	槽背水迹	物	A05	13,6	13,7	scene_artist	R5
+F3-04	F3	马夫	人	A06	11,6	11,7	character_artist	R5
+F3-05	F3	看门人	人	A06	10,8	10,9	character_artist	R5
+F3-06	F3	修槽木匠	人	F03	15,8	15,9	character_artist	R5
+F3-07	F3	惊马	物	A1	18,10	18,11	scene_artist	R5
+F3-08	F3	阿芦	人	A1	19,10	19,11	character_artist	R5
+F4-01	F4	武馆	屋	E25	10,3	10,4	scene_artist	R5
+F4-02	F4	铁铺	屋	E27	17,3	17,4	scene_artist	R5
+F4-03	F4	袖钩	物	J02	18,10	18,11	scene_artist	R5
+F4-04	F4	草市孩子	人	J02	19,10	19,11	character_artist	R5
+F4-05	F4	阿芦	人	未相识	8,9	8,10	character_artist	R5
+F4-06	F4	领马签	物	第一副印	9,9	9,10	scene_artist	R5
+F4-07	F4	陶九娘	人	第一副印	10,9	10,10	character_artist	R5
+F4-08	F4	徐把式	人	借招	12,5	12,6	character_artist	R5
+F4-09	F4	桥拱	物	J03	4,11	4,12	scene_artist	R5
+HALL-01	HALL	试桩教头	人	首课	5,4	5,5	character_artist	R5
+HALL-02	HALL	兵器架	物	KIT	10,4	10,5	scene_artist	R5
+HALL-03	HALL	拳师	人	首课	15,4	15,5	character_artist	R5
+MED-01	MED	担架	物	J02	10,4	10,5	scene_artist	R5
+MED-02	MED	药箱	物	治伤	15,4	15,5	scene_artist	R5
+SHOP-01	SHOP	梅嫂	人	F01	5,4	5,5	character_artist	R5
+SHOP-02	SHOP	退架	物	F01	10,4	10,5	scene_artist	R5
+SHOP-03	SHOP	店主	人	F01	15,4	15,5	character_artist	R5
+SHOP-04	SHOP	交割单	物	F01	20,4	20,5	scene_artist	R5
+F4B-01	F4B	桥墩	物	H01	10,4	10,5	scene_artist	R5
+F4B-02	F4B	施姨	人	H01	8,6	8,7	character_artist	R5
+F4B-03	F4B	桥基碎铁	物	采集	20,4	20,5	scene_artist	R5
+F5-01	F5	船家	人	暗号	10,8	10,9	character_artist	R5
+F5-02	F5	系船环	物	H01	12,9	12,10	scene_artist	R5
+F5-03	F5	河边棍客	人	普通战	20,8	20,9	character_artist	R5
+F5-04	F5	缆绳	物	Q05	11,9	11,10	scene_artist	R5
+F5-05	F5	茶仓	屋	E06	11,3	11,4	scene_artist	R5
+F5-06	F5	石拱牌	物	J03	5,12	5,13	scene_artist	R5
+F6-01	F6	货主	人	夜市	10,4	10,5	character_artist	R5
+F6-02	F6	报价牌	物	夜市	15,4	15,5	scene_artist	R5
+HM01-01	HM01	徒弟	人	H01	10,5	10,6	character_artist	R5
+HM01-02	HM01	空船	物	H01	11,5	11,6	scene_artist	R5
+HM01-03	HM01	内闩	物	E09	16,5	15,5	scene_artist	R5
+V1-01	V1	晒纸架	物	Q04	15,8	15,9	scene_artist	R5
+V1-02	V1	纸匠	人	Q04	20,8	20,9	character_artist	R5
+V1-03	V1	老渡客	人	Q05	25,8	25,9	character_artist	R5
+V1-04	V1	纸样	物	H02	5,12	5,13	scene_artist	R5
+T1-01	T1	林间酒铺	屋	E28	8,5	8,6	scene_artist	R5
+T1-02	T1	票板	物	Q04	10,4	10,5	scene_artist	R5
+T1-03	T1	旧票	物	H02	15,4	15,5	scene_artist	R5
+WINE-01	WINE	酒家	人	Q04	5,4	5,5	character_artist	R5
+M1-01	M1	旧界碑	物	H02	5,12	5,13	scene_artist	R5
+M1-02	M1	侧壁	物	H02	10,12	10,13	scene_artist	R5
+M1-03	M1	许婆	人	H02	15,12	15,13	character_artist	R5
+HM02-01	HM02	石灯	物	H02	5,4	5,5	scene_artist	R5
+HM02-02	HM02	隐名碑	物	H02	7,4	7,5	scene_artist	R5
+HM02-03	HM02	许婆	人	见后	9,5	9,6	character_artist	R5
+D1-01	D1	潮尺	物	Q05	5,12	5,13	scene_artist	R5
+D1-02	D1	下船梯	物	Q05	10,12	10,13	scene_artist	R5
+D1-03	D1	缆柱	物	Q05	15,12	15,13	scene_artist	R5
+D1-04	D1	老渡客	人	Q05	20,12	20,13	character_artist	R5
+P1-01	P1	建宁路引	物	A07	20,8	20,9	scene_artist	R5
+F1-07	F1	客店茶棚	屋	免费候时	14,4	14,5	scene_artist	R5
+F1-08	F1	西行脚店	屋	F02	6,12	6,13	scene_artist	R5
+F1-09	F1	挑夫	人	Q04	8,13	8,14	character_artist	R5
+HM01-04	HM01	施姨	人	H01入洞至结案	6,7	6,8	character_artist	R5
+F2-09	F2	递灯站位	标	A03选递灯后	14,8	14,8	scene_artist	R5
+M1-04	M1	义桥	物	Q04	13,11	13,12	scene_artist	R5
+F1-10	F1	菜巷口	物	J03省时	4,9	4,10	scene_artist	R5
