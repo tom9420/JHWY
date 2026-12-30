@@ -114,7 +114,7 @@ function townLife({$,M,seen,save,visit,go,position,halt,dirty,raw}){
  function enter(o){focus=o;seen.add(o.name);sync();if(rooms[o.name]){room=o;close();refresh()}else{refresh();inspect(o.name,o.desc)}}
  function leave(){
   close();const door=room;room=focus=null;refresh();
-  if(door){const [x,y]=position();const out=M.dirs.map(([a,b])=>[x+a,y+b]).find(p=>M.open.has(M.key(...p)));if(out)go(out)}
+  if(door)go(door.exit)
  }
  function refresh(){
   const root=$('here');root.replaceChildren();
@@ -138,5 +138,5 @@ function townLife({$,M,seen,save,visit,go,position,halt,dirty,raw}){
  $('bag').onclick=bagUI;$('tasks').onclick=tasks;
  $('profile').onclick=()=>panel('行旅','体力 '+s.hp+'/100　历练 '+s.skill+'\n铜钱 '+s.coin+' 文　办完委托 '+quests.filter(q=>!target(q)).length+' 件');
  $('journal').onclick=()=>panel('经历',s.log.slice(0,10).join('\n')||'尚无记事。');
- return {s,redirect,arrive,enter,refresh,close,stopped,sync,tasks,target,quests,leave,indoor:()=>!!room}
+ return {s,redirect,arrive,enter,refresh,close,stopped,sync,tasks,target,quests,leave,indoor:()=>!!room,roomName:()=>room?.name||'',occupants:()=>room?[...rooms[room.name]]:[]}
 }

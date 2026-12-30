@@ -5,12 +5,13 @@ function skin(images){
   c.width=size||w;c.height=size||h;
   const g=c.getContext('2d');
   g.imageSmoothingQuality='high';
+  if(img===images[7])g.filter=name==='railArt'?'saturate(.59) brightness(.93)':name==='foot'||name==='bar'?'saturate(.45) brightness(.74)':'saturate(.65)';
   g.drawImage(img,x,y,w,h,0,0,c.width,c.height);
   root.setProperty('--'+name,'url('+c.toDataURL()+')')
  }
  for(const [name,x,y,w,h] of [
-  ['railArt',6,7,390,1006],['bar',410,28,1100,136],['foot',396,191,1125,161],
-  ['paper',397,373,1112,96],['red',400,487,1109,101],['jade',400,606,1109,102],['scroll',400,722,1108,291]
+  ['railArt',6,7,390,1006],['bar',460,39,1000,113],['foot',445,199,1010,124],
+  ['paper',460,382,982,77],['red',400,487,1109,101],['jade',400,606,1109,102],['scroll',400,722,1108,291]
  ])region(name,images[7],x,y,w,h);
  for(let i=0;i<16;i++){
   const j=i>>2,top=[0,305,607,916,1241];

@@ -9,7 +9,8 @@ button:hover{filter:brightness(1.12)}button:active{transform:translateY(1px);fil
 #stats{top:-.6vh;height:calc(var(--head) + 1.6vh);font-size:1.03em}
 #dock{bottom:-.5vh;height:calc(var(--base) + 1.1vh);background-image:var(--foot)}
 #dock button,#stats span,#track,#title{display:flex;align-items:center;gap:.45em}
-#dock button{background:none;line-height:1.12;padding:0;color:#ffdf99;font-size:1.1em;text-shadow:1px 2px 3px black}
+#dock button{background:none;line-height:1.06;padding:0;color:#f7dfa8;font-size:1.03em;text-shadow:1px 2px 3px black}
+@media(min-width:880px) and (min-height:530px){#dock button{writing-mode:vertical-rl;flex-direction:column-reverse;letter-spacing:.13em}#dock button::before{writing-mode:horizontal-tb;height:min(4.6vw,7vh)}}
 #dock button::before,#stats span::before,#track::before,#here span,#title::before{content:"";display:inline-block;width:1.7em;aspect-ratio:1;background:var(--icon) center/contain no-repeat;filter:drop-shadow(1px 2px 1px #16090477)}
 #dock button::before{width:min(4.6vw,7vh)}
 #hp{--icon:var(--i6);color:#c2f39b}#cash{--icon:var(--i7)}#level{--icon:var(--i8);color:#ffda7a}
@@ -22,7 +23,7 @@ small{display:block;font-size:.74em;color:#624121}
 #here,#menu,#talk{overflow:auto;scrollbar-width:thin;scrollbar-color:#946639 transparent}
 #here *,#here,#menu,#menu *,#talk,#talk *{touch-action:pan-y}
 #here button{width:100%;display:flex;align-items:center;justify-content:start;gap:.36em;background-image:var(--paper);text-shadow:none;color:#472512;padding:.44em 8%;margin-bottom:.14em;white-space:nowrap}
-#here button.hot{background-image:var(--red);color:#ffedb1}
+#here button.hot{background-image:var(--jade);color:#ffedb1}
 #here span{font-size:0;width:24%;flex-shrink:0}
 [data-kind=屋]{--icon:var(--i9)}[data-kind=人]{--icon:var(--i10)}[data-kind=物]{--icon:var(--i11)}[data-kind=出]{--icon:var(--i12)}[data-kind=地]{--icon:var(--i13)}
 #stop{background-image:var(--red)}

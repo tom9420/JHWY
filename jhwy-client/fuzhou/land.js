@@ -46,19 +46,23 @@ for(let x=-51;x<=49;x++)for(let y=-47;y<=44;y++){
  const a=Math.abs(x),b=Math.abs(y),r=noise(x,y);
  const town=a<=10&&b<=10;
  const trail=onPath(x,y);
- // The guild forecourt steps down to a narrow market lane.
+ // One stone course per lane. Outside the gates the same route runs on earth.
  const city=town&&(
-   distance(x,y,[-8,0],[-5,1])<.9||distance(x,y,[-5,1],[-3,0])<1||distance(x,y,[-3,0],[1,-1])<1.42||
-   distance(x,y,[1,-1],[3,0])<.94||distance(x,y,[3,0],[5,0])<.8||distance(x,y,[5,0],[10,0])<1||
-   distance(x,y,[-3,-3],[0,0])<1.52||distance(x,y,[-1,-7],[-1,-4])<.8||distance(x,y,[-1,-4],[1,-2])<.8||
-   distance(x,y,[1,0],[-1,5])<.91||distance(x,y,[-1,5],[1,9])<1.04||
-   distance(x,y,[-6,1],[-6,4])<.78||distance(x,y,[-1,5],[-5,4])<.76||
-   distance(x,y,[5,-5],[5,0])<.78||distance(x,y,[6,1],[7,6])<.68);
+  y===0&&x>=-8&&x<=9 || y===1&&x>=-7&&x<=-4 ||
+  x===0&&y>=-5&&y<=10 || y===-5&&x>=-1&&x<=5 ||
+  x===-1&&y>=-7&&y<=-5 || x===5&&y>=-8&&y<=0 ||
+  y===-1&&x>=-3&&x<=0 || y===-2&&x>=-3&&x<=-1 ||
+  x===-6&&y>=1&&y<=4 || y===3&&x>=-7&&x<=-6 ||
+  y===5&&x>=0&&x<=2 || x===2&&y>=3&&y<=5 ||
+  y===3&&x>=0&&x<=6 || x===7&&y>=0&&y<=9 ||
+  y===9&&x>=7&&x<=11 || x===5&&y>=8&&y<=10 ||
+  y===8&&x>=5&&x<=7 || x===9&&y>=-1&&y<=0);
  const water=river(x,y)||creek(x,y);
- let type=water?'water':city?'stone':town&&a<8&&b<8?'grass':trail?'soil':'grass';
+ let type=water?'water':city?'stone':trail&&(!town||x<-8||x>9||y<-7||y>9)?'soil':'grass';
  if(water&&x>=12&&x<=20&&(b<=1||Math.abs(y-18)<=1))type='deck';
  if(x>=17&&x<=21&&y>=3&&y<=4)type='deck';
- const accessible=type!=='water'&&(town||trail||areas.some(([n,u,v],j)=>near(x,y,u,v,[11,7,6,3,7,7,6,7,7,3,0,0][j]))||type==='deck');
+ const forecourt=x===11&&y>=8&&y<=9||x===5&&y===23||x===28&&y===5||x>=22&&x<=27&&y===11||x>=23&&x<=27&&y===12;
+ const accessible=type!=='water'&&(forecourt||town||trail||areas.some(([n,u,v],j)=>near(x,y,u,v,[11,7,6,3,7,7,6,7,7,3,0,0][j]))||type==='deck');
  if(accessible)open.add(key(x,y));
  if(type==='stone'||type==='soil'||type==='deck')roads.add(key(x,y));
  tiles.push({x,y,type,r,accessible,base:P(x,y)});
@@ -141,13 +145,13 @@ detail(11,4,15,154,'客车','车夫歇脚去了，车辕上晾着两件蓑衣。
 detail(6,24,-2,76,'鱼篓旁的酒坛','船工用细绳在罐颈系了个双结。');
 detail(8,20,3,82,'渡灯','夜归的船只循灯靠岸。');
 detail(10,26,15,138,'晒网架','一张新网挂在杆子上，旧网却不见了。');
-for(const [x,y] of [[-5,-2],[-2,-5],[8,-2],[1,8],[-8,4],[-1,13],[12,-2],[20,-3]])detail(8,x,y,87);
-for(const [x,y] of [[-26,3],[-25,3],[-18,6],[-17,6],[-24,19],[-23,19],[-22,19],[2,-22],[3,-22],[4,-22]])detail(4,x,y,93);
-for(const [x,y] of [[-19,-4],[-19,-3],[-16,14],[-16,15],[25,5],[25,6],[25,7],[6,19],[6,20]])detail(5,x,y,93);
-for(const [i,x,y,w] of [[0,-4,9,245],[1,-6,6,189],[4,5,-8,147],[2,10,-7,199],[0,-10,-5,178],[7,-2,-6,68],[4,-17,-4,167],[2,-25,1,190],[3,-18,-20,194],[1,-23,-16,193],[0,-18,22,199],[2,21,-4,192],[2,20,8,185],[2,20,13,163],[4,5,16,170],[3,5,-15,175],[3,-3,-15,159]])prop(i,x,y,w);
+for(const [x,y] of [[-5,-2],[-2,-5],[8,-2],[-8,4],[-1,13],[12,-2],[20,-3]])detail(8,x,y,87);
+for(const [x,y] of [[-26,3],[-25,3],[-19,6],[-18,6],[-24,19],[-23,19],[-22,19],[2,-22],[3,-22],[4,-22]])detail(4,x,y,93);
+for(const [x,y] of [[-19,-4],[-19,-3],[-16,14],[-16,15],[25,3],[25,4],[6,19],[6,20]])detail(5,x,y,93);
+for(const [i,x,y,w] of [[0,-7,10,204],[1,-8,7,166],[4,1,-11,133],[2,10,-7,199],[0,-13,-4,178],[4,-17,-4,167],[2,-25,1,190],[3,-18,-20,194],[1,-23,-16,193],[0,-18,22,199],[2,21,-4,192],[2,20,8,185],[2,20,13,163],[4,5,16,170],[3,5,-15,175],[3,-3,-15,159]])prop(i,x,y,w);
 const extra=(i,x,y,w,name,desc)=>add(5,i,x,y,w,name,desc);
-for(const [x,y] of [[-9,-7],[-8,-7],[2,11],[3,11],[4,11],[5,11],[6,11],[24,-6],[25,-6],[26,-6]])extra(0,x,y,113);
-for(const [x,y] of [[-10,-6],[-10,-5],[1,10],[1,9],[1,8],[28,4],[28,3],[28,2]])extra(1,x,y,108);
+for(const [x,y] of [[-8,-7],[-7,-7],[1,11],[2,11],[3,11],[4,11],[5,11],[6,11],[24,-6],[25,-6],[26,-6],[27,-6],[28,-6]])extra(0,x,y,113);
+for(const [x,y] of [[-8,-6],[-8,-5],[1,10],[1,9],[1,8],[28,-5],[28,-4],[28,-3]])extra(1,x,y,108);
 extra(2,0,10,196,'南坊牌楼','柱上刻着各家脚店的字号。');
 extra(3,-18,-11,94,'残碑','碑身有半片莲叶，与寺前石灯一脉相承。');
 extra(4,-8,-2,120,'铁砧','火星尚温，砧下压着半块矿石。');
@@ -182,10 +186,48 @@ add(6,4,6,7,172);
 add(6,7,-8,0,176);
 prop(4,-6,-9,162);
 prop(2,-4,-10,218);
-prop(4,9,6,166);
-prop(1,-10,1,148);
+prop(4,8,6,120);
+prop(1,-12,1,148);
 prop(4,-2,7,91);
 prop(4,8,1,105);
+// Explicit threshold and one-step outward tile in projected map coordinates.
+const doors={
+ '福州镖局':[-3,-3,-3,-2],'南街布庄':[-8,3,-7,3],'春来茶楼':[10,-2,10,-1],
+ '沈宅':[4,-8,5,-8],'回春堂':[4,10,5,10],'鞍铺':[-10,-7,-9,-7],
+ '南货店':[11,8,11,9],'水碓房':[-22,-2,-21,-2],'稻香居':[-23,5,-22,5],
+ '村塾':[-16,5,-16,6],'竹隐寺':[-22,-19,-21,-19],'杉木场':[-2,-21,-1,-21],
+ '守林屋':[5,-18,5,-17],'茶寮':[-22,16,-22,17],'焙茶院':[-15,21,-14,21],
+ '榕下驿':[-2,16,-1,16],'南街脚店':[5,22,5,23],'双柳渡':[24,-3,25,-3],
+ '船行':[28,4,28,5],'渔舍':[27,11,27,12]
+};
+const gates=[[-8,0,1,0],[0,10,0,1]],protectedTiles=new Set();
+function gateAt(u,v,pos){
+ for(const [x,y,dx,dy] of gates){
+  const [a,b]=P(x,y);
+  if(Math.abs(u-a)>26||v<b-63||v>b+9)continue;
+  const side=(pos[0]-x)*dx+(pos[1]-y)*dy>0?-1:1;
+  return [x+dx*side,y+dy*side]
+ }
+ return null
+}
+const terrain=new Map(tiles.map(t=>[key(t.x,t.y),t]));
+function pave(x,y,type){
+ const k=key(x,y),t=terrain.get(k);
+ if(!t.accessible||t.type==='water')throw Error('Invalid access '+k);
+ t.type=type;open.add(k);roads.add(k);protectedTiles.add(k)
+}
+for(const [x,y,dx,dy] of gates){
+ for(const side of [-1,1])open.delete(key(x+side*dy,y+side*dx));
+ for(const side of [-1,0,1])pave(x+dx*side,y+dy*side, x+dx*side<-8||y+dy*side>10?'soil':'stone')
+}
+for(const o of stops.filter(o=>o.t===0)){
+ const [x,y,a,b]=doors[o.name];
+ o.to=[x,y];o.exit=[a,b];
+ if(!open.has(key(a,b))||objects.some(n=>n!==o&&n.x===x&&n.y===y))throw Error('Blocked door '+o.name);
+ pave(x,y,'stone');pave(a,b,Math.max(Math.abs(a),Math.abs(b))<=10?'stone':'soil')
+}
+for(let x=23;x<=26;x++)pave(x,12,'soil');
+for(let x=24;x<=27;x++)pave(x,5,'soil');
 const occupied=objects.slice();
 for(const t of tiles){
  const {x,y,r,base:[u,v],type}=t;
@@ -198,6 +240,13 @@ for(const t of tiles){
  const w=i===7?63:i===5?175+r*350:i===13?89:113+r*320;
  prop(i,x,y,w)
  }}
+// Low ground covers have no collision. Stop before the canopy obscures a door.
+for(const {x,y,type,r,base:[u,v]} of tiles){
+ if(type!=='grass'||Math.abs(x)>12||Math.abs(y)>12||!open.has(key(x,y))||r>.32)continue;
+ if(occupied.some(o=>Math.abs(u-o.base[0])<o.w*.39&&Math.abs(v-o.base[1])<42))continue;
+ const i=r<.13?0:r<.22?1:3,w=i===0?78:47;
+ objects.push({t:4,i,x,y,w,base:[u,v]})
+}
 const dirs=[[0,-1],[1,0],[0,1],[-1,0]];
 function bfs(start){
  const q=[start],parents=new Map([[key(...start),null]]);
@@ -209,21 +258,42 @@ function bfs(start){
 }
 const connected=bfs([0,0]);
 for(const k of open)if(!connected.has(k))open.delete(k);
-const cells=[...open].map(k=>k.split(',').map(Number)),reserved=new Set();
+const cells=[...open].map(k=>k.split(',').map(Number)),reserved=new Set(protectedTiles);
+for(const k of protectedTiles)if(!connected.has(k))throw Error('Disconnected approach '+k);
+const people=objects.filter(n=>n.t===2);
 for(const o of stops){
+ if(o.to)continue;
  let best=Infinity;
  for(const p of cells){
   if(reserved.has(key(...p)))continue;
-  const [u,v]=P(...p),cost=(objects.some(n=>n.t===2&&Math.abs(n.base[0]-u)<39&&Math.abs(n.base[1]-v)<65)?150:0)+Math.hypot(u-o.base[0],(v-o.base[1]-20)*1.6)+(v<o.base[1]-5?135:0);
+  const [u,v]=P(...p),cost=(people.some(n=>Math.abs(n.base[0]-u)<39&&Math.abs(n.base[1]-v)<65)?150:0)+Math.hypot(u-o.base[0],(v-o.base[1]-20)*1.6)+(v<o.base[1]-5?135:0);
   if(cost<best){o.to=p;best=cost}
  }
  reserved.add(key(...o.to));
 }
+// Dial's algorithm. Each road step costs two, grass costs five.
 function path(start,end){
- if(!open.has(key(...end)))return null;
- const parents=bfs(start),steps=[];
- for(let p=end;parents.get(key(...p));p=parents.get(key(...p)))steps.push(p);
- return steps.reverse()
+ const from=key(...start),to=key(...end);
+ if(!open.has(to)||!open.has(from))return null;
+ const buckets=[[start]],parents=new Map([[from,null]]),costs=new Map([[from,0]]);
+ for(let cost=0;cost<buckets.length;cost++)for(const p of buckets[cost]||[]){
+  const k=key(...p);
+  if(costs.get(k)!==cost)continue;
+  if(k===to){
+   const steps=[];
+   for(let q=p;q!==start;q=parents.get(key(...q)))steps.push(q);
+   return steps.reverse()
+  }
+  for(const [dx,dy] of dirs){
+   const n=[p[0]+dx,p[1]+dy],next=key(...n);
+   if(!open.has(next))continue;
+   const value=cost+(roads.has(next)?2:5);
+   if((costs.get(next)??Infinity)<=value)continue;
+   parents.set(next,p);costs.set(next,value);
+   (buckets[value]??=[]).push(n)
+  }
+ }
+ return null
 }
-return {P,key,open,path,objects,stops,tiles,zone,byName,dirs,cells}
+return {P,key,open,path,objects,stops,tiles,zone,byName,dirs,cells,gateAt}
 }

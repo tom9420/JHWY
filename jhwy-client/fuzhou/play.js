@@ -6,7 +6,7 @@ const main=new cc.Node('行旅');host.addChild(main);
 for(const o of stops){o.node=new cc.Node(o.name);host.addChild(o.node);o.node.setPosition(...o.base,0)}
 const memory='jhwy.fuzhou.roads.1';
 let raw,life;let pos=[0,0],seen=new Set(),speed=7,paused=false;
-try{const s=JSON.parse(localStorage.getItem(memory));raw=s?.life;if(open.has(key(...s.pos))){pos=s.pos;seen=new Set(s.seen)}}catch{}
+try{const s=JSON.parse(localStorage.getItem(memory));raw=s?.life;seen=new Set(s?.seen);if(s?.pos&&open.has(key(...s.pos)))pos=s.pos}catch{}
 function save(data){try{localStorage.setItem(memory,JSON.stringify({life:data||life?.s||raw,pos,seen:[...seen]}))}catch{}}
 let W,H,S,D,X,Y,clock=0,phase=0,face=0,left=false,steps=[],target=null,near=null,overlay=false,drawn=[],dirty=true,tipUntil=0;
 const types=new Map(tiles.map(t=>[key(t.x,t.y),t.type]));
@@ -92,7 +92,9 @@ function render(){
  const vis=([x,y])=>Math.abs(x-X)<W/2/S+255&&Math.abs(y-Y)<H/2/S+390;
  if(overlay)for(const p of M.cells){let [x,y]=P(...p);if(!vis([x,y]))continue;diamond(c,x,y);c.fillStyle='#1478566e';c.fill();c.strokeStyle='#fef3ce7d';c.lineWidth=1.2;c.stroke()}
  for(let j=0;j<steps.length;j++){const [a,b]=P(...steps[j]);if(vis([a,b])){oval(a,b,6,3.8,'#624727');oval(a,b,4.5,2.6,'#fff3bf')}}
- const visible=objects.concat(posts).filter(o=>vis(o.base)&&(!o.name||life.redirect(o.name)===o.name));visible.push(avatar);visible.sort((a,b)=>a.base[1]-b.base[1]);
+ const room=life.roomName?.(), occupants=life.occupants?.()||[];
+ const visible=objects.concat(posts).filter(o=>vis(o.base)&&(!o.name||(!occupants.includes(o.name)&&life.redirect(o.name)===o.name)));
+ if(!room)visible.push(avatar);visible.sort((a,b)=>a.base[1]-b.base[1]);
  drawn=[];
  for(const o of visible){
   const [u,v]=o.base;
@@ -111,7 +113,10 @@ function render(){
     if(o.name){
      drawn.push([o,b]);
      if(o.t===0&&!fade&&!overlay){
-       c.drawImage(images[8],671,918,215,321,u-14,v-46+2*Math.sin(clock*3),28,42)
+       if(o.name===room){
+         const top=Math.max(Y-H/2/S+5,b[1]-58);
+         c.drawImage(images[8],645,603,295,305,u-30,top,60,60)
+       }else c.drawImage(images[8],671,918,215,321,u+o.w*.22,v-62,21,31)
      }
      if(overlay||target===o){oval(u,b[1]-6,8,8,'#712a18');oval(u,b[1]-6,5,5,'#ffcf68')}
     }
@@ -119,7 +124,7 @@ function render(){
  }
  if(life?.s.night){c.fillStyle='#10153869';c.fillRect(X-W/2/S,Y-H/2/S,W/S,H/S);
  for(const o of visible.filter(o=>o.t===4&&o.i===8)){const [x,y]=o.base;const g=c.createRadialGradient(x,y-50,0,x,y-50,98);g.addColorStop(0,'#ffb848aa');g.addColorStop(1,'#ffb84800');c.fillStyle=g;c.fillRect(x-98,y-148,196,196)}}
- const label=M.zone(...pos)+' <small> '+(pos[0]+32)+' · '+(pos[1]+32)+'</small>';
+ const label=(room||M.zone(...pos))+' <small> '+(pos[0]+32)+' · '+(pos[1]+32)+'</small>';
  if($('place').innerHTML!==label)$('place').innerHTML=label
 }
 const destinations=['福州镖局','南街布庄','回春堂','春来茶楼','水碓房','竹隐寺','风鸣洞','建宁道碑','杉木场','双柳渡','芦花滩','茶寮','榕下驿','南驿道','东岭道'];
@@ -132,7 +137,7 @@ function halt(){
 function go(end,o=null){
  if(!open.has(key(...end))){if(!steps.length)near=null;hint('此处不通，沿路或过桥',1.3);return}
  dismiss();halt();target=o;steps=path(pos,end);
- if(!steps.length){near=o;if(o)life.enter(o);return}
+ if(!steps.length){near=o;if(o)life.enter(o);dirty=true;return}
  $('stop').hidden=false;if(o)hint('前往 · '+o.name+'　'+steps.length+' 格')
 }
 function visit(name){let o=byName.get(life.redirect(name));go(o.to,o)}
@@ -154,6 +159,8 @@ $('layer').onclick=()=>{dirty=true;overlay=!overlay;$('layer').textContent=overl
 cv.onpointerup=e=>{
  if(!$('talk').hidden||!$('menu').hidden){dismiss();return}
  const rect=cv.getBoundingClientRect(),u=(e.clientX-rect.left-W/2)/S+X,v=(e.clientY-rect.top-H/2)/S+Y;
+ const gate=M.gateAt(u,v,pos);
+ if(gate){go(gate);return}
  for(let j=drawn.length-1;j>=0;j--){const [o,[a,b,w,h]]=drawn[j];
  if(Math.abs(u-a-w/2)<(o.t===2?Math.max(15/S,w*.37):w*.41)&&v>b&&v<b+h*.95){if(o===near)life.enter(o);else visit(o.name);return}}
  go([Math.round(u/104+v/52),Math.round(v/52-u/104)])
@@ -179,7 +186,7 @@ function frame(dt){
  if(steps.length){
   phase+=Math.min(.12,dt)*speed;
   while(steps.length&&phase>=1){
-   pos=steps.shift();phase--;if(!steps.length){phase=0;arrived()}else if(target)hint('前往 · '+target.name+'　'+steps.length+' 格')
+   pos=steps.shift();phase--;save();if(!steps.length){phase=0;arrived()}else if(target)hint('前往 · '+target.name+'　'+steps.length+' 格')
   }
  }
  let [x,y]=P(...pos);
