@@ -4,15 +4,15 @@ const $=id=>document.getElementById(id),cv=$('street'),c=cv.getContext('2d',{alp
 const main=new cc.Node('行旅');host.addChild(main);
 for(const o of stops){o.node=new cc.Node(o.name);host.addChild(o.node);o.node.setPosition(...o.base,0)}
 const memory='jhwy.fuzhou.roads.1';
-let pos=[0,0],seen=new Set(),speed=7,paused=false;
-try{const s=JSON.parse(localStorage.getItem(memory));if(open.has(key(...s.pos))){pos=s.pos;seen=new Set(s.seen)}}catch{}
-function save(){try{localStorage.setItem(memory,JSON.stringify({pos,seen:[...seen]}))}catch{}}
+let raw,life;let pos=[0,0],seen=new Set(),speed=7,paused=false;
+try{const s=JSON.parse(localStorage.getItem(memory));raw=s?.life;if(open.has(key(...s.pos))){pos=s.pos;seen=new Set(s.seen)}}catch{}
+function save(data){try{localStorage.setItem(memory,JSON.stringify({life:data||life?.s||raw,pos,seen:[...seen]}))}catch{}}
 let W,H,S,D,X,Y,clock=0,phase=0,face=0,left=false,steps=[],target=null,near=null,overlay=false,drawn=[],dirty=true,tipUntil=0;
 const types=new Map(tiles.map(t=>[key(t.x,t.y),t.type]));
 const terrain=document.createElement('canvas'),tc=terrain.getContext('2d');
 let ox=Infinity,oy=Infinity;
 function fit(){
- W=innerWidth;H=innerHeight;S=Math.max(W/2020,H/1080,Math.min(W/1620,H/890));D=Math.min(2,devicePixelRatio,2450/W);
+ W=cv.clientWidth;H=cv.clientHeight;S=Math.max(W/2020,H/1080,Math.min(W/1620,H/890));D=Math.min(2,devicePixelRatio,2450/W);
  cv.width=W*D;cv.height=H*D;
  terrain.width=Math.ceil(W/S)+620;terrain.height=Math.ceil(H/S)+510;ox=Infinity;dirty=true
 }
@@ -91,7 +91,7 @@ function render(){
  const vis=([x,y])=>Math.abs(x-X)<W/2/S+255&&Math.abs(y-Y)<H/2/S+390;
  if(overlay)for(const p of M.cells){let [x,y]=P(...p);if(!vis([x,y]))continue;diamond(c,x,y);c.fillStyle='#1478566e';c.fill();c.strokeStyle='#fef3ce7d';c.lineWidth=1.2;c.stroke()}
  for(let j=0;j<steps.length;j++){const [a,b]=P(...steps[j]);if(vis([a,b])){oval(a,b,6,3.8,'#624727');oval(a,b,4.5,2.6,'#fff3bf')}}
- const visible=objects.concat(posts).filter(o=>vis(o.base));visible.push(avatar);visible.sort((a,b)=>a.base[1]-b.base[1]);
+ const visible=objects.concat(posts).filter(o=>vis(o.base)&&(!o.name||life.redirect(o.name)===o.name));visible.push(avatar);visible.sort((a,b)=>a.base[1]-b.base[1]);
  drawn=[];
  for(const o of visible){
   const [u,v]=o.base;
@@ -113,70 +113,58 @@ function render(){
     }
   }
  }
+ if(life?.s.night){c.fillStyle='#10153869';c.fillRect(X-W/2/S,Y-H/2/S,W/S,H/S);
+ for(const o of visible.filter(o=>o.t===4&&o.i===8)){const [x,y]=o.base;const g=c.createRadialGradient(x,y-50,0,x,y-50,98);g.addColorStop(0,'#ffb848aa');g.addColorStop(1,'#ffb84800');c.fillStyle=g;c.fillRect(x-98,y-148,196,196)}}
  const label=M.zone(...pos)+' <small> '+(pos[0]+32)+' · '+(pos[1]+32)+'</small>';
  if($('place').innerHTML!==label)$('place').innerHTML=label
 }
-const routes=[
- ['水路回单','陆镖师','船公','船牌','福州镖局'],['山寺风声','知客僧','风鸣洞','石缝白花','竹隐寺'],
- ['水碓停转','里正','水碓房','碓工','木匠','村井'],['雨前茶','采茶女','春茶','茶寮','旧茶篓','榕下驿'],['失网','老渔翁','芦花滩','搁浅渔舟','渔舍']
-];
 const destinations=['福州镖局','南街布庄','回春堂','春来茶楼','水碓房','竹隐寺','风鸣洞','建宁道碑','杉木场','双柳渡','芦花滩','茶寮','榕下驿','南驿道','东岭道'];
 function hint(s,duration=0){$('tip').textContent=s;$('tip').hidden=!s;tipUntil=duration?clock+duration:0}
-let next=null;
-function inspect(o){
- if(!o||steps.length)return;
- seen.add(o.name);save();hint('');$('title').textContent=o.name;$('body').textContent=o.desc;
- let row=routes.find(r=>r.includes(o.name));next=null;
- if(row){next=row.slice(1).find(n=>!seen.has(n));if(!next)$('body').textContent+='　「'+row[0]+'」沿线已访完。'}
- $('lead').hidden=!next;if(next)$('lead').textContent='去找 · '+next;
- $('talk').hidden=false
-}
-function dismiss(){$('talk').hidden=$('menu').hidden=true}
+document.addEventListener('click', e=>{if(steps.length&&e.target.closest('#here,#dock,#place')&&!e.target.closest('#layer')){if(e.target.closest('#here'))e.stopPropagation();halt()}},true);
+function dismiss(){life.close();$('menu').hidden=true}
 function halt(){
- if(phase>=.5&&steps.length)pos=steps[0];steps=[];phase=0;near=target=null;save();$('stop').hidden=true;hint('');dirty=true
+ if(phase>=.5&&steps.length)pos=steps[0];steps=[];phase=0;near=target=null;life.stopped();save();$('stop').hidden=true;hint('');dirty=true
 }
 function go(end,o=null){
  if(!open.has(key(...end))){if(!steps.length)near=null;hint('此处不通，沿路或过桥',1.3);return}
  dismiss();halt();target=o;steps=path(pos,end);
- if(!steps.length){near=o;if(o)inspect(o);return}
+ if(!steps.length){near=o;if(o)life.enter(o);return}
  $('stop').hidden=false;if(o)hint('前往 · '+o.name+'　'+steps.length+' 格')
 }
-function visit(name){let o=byName.get(name);go(o.to,o)}
+function visit(name){let o=byName.get(life.redirect(name));go(o.to,o)}
 function arrived(){
  $('stop').hidden=true;save();near=target;target=null;
- if(near)hint((near.t===2?'交谈':near.t===0?'到访':'查看')+' · '+near.name);
- else hint('')
+ hint('');life.arrive(near)
 }
 function page(i){
  const out=$('list');out.replaceChildren();
  function item(label,fn){let b=document.createElement('button');b.textContent=label;b.onclick=fn;out.append(b)}
- if(i===4)for(const [name,...r] of routes){
- const n=r.find(x=>!seen.has(x));item(name+'　'+r.filter(x=>seen.has(x)).length+'/'+r.length,()=>visit(n||r[0]))
- }else for(const n of i===0?destinations:stops.filter(o=>(o.t===4?1:o.t)===[0,0,2,1][i]).map(o=>o.name))item((seen.has(n)?'✓ ':'')+n,()=>visit(n));
+ if(i===4){life.tasks();return}else for(const n of i===0?destinations:stops.filter(o=>(o.t>=4?1:o.t)===[0,0,2,1][i]).map(o=>o.name))item((seen.has(n)?'✓ ':'')+n,()=>visit(n));
  for(const [j,b] of [...$('group').children].entries())b.className=j===i?'red':''
 }
-for(const [i,t] of ['地标','建筑','人物','物件','寻访'].entries()){const b=document.createElement('button');b.textContent=t;b.onclick=()=>page(i);$('group').append(b)}
+for(const [i,t] of ['地标','建筑','人物','物件'].entries()){const b=document.createElement('button');b.textContent=t;b.onclick=()=>page(i);$('group').append(b)}
 $('book').onclick=$('place').onclick=()=>{dismiss();$('menu').hidden=false;$('count').textContent='已访 '+seen.size+' / '+stops.length+'　·　选地点步行前往';page(0)};
 $('start').onclick=()=>go([0,0]);$('stop').onclick=halt;$('quit').onclick=dismiss;
-$('close').onclick=()=>{dismiss();if(near)hint('再看 · '+near.name)};
-$('lead').onclick=()=>visit(next);$('tip').onclick=()=>{if(near)inspect(near)};
+$('tip').onclick=()=>{if(near)life.enter(near)};
 $('layer').onclick=()=>{dirty=true;overlay=!overlay;$('layer').textContent=overlay?'收起':'边界'};
 cv.onpointerup=e=>{
  if(!$('talk').hidden||!$('menu').hidden){dismiss();return}
- const u=(e.clientX-W/2)/S+X,v=(e.clientY-H/2)/S+Y;
+ const rect=cv.getBoundingClientRect(),u=(e.clientX-rect.left-W/2)/S+X,v=(e.clientY-rect.top-H/2)/S+Y;
  for(let j=drawn.length-1;j>=0;j--){const [o,[a,b,w,h]]=drawn[j];
- if(Math.abs(u-a-w/2)<w*(o.t===2?.37:.41)&&v>b&&v<b+h*.95){if(o===near)inspect(o);else visit(o.name);return}}
+ if(Math.abs(u-a-w/2)<w*(o.t===2?.37:.41)&&v>b&&v<b+h*.95){if(o===near)life.enter(o);else visit(o.name);return}}
  go([Math.round(u/104+v/52),Math.round(v/52-u/104)])
 };
 function keyboard(e){
- if(e.key==='Escape'){dismiss();halt();return}
+ if(e.key==='Escape'){if(!$('talk').hidden||!$('menu').hidden){dismiss();return}halt();return}
  if(!$('talk').hidden||!$('menu').hidden)return;
  if(e.code==='Space'){e.preventDefault();halt();return}
- if(e.key==='Enter'&&near){inspect(near);return}
+ if(e.key==='Enter'&&near){life.enter(near);return}
  const i=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft','w','d','s','a'].indexOf(e.key);
  if(i<0||steps.length&&e.repeat)return;
  const [dx,dy]=M.dirs[i%4];go([pos[0]+dx,pos[1]+dy])
 }
+life=townLife({$,M,seen,save,visit,go,position:()=>pos,halt,dirty:()=>dirty=true,raw});
+life.sync();life.refresh();
 window.addEventListener('keydown',keyboard);
 function frame(dt){
  if(document.hidden)return;
@@ -196,7 +184,7 @@ function frame(dt){
  }
  avatar.base=[x,y];main.setPosition(x,y,0);X=x;Y=y-42;render()
 }
-if(location.hash==='#verify')window.checkMap={M,visit,go,get pos(){return pos},get busy(){return !!steps.length},fast:()=>speed=55,normal:()=>speed=7};
+if(location.hash==='#verify')window.checkMap={life,M,visit,go,get pos(){return pos},get busy(){return !!steps.length},fast:()=>speed=55,normal:()=>speed=7};
 frame(0);
 return {frame,dispose(){window.removeEventListener('resize',fit);window.removeEventListener('keydown',keyboard);delete window.checkMap}}
 }

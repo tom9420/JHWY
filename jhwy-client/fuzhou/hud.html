@@ -11,7 +11,34 @@ button:hover,button:active,.red{background:#853d27}#bar,#actions,#info,#stop{pos
 #talk button{margin-right:6px}#title,#menu b{color:#8c3621;font-size:21px}#group{margin:10px 0 2px}
 #menu p{margin:7px 0;font-size:15px;line-height:1.4}#quit{float:right}
 [hidden]{display:none!important}@media(max-height:500px),(max-width:600px){button{font-size:14px;padding:8px 10px}#bar{top:7px;left:7px}#actions{right:7px;top:7px}#info{bottom:8px}#talk{font-size:16px;padding:12px}#stop{right:6px;bottom:8px}}
-</style><canvas id="street"></canvas><div id="bar"><button id="place"></button></div><div id="actions"><button id="book">行程簿</button><button id="layer">边界</button></div>
-<div id="info"><button id="tip" hidden></button></div><button id="stop" hidden>停步</button>
-<section id="menu" hidden><button id="quit">收起</button><b>福州 · 行程簿</b><p id="count"></p><div id="group"></div><div id="list"></div><p>点选地点沿路前往。点地改道，方向键行走，空格停步。行程自动保存在当前浏览器。</p><button id="start">步行回南街</button></section>
-<section id="talk" hidden><b id="title"></b><p id="body"></p><button class="red" id="lead"></button><button id="close">继续走</button></section>
+body{--rail:clamp(148px,16vw,218px);--base:54px;--head:39px;background:#261a13}
+#street{top:var(--head);height:calc(100% - var(--base) - var(--head));width:calc(100% - var(--rail));box-shadow:inset 0 0 12px #201905}
+#rail,#stats,#dock{position:fixed;background:linear-gradient(95deg,#2d1f18,#473023 55%,#291d17);border:1px solid #785735;color:#efd9ab;display:flex;align-items:center;box-shadow:inset 0 0 0 3px #211711;box-sizing:border-box}
+#rail{top:0;right:0;bottom:0;width:var(--rail);flex-direction:column;padding:10px;gap:7px}
+#stats,#dock{left:0;right:var(--rail);justify-content:space-around}
+#stats{top:0;height:var(--head);font-size:16px;letter-spacing:.06em}
+#dock{bottom:0;height:var(--base);justify-content:center;gap:2vw}
+#dock button{border:none;background:none;box-shadow:none;font-size:18px;padding:7px;color:#f3dcb2}
+#dock button:hover{color:white;text-shadow:0 0 9px #ffe48e}
+#rail #place{width:100%;padding:8px 1px;letter-spacing:0;font-size:18px}
+#place small{display:block;font-size:14px;margin-top:4px}
+#here{width:100%;padding:4px;flex:1;min-height:0;overflow:auto;touch-action:pan-y;background:linear-gradient(100deg,#d0b786,#efdfbb 47%,#ceb487);box-shadow:inset 0 0 15px #604229}
+#here button{width:100%;text-align:left;font-weight:bold;color:#422d1d;background:#f4e7c7aa;box-shadow:0 2px 3px #51361f40;border-color:#ab8d61;border-radius:2px;padding:10px 6px;margin:2px 0;touch-action:pan-y}
+#here button:hover,#here button.hot{background:#ffecc3;color:#983724}
+#here span{display:inline-block;font-size:13px;margin-right:7px;color:#98673a}
+#talk,#info{left:calc((100% - var(--rail))/2);bottom:calc(var(--base) + 10px)}
+#talk{max-width:calc(98% - var(--rail));max-height:calc(95vh - var(--base) - var(--head));overflow:auto}
+#talk,#talk *{touch-action:pan-y}
+#options button{margin:3px;font-size:16px}
+#rail #stop{position:static;width:100%}
+#talk p{white-space:pre-line}
+#menu{z-index:5}#options{display:flex;flex-wrap:wrap}
+#time{letter-spacing:.12em}#info{pointer-events:none}#tip{pointer-events:auto}
+@media(max-height:500px),(max-width:650px){body{--rail:140px;--base:39px;--head:30px}#rail{padding:6px;gap:4px}#rail #place{font-size:16px}#here button{padding:7px 4px}#stats,#dock button,#time{font-size:14px}#dock{gap:1vw}#dock button{padding:5px}#options button{font-size:14px}}
+@media(orientation:portrait){body{--rail:106px}#stats,#dock button{font-size:12px}#here span{display:none}#here button{font-size:13px}#dock{gap:0}#stats{letter-spacing:0}#rail #place{font-size:14px}}
+</style><canvas id="street"></canvas><div id="stats"><span id="hp"></span><span id="cash"></span><span id="level"></span></div>
+<aside id="rail"><button id="place"></button><div id="time"></div><div id="here"></div><button id="stop" hidden>停步</button></aside>
+<nav id="dock"><button id="profile">角色</button><button id="bag">包裹</button><button id="tasks">任务</button><button id="journal">经历</button><button id="book">地图</button><button id="layer">边界</button></nav>
+<div id="info"><button id="tip" hidden></button></div>
+<section id="menu" hidden><button id="quit">收起</button><b>福州 · 地图</b><p id="count"></p><div id="group"></div><div id="list"></div><p>点选地点沿路前往。点地改道，方向键行走，空格停步。行程自动保存在当前浏览器。</p><button id="start">步行回南街</button></section>
+<section id="talk" hidden><b id="title"></b><p id="body"></p><div id="options"></div></section>
